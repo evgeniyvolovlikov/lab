@@ -4,13 +4,30 @@
     min-block-size: 0;
     border-inline-end: var(--border);
     background: var(--color-background);
-    overflow: hidden auto;
+    overflow: hidden;
 }
 
 nav {
+    display: grid;
+    grid-template-rows: var(--layout-header-min-height) minmax(0, 1fr) auto;
+    block-size: 100%;
+    min-block-size: 0;
+}
+
+.sidebar-overview {
     display: flex;
     flex-direction: column;
-    min-block-size: 100%;
+    justify-content: center;
+    min-inline-size: 0;
+    padding-inline: var(--space-2);
+    border-block-end: var(--border);
+}
+
+.sidebar-scroll {
+    min-block-size: 0;
+    overflow: hidden auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
 }
 
 .navigation-group {
@@ -18,21 +35,14 @@ nav {
     padding: var(--space-2);
 }
 
-.navigation-group--overview {
-    display: flex;
-    flex-direction: column;
-    flex-shrink: 0;
-    justify-content: center;
-    min-block-size: var(--layout-header-min-height);
-    border-block-end: var(--border);
-}
-
-.navigation-group:not(.navigation-group--overview) + .navigation-group {
+.navigation-group + .navigation-group {
     border-block-start: var(--border);
 }
 
-.navigation-group--footer {
-    margin-block-start: auto;
+.sidebar-footer {
+    min-inline-size: 0;
+    padding: var(--space-2);
+    border-block-start: var(--border);
 }
 
 .navigation-title {
@@ -40,14 +50,8 @@ nav {
     padding-inline: var(--space-2);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
-    opacity: 1;
     overflow: hidden;
     white-space: nowrap;
-    transition: opacity var(--duration-fast) var(--easing-standard);
-}
-
-.navigation-title--compact {
-    opacity: 0;
 }
 
 ul {
@@ -59,6 +63,18 @@ ul {
     list-style: none;
 }
 
-svg {
-    flex-shrink: 0;
+// Keep comfortable touch targets while reducing secondary spacing on shorter screens.
+@media (height < 760px) {
+    .navigation-group,
+    .sidebar-footer {
+        padding-block: var(--space-1);
+    }
+
+    .navigation-title {
+        margin-block-end: var(--space-1);
+    }
+
+    ul {
+        gap: var(--space-0);
+    }
 }

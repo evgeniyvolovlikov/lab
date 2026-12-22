@@ -15,5 +15,5 @@ export class Sidebar {
     readonly compact = input(false);
     readonly linkActivated = output<void>();
 
-    protected readonly groups = sidebarNavigation;
+    protected readonly navigation = sidebarNavigation;
 }

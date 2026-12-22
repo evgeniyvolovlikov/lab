@@ -1,0 +1,16 @@
+export type IconName =
+    | 'book-open'
+    | 'briefcase'
+    | 'chart-candlestick'
+    | 'chart-column'
+    | 'code'
+    | 'dashboard'
+    | 'flask'
+    | 'globe'
+    | 'moon'
+    | 'panel-left-close'
+    | 'panel-left-open'
+    | 'settings'
+    | 'sun'
+    | 'trend-up'
+    | 'wallet';

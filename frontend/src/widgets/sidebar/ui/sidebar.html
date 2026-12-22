@@ -1,45 +1,48 @@
 <nav aria-label="Main navigation">
-    @for (group of groups; track group.id) {
-        <div
-            class="navigation-group"
-            [class.navigation-group--overview]="group.id === 'overview'"
-            [class.navigation-group--footer]="group.id === 'settings'"
-        >
-            @if (group.label) {
-                <p
-                    class="navigation-title"
-                    [class.navigation-title--compact]="compact()"
-                >
-                    {{ group.label }}
-                </p>
-            }
-            <ul>
-                @for (item of group.items; track item.path) {
-                    <li>
-                        <app-link
-                            [path]="item.path"
-                            [label]="item.label"
-                            [compact]="compact()"
-                            (activated)="linkActivated.emit()"
-                        >
-                            <svg
-                                linkIcon
-                                aria-hidden="true"
-                                width="24"
-                                height="24"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                stroke-width="1.5"
-                                stroke-linecap="round"
-                                stroke-linejoin="round"
-                            >
-                                <path [attr.d]="item.icon" />
-                            </svg>
-                        </app-link>
-                    </li>
+    <div class="sidebar-overview">
+        <app-link
+            [path]="navigation.overview.path"
+            [label]="navigation.overview.label"
+            [icon]="navigation.overview.icon"
+            [compact]="compact()"
+            (activated)="linkActivated.emit()"
+        />
+    </div>
+
+    <div class="sidebar-scroll">
+        @for (group of navigation.groups; track group.id) {
+            <div
+                class="navigation-group"
+                role="group"
+                [attr.aria-label]="group.label"
+            >
+                @if (!compact()) {
+                    <p class="navigation-title">{{ group.label }}</p>
                 }
-            </ul>
-        </div>
-    }
+                <ul>
+                    @for (item of group.items; track item.path) {
+                        <li>
+                            <app-link
+                                [path]="item.path"
+                                [label]="item.label"
+                                [icon]="item.icon"
+                                [compact]="compact()"
+                                (activated)="linkActivated.emit()"
+                            />
+                        </li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    <div class="sidebar-footer">
+        <app-link
+            [path]="navigation.footer.path"
+            [label]="navigation.footer.label"
+            [icon]="navigation.footer.icon"
+            [compact]="compact()"
+            (activated)="linkActivated.emit()"
+        />
+    </div>
 </nav>

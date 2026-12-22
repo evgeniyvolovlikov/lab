@@ -29,13 +29,14 @@ a {
     }
 }
 
-.link-label {
-    min-inline-size: 0;
-    opacity: 1;
-    overflow: hidden;
-    transition: opacity var(--duration-fast) var(--easing-standard);
+.link--compact {
+    justify-content: center;
+    gap: 0;
+    padding-inline: 0;
 }
 
-.link-label--compact {
-    opacity: 0;
+.link-label {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }

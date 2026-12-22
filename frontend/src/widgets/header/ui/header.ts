@@ -3,11 +3,11 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { SwitchLanguage } from '@features/switch-language';
 import { SwitchTheme } from '@features/switch-theme';
 
-import { Logo } from '@shared/ui';
+import { Icon, Logo } from '@shared/ui';
 
 @Component({
     selector: 'app-header',
-    imports: [Logo, SwitchLanguage, SwitchTheme],
+    imports: [Icon, Logo, SwitchLanguage, SwitchTheme],
     templateUrl: './header.html',
     styleUrl: './header.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

@@ -2,14 +2,15 @@
     [routerLink]="path()"
     routerLinkActive="active"
     ariaCurrentWhenActive="page"
+    [class.link--compact]="compact()"
     [attr.aria-label]="label()"
     [attr.title]="compact() ? label() : null"
     (click)="activated.emit()"
 >
-    <ng-content select="[linkIcon]" />
-    <span
-        class="link-label"
-        [class.link-label--compact]="compact()"
-        >{{ label() }}</span
-    >
+    @if (icon(); as name) {
+        <app-icon [name]="name" />
+    }
+    @if (!compact()) {
+        <span class="link-label">{{ label() }}</span>
+    }
 </a>

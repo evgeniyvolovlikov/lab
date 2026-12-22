@@ -7,31 +7,7 @@
         [title]="sidebarExpanded() ? 'Collapse sidebar' : 'Expand sidebar'"
         (click)="sidebarToggled.emit()"
     >
-        <svg
-            aria-hidden="true"
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="1.5"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-        >
-            <rect
-                x="3"
-                y="5"
-                width="18"
-                height="14"
-                rx="0"
-            />
-            <path d="M9 5v14" />
-            @if (sidebarExpanded()) {
-                <path d="m15 9-3 3 3 3" />
-            } @else {
-                <path d="m12 9 3 3-3 3" />
-            }
-        </svg>
+        <app-icon [name]="sidebarExpanded() ? 'panel-left-close' : 'panel-left-open'" />
     </button>
     <app-logo />
     <div class="header-actions">
