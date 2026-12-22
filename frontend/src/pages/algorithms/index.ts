@@ -1,1 +1,1 @@
-export { Algorithms } from './algorithms';
+export { Algorithms } from './ui';
