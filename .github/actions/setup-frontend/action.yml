@@ -1,0 +1,25 @@
+name: Setup frontend
+description: Install the pinned Node.js and pnpm versions and frontend dependencies
+
+runs:
+    using: composite
+    steps:
+        - name: Setup Node.js
+          uses: actions/setup-node@v7
+          with:
+              node-version-file: .node-version
+              package-manager-cache: false
+
+        - name: Enable Corepack
+          shell: bash
+          working-directory: frontend
+          run: |
+              corepack enable
+              pnpm --version
+
+        - name: Install dependencies
+          shell: bash
+          working-directory: frontend
+          run: pnpm install --frozen-lockfile
+          env:
+              HUSKY: '0'

@@ -1,3 +1,4 @@
+import featureSliced from '@conarti/eslint-plugin-feature-sliced';
 import eslint from '@eslint/js';
 import angular from 'angular-eslint';
 import { defineConfig, globalIgnores } from 'eslint/config';
@@ -38,6 +39,22 @@ export default defineConfig([
             '@typescript-eslint/no-explicit-any': 'warn',
             'no-console': ['error', { allow: ['warn', 'error'] }],
         },
+    },
+    {
+        ...featureSliced({
+            layers: [
+                { name: 'shared', hasSlices: false },
+                'entities',
+                'features',
+                'widgets',
+                'pages',
+                { name: 'app', hasSlices: false },
+            ],
+            layersSlices: { allowTypeImports: true },
+            publicApi: { level: 'segments' },
+            sortImports: false,
+        }),
+        files: ['src/**/*.ts'],
     },
     {
         files: ['src/**/*.html', '**/*.ts/*.html'],
