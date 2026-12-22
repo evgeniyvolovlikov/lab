@@ -9,13 +9,18 @@ a {
     gap: var(--space-2);
     min-block-size: var(--size-control-min);
     padding-inline: var(--space-2);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
     color: var(--color-text);
     text-decoration: none;
     white-space: nowrap;
+    transition:
+        background-color var(--duration-fast) var(--easing-standard),
+        color var(--duration-fast) var(--easing-standard);
 
     &:hover,
     &.active {
-        background: var(--color-surface-inverse);
+        background-color: var(--color-surface-inverse);
         color: var(--color-text-inverse);
     }
 

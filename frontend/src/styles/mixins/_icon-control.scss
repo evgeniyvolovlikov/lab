@@ -9,9 +9,12 @@
     border-radius: var(--radius-none);
     background: var(--color-background);
     color: var(--color-text);
+    transition:
+        background-color var(--duration-fast) var(--easing-standard),
+        color var(--duration-fast) var(--easing-standard);
 
     &:not(:disabled):hover {
-        background: var(--color-surface-inverse);
+        background-color: var(--color-surface-inverse);
         color: var(--color-text-inverse);
     }
 

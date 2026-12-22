@@ -1,6 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
+import { ThemeService } from '@shared/lib';
+
 import { PrivateLayout } from './private-layout';
 
 describe('PrivateLayout', () => {
@@ -33,6 +35,8 @@ describe('PrivateLayout', () => {
     }
 
     afterEach(() => {
+        localStorage.removeItem('lab.theme');
+        document.documentElement.removeAttribute('data-theme');
         vi.unstubAllGlobals();
     });
 
@@ -83,15 +87,26 @@ describe('PrivateLayout', () => {
         expect(root.classList.contains('sidebar-expanded')).toBe(false);
     });
 
-    it('renders inactive language and theme feature controls without fake behavior', () => {
+    it('switches the theme through the header while language remains inactive', () => {
         createLayout(false);
         const root = fixture.nativeElement as HTMLElement;
 
         expect(root.querySelector<HTMLButtonElement>('app-switch-language button')?.disabled).toBe(
             true,
         );
-        expect(root.querySelector<HTMLButtonElement>('app-switch-theme button')?.disabled).toBe(
-            true,
+        const theme = TestBed.inject(ThemeService);
+        const initial = theme.theme();
+        const button = root.querySelector<HTMLButtonElement>('app-switch-theme button');
+
+        expect(button?.disabled).toBe(false);
+        button?.click();
+        fixture.detectChanges();
+
+        expect(theme.theme()).not.toBe(initial);
+        expect(document.documentElement.getAttribute('data-theme')).toBe(theme.theme());
+        expect(localStorage.getItem('lab.theme')).toBe(theme.theme());
+        expect(button?.getAttribute('aria-label')).toBe(
+            theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
         );
     });
 });

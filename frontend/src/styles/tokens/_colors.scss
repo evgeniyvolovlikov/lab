@@ -3,21 +3,39 @@
     --palette-black: #000;
     --palette-white: #fff;
 
-    // Semantic colors.
+    // Theme base colors. All semantic tokens derive from these two values.
     --color-background: var(--palette-white);
-    --color-surface: var(--palette-white);
-    --color-surface-inverse: var(--palette-black);
     --color-text: var(--palette-black);
-    --color-text-inverse: var(--palette-white);
-    --color-border: var(--palette-black);
-    --color-border-inverse: var(--palette-white);
+    --color-surface: var(--color-background);
+    --color-surface-inverse: var(--color-text);
+    --color-text-inverse: var(--color-background);
+    --color-border: var(--color-text);
+    --color-border-inverse: var(--color-background);
 
-    // Interactive elements use inverse contrast, not color accents.
-    --color-action-background: var(--palette-black);
-    --color-action-text: var(--palette-white);
-    --color-action-hover-background: var(--palette-white);
-    --color-action-hover-text: var(--palette-black);
+    --color-action-background: var(--color-text);
+    --color-action-text: var(--color-background);
+    --color-action-hover-background: var(--color-background);
+    --color-action-hover-text: var(--color-text);
     --color-focus: currentcolor;
-    --color-selection-background: var(--palette-black);
-    --color-selection-text: var(--palette-white);
+    --color-selection-background: var(--color-text);
+    --color-selection-text: var(--color-background);
+
+    color-scheme: light;
+}
+
+// Respect the system preference before Angular initializes the theme.
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) {
+        --color-background: var(--palette-black);
+        --color-text: var(--palette-white);
+
+        color-scheme: dark;
+    }
+}
+
+:root[data-theme='dark'] {
+    --color-background: var(--palette-black);
+    --color-text: var(--palette-white);
+
+    color-scheme: dark;
 }
