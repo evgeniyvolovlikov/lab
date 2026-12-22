@@ -1,0 +1,8 @@
+{
+    "eslint.options": {
+        "overrideConfigFile": "config/eslint.config.ts"
+    },
+    "prettier.configPath": "config/prettier.json",
+    "prettier.ignorePath": "config/prettier.ignore",
+    "stylelint.configFile": "config/stylelint.json"
+}

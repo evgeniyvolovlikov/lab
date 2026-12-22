@@ -1,64 +1,50 @@
-# Frontend
+# Lab — frontend
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version
-22.0.5.
+Angular application, organized by Feature-Sliced Design. Run the following commands from
+`frontend/`.
 
-## Development server
-
-To start a local development server, run:
+## Development
 
 ```bash
-ng serve
+corepack enable
+pnpm install --frozen-lockfile
+pnpm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The
-application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200.
 
-## Code scaffolding
+## Configuration
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+Tool settings live in `config/`: TypeScript, ESLint, Prettier, Stylelint, lint-staged, Commitlint,
+Vitest and Playwright, including the Prettier ignore rules. CLI commands and editor settings
+reference these files explicitly. The Angular CLI reads `angular.json` from the workspace root;
+`tsconfig.json` remains a TypeScript solution entry point. Git hooks, editor discovery files and
+GitHub Actions remain in their required locations.
+
+## Quality and testing
+
+| Command                | Purpose                                                                  |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `pnpm validate`        | Typecheck, formatting, lint, unit tests and production build             |
+| `pnpm test`            | Unit tests in watch mode                                                 |
+| `pnpm test:run`        | Unit tests once                                                          |
+| `pnpm test:coverage`   | Unit tests and coverage thresholds; HTML and LCOV reports in `coverage/` |
+| `pnpm test:e2e`        | Playwright desktop and mobile Chromium tests                             |
+| `pnpm test:e2e:ui`     | Interactive Playwright runner                                            |
+| `pnpm test:e2e:report` | Open the last HTML report                                                |
+
+Install the Playwright browser once before running browser tests:
 
 ```bash
-ng generate component component-name
+pnpm exec playwright install chromium
+pnpm test:e2e
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Unit/component tests stay colocated with the implementation in `src/**/*.spec.ts`. Browser tests are
+in `tests/e2e/`; the runner starts a production-configured server on port 4300. The suite checks
+navigation, sidebar geometry and scrolling, theme persistence, SVG assets, WCAG accessibility via
+axe, and captures both themes in the Playwright report. The screenshots are diagnostic attachments,
+not pixel-comparison baselines yet.
 
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default,
-the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that
-suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the
-[Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+CI runs unit coverage, browser tests, quality checks, the production build and secret scanning
+independently. Coverage and browser reports are uploaded as artifacts.

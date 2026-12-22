@@ -25,7 +25,7 @@
                     "builder": "@angular/build:application",
                     "options": {
                         "browser": "src/main.ts",
-                        "tsConfig": "tsconfig.app.json",
+                        "tsConfig": "config/tsconfig.app.json",
                         "inlineStyleLanguage": "scss",
                         "assets": [
                             {
@@ -75,12 +75,24 @@
                     "defaultConfiguration": "development"
                 },
                 "test": {
-                    "builder": "@angular/build:unit-test"
+                    "builder": "@angular/build:unit-test",
+                    "options": {
+                        "tsConfig": "config/tsconfig.spec.json",
+                        "coverageInclude": ["src/**/*.ts"],
+                        "coverageExclude": [
+                            "**/*.spec.ts",
+                            "**/*.d.ts",
+                            "**/index.ts",
+                            "src/main.ts"
+                        ],
+                        "runnerConfig": "config/vitest.config.mts"
+                    }
                 },
                 "lint": {
                     "builder": "@angular-eslint/builder:lint",
                     "options": {
-                        "lintFilePatterns": ["src/**/*.ts", "src/**/*.html"]
+                        "lintFilePatterns": ["src/**/*.ts", "src/**/*.html", "tests/e2e/**/*.ts"],
+                        "eslintConfig": "config/eslint.config.ts"
                     }
                 }
             }

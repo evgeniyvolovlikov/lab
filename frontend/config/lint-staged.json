@@ -1,0 +1,20 @@
+{
+    "src/**/*.{ts,html}": [
+        "eslint --config config/eslint.config.ts --fix",
+        "prettier --config config/prettier.json --ignore-path config/prettier.ignore --write"
+    ],
+    "src/**/*.{scss,css}": [
+        "stylelint --config config/stylelint.json --fix",
+        "prettier --config config/prettier.json --ignore-path config/prettier.ignore --write"
+    ],
+    "*.{json,md,yml,yaml,js,mjs,cjs}": [
+        "prettier --config config/prettier.json --ignore-path config/prettier.ignore --write"
+    ],
+    "config/**/*.{ts,mts}": [
+        "prettier --config config/prettier.json --ignore-path config/prettier.ignore --write"
+    ],
+    "tests/e2e/**/*.ts": [
+        "eslint --config config/eslint.config.ts --fix",
+        "prettier --config config/prettier.json --ignore-path config/prettier.ignore --write"
+    ]
+}
