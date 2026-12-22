@@ -5,6 +5,10 @@ Angular application, organized by Feature-Sliced Design. Run the following comma
 
 ## Development
 
+Use the Node.js version pinned in the repository root `.node-version` (24.24.0). Node 26 is outside
+the supported engine range. With nvm, run `nvm install 24.24.0` and `nvm use 24.24.0` before
+installing dependencies.
+
 ```bash
 corepack enable
 pnpm install --frozen-lockfile

@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
+import { LanguageService, languages } from '@shared/lib';
 import { Icon } from '@shared/ui';
 
 @Component({
@@ -9,4 +10,7 @@ import { Icon } from '@shared/ui';
     styleUrl: './switch-language.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SwitchLanguage {}
+export class SwitchLanguage {
+    protected readonly i18n = inject(LanguageService);
+    protected readonly languages = languages;
+}

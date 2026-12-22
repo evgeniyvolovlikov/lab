@@ -3,15 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { ThemeService } from './theme.service';
 
 describe('ThemeService', () => {
+    const storage = document.defaultView!.localStorage;
     beforeEach(() => {
-        localStorage.removeItem('lab.theme');
+        storage.removeItem('lab.theme');
         document.documentElement.removeAttribute('data-theme');
     });
 
     afterEach(() => {
+        TestBed.resetTestingModule();
         vi.restoreAllMocks();
         vi.unstubAllGlobals();
-        localStorage.removeItem('lab.theme');
+        storage.removeItem('lab.theme');
         document.documentElement.removeAttribute('data-theme');
     });
 
@@ -24,11 +26,11 @@ describe('ThemeService', () => {
 
         expect(service.theme()).toBe('dark');
         expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-        expect(localStorage.getItem('lab.theme')).toBeNull();
+        expect(storage.getItem('lab.theme')).toBeNull();
     });
 
     it('restores a saved theme instead of the system preference', () => {
-        localStorage.setItem('lab.theme', 'light');
+        storage.setItem('lab.theme', 'light');
         vi.stubGlobal(
             'matchMedia',
             vi.fn(() => ({ matches: true })),
@@ -41,7 +43,7 @@ describe('ThemeService', () => {
     });
 
     it('ignores invalid stored values', () => {
-        localStorage.setItem('lab.theme', 'invalid');
+        storage.setItem('lab.theme', 'invalid');
         vi.stubGlobal(
             'matchMedia',
             vi.fn(() => ({ matches: false })),
@@ -51,25 +53,25 @@ describe('ThemeService', () => {
     });
 
     it('toggles, applies and persists both themes', () => {
-        localStorage.setItem('lab.theme', 'light');
+        storage.setItem('lab.theme', 'light');
         const service = TestBed.inject(ThemeService);
 
         service.toggle();
         expect(service.theme()).toBe('dark');
         expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
-        expect(localStorage.getItem('lab.theme')).toBe('dark');
+        expect(storage.getItem('lab.theme')).toBe('dark');
 
         service.toggle();
         expect(service.theme()).toBe('light');
         expect(document.documentElement.getAttribute('data-theme')).toBe('light');
-        expect(localStorage.getItem('lab.theme')).toBe('light');
+        expect(storage.getItem('lab.theme')).toBe('light');
     });
 
     it('continues working when storage is denied', () => {
-        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+        vi.spyOn(Object.getPrototypeOf(storage), 'getItem').mockImplementation(() => {
             throw new DOMException('Denied', 'SecurityError');
         });
-        vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+        vi.spyOn(Object.getPrototypeOf(storage), 'setItem').mockImplementation(() => {
             throw new DOMException('Denied', 'SecurityError');
         });
         vi.stubGlobal(

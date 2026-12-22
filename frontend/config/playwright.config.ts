@@ -24,7 +24,11 @@ export default defineConfig({
     },
     projects: [
         { name: 'desktop-chromium', use: { ...devices['Desktop Chrome'] } },
-        { name: 'mobile-chromium', use: { ...devices['Pixel 7'] } },
+        {
+            name: 'mobile-chromium',
+            testIgnore: '**/*.desktop.spec.ts',
+            use: { ...devices['Pixel 7'] },
+        },
     ],
     webServer: {
         command: 'pnpm exec ng serve --configuration production --host 127.0.0.1 --port 4300',

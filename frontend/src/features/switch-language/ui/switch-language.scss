@@ -1,5 +1,21 @@
 @use 'mixins/icon-control' as control;
 
-button {
+.language-control {
     @include control.icon-control;
+
+    position: relative;
+
+    &:focus-within {
+        outline: var(--focus-ring-width) solid var(--color-focus);
+        outline-offset: var(--focus-ring-offset);
+    }
+}
+
+select {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    opacity: 0;
+    cursor: pointer;
 }

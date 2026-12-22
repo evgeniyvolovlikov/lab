@@ -1,17 +1,30 @@
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
-import { Router, provideRouter } from '@angular/router';
+import { Router, TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
+import { LanguageService } from '@shared/lib';
+
 import { routes } from './app.routes';
+import { LabTitleStrategy } from './lab-title.strategy';
 import { PrivateLayout } from './layouts/private/private-layout';
 import { PublicLayout } from './layouts/public/public-layout';
 
 describe('Application routes', () => {
     beforeEach(() => {
+        document.defaultView?.localStorage.removeItem('lab.language');
         TestBed.configureTestingModule({
-            providers: [provideRouter(routes)],
+            providers: [
+                provideRouter(routes),
+                { provide: TitleStrategy, useClass: LabTitleStrategy },
+            ],
         });
+    });
+
+    afterEach(() => {
+        TestBed.resetTestingModule();
+        document.defaultView?.localStorage.removeItem('lab.language');
+        document.documentElement.lang = 'en';
     });
 
     it('redirects the root URL to login in the public layout', async () => {
@@ -108,6 +121,27 @@ describe('Application routes', () => {
 
         expect(marketLayout).toBe(dashboardLayout);
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Market');
+    });
+
+    it('translates the heading, navigation and browser title without changing the route', async () => {
+        const harness = await RouterTestingHarness.create('/portfolio');
+        const language = TestBed.inject(LanguageService);
+        language.setLanguage('ru');
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+        expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Портфель');
+        expect(
+            harness.routeNativeElement
+                ?.querySelector('[aria-current="page"]')
+                ?.getAttribute('aria-label'),
+        ).toBe('Портфель');
+        expect(TestBed.inject(Title).getTitle()).toBe('Портфель | Lab');
+        language.setLanguage('zh-CN');
+        harness.detectChanges();
+        await harness.fixture.whenStable();
+        expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('投资组合');
+        expect(TestBed.inject(Title).getTitle()).toBe('投资组合 | Lab');
+        expect(TestBed.inject(Router).url).toBe('/portfolio');
     });
 
     it('renders an unknown URL outside both layouts', async () => {

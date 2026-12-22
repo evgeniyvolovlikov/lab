@@ -6,6 +6,7 @@ import { ThemeService } from '@shared/lib';
 import { PrivateLayout } from './private-layout';
 
 describe('PrivateLayout', () => {
+    const storage = document.defaultView!.localStorage;
     let fixture: ComponentFixture<PrivateLayout>;
 
     function createLayout(mobile: boolean): EventTarget {
@@ -34,8 +35,16 @@ describe('PrivateLayout', () => {
         return button;
     }
 
+    beforeEach(() => {
+        storage.removeItem('lab.theme');
+        storage.removeItem('lab.language');
+    });
+
     afterEach(() => {
-        localStorage.removeItem('lab.theme');
+        TestBed.resetTestingModule();
+        storage.removeItem('lab.theme');
+        storage.removeItem('lab.language');
+        document.documentElement.lang = 'en';
         document.documentElement.removeAttribute('data-theme');
         vi.unstubAllGlobals();
     });
@@ -98,12 +107,27 @@ describe('PrivateLayout', () => {
         expect(root.classList.contains('sidebar-expanded')).toBe(false);
     });
 
-    it('switches the theme through the header while language remains inactive', () => {
+    it('restores the saved language in the selector and switches on change', () => {
+        storage.setItem('lab.language', 'zh-CN');
+        createLayout(false);
+        const root = fixture.nativeElement as HTMLElement;
+        const select = root.querySelector<HTMLSelectElement>('app-switch-language select');
+        expect(select?.value).toBe('zh-CN');
+        expect(root.querySelector('.sidebar-overview a')?.getAttribute('aria-label')).toBe('概览');
+        if (!select) throw new Error('Language selector is missing');
+        select.value = 'ru';
+        select.dispatchEvent(new Event('change'));
+        fixture.detectChanges();
+        expect(root.querySelector('.sidebar-overview a')?.getAttribute('aria-label')).toBe('Обзор');
+        expect(storage.getItem('lab.language')).toBe('ru');
+    });
+
+    it('switches the theme through the header while language is available', () => {
         createLayout(false);
         const root = fixture.nativeElement as HTMLElement;
 
-        expect(root.querySelector<HTMLButtonElement>('app-switch-language button')?.disabled).toBe(
-            true,
+        expect(root.querySelector<HTMLSelectElement>('app-switch-language select')?.disabled).toBe(
+            false,
         );
         const theme = TestBed.inject(ThemeService);
         const initial = theme.theme();
@@ -115,7 +139,7 @@ describe('PrivateLayout', () => {
 
         expect(theme.theme()).not.toBe(initial);
         expect(document.documentElement.getAttribute('data-theme')).toBe(theme.theme());
-        expect(localStorage.getItem('lab.theme')).toBe(theme.theme());
+        expect(storage.getItem('lab.theme')).toBe(theme.theme());
         expect(button?.getAttribute('aria-label')).toBe(
             theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme',
         );
