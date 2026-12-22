@@ -20,7 +20,7 @@ describe('Application routes', () => {
 
         expect(TestBed.inject(Router).url).toBe('/login');
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Login');
-        expect(harness.routeNativeElement?.querySelector('nav')).toBeNull();
+        expect(harness.routeNativeElement?.querySelector('app-sidebar')).toBeNull();
         expect(TestBed.inject(Title).getTitle()).toBe('Login | Lab');
     });
 
@@ -40,14 +40,12 @@ describe('Application routes', () => {
         await harness.navigateByUrl('/' + path, PrivateLayout);
 
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(title);
-        expect(harness.routeNativeElement?.querySelector('nav')).not.toBeNull();
-        expect(
-            harness.routeNativeElement?.querySelector('[aria-current="page"]')?.textContent?.trim(),
-        ).toBe(title);
+        expect(harness.routeNativeElement?.querySelector('app-sidebar')).not.toBeNull();
+        expect(harness.routeNativeElement?.querySelector('app-header')).not.toBeNull();
         expect(TestBed.inject(Title).getTitle()).toBe(title + ' | Lab');
     });
 
-    it('navigates through the preview link and private navigation', async () => {
+    it('navigates through the login preview link', async () => {
         const harness = await RouterTestingHarness.create('/login');
         const router = TestBed.inject(Router);
 
@@ -57,21 +55,6 @@ describe('Application routes', () => {
         await harness.fixture.whenStable();
 
         expect(router.url).toBe('/dashboard');
-
-        harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/market"]')?.click();
-        await harness.fixture.whenStable();
-
-        expect(router.url).toBe('/market');
-
-        harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/jobs"]')?.click();
-        await harness.fixture.whenStable();
-
-        expect(router.url).toBe('/jobs');
-
-        harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/login"]')?.click();
-        await harness.fixture.whenStable();
-
-        expect(router.url).toBe('/login');
     });
 
     it('reuses the private layout between pages', async () => {

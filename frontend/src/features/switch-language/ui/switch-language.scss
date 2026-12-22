@@ -1,0 +1,5 @@
+@use 'mixins/icon-control' as control;
+
+button {
+    @include control.icon-control;
+}
