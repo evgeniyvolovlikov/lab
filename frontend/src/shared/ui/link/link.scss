@@ -1,0 +1,36 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+a {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-block-size: var(--size-control-min);
+    padding-inline: var(--space-2);
+    color: var(--color-text);
+    text-decoration: none;
+    white-space: nowrap;
+
+    &:hover,
+    &.active {
+        background: var(--color-surface-inverse);
+        color: var(--color-text-inverse);
+    }
+
+    &:focus-visible {
+        outline-offset: calc(-1 * var(--focus-ring-width));
+    }
+}
+
+.link-label {
+    min-inline-size: 0;
+    opacity: 1;
+    overflow: hidden;
+    transition: opacity var(--duration-fast) var(--easing-standard);
+}
+
+.link-label--compact {
+    opacity: 0;
+}

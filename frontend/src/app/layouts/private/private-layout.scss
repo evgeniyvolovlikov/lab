@@ -9,12 +9,14 @@
         'content';
     block-size: 100vh;
     block-size: 100dvh;
+    overflow: hidden;
 
     @include media.up(tablet) {
         grid-template-areas:
             'sidebar header'
             'sidebar content';
         grid-template-columns: var(--layout-sidebar-collapsed-width) minmax(0, 1fr);
+        transition: grid-template-columns var(--duration-normal) var(--easing-standard);
     }
 }
 
@@ -23,15 +25,21 @@ app-sidebar {
     inset-block: var(--layout-header-min-height) 0;
     inset-inline-start: 0;
     z-index: var(--z-overlay);
-    display: none;
     inline-size: min(var(--layout-sidebar-width), 100%);
+    visibility: hidden;
+    transition:
+        transform var(--duration-normal) var(--easing-standard),
+        visibility 0s var(--duration-normal);
+    transform: translateX(-100%);
 
     @include media.up(tablet) {
         position: static;
         z-index: auto;
-        display: block;
         grid-area: sidebar;
         inline-size: auto;
+        visibility: visible;
+        transition: none;
+        transform: none;
     }
 }
 
@@ -40,8 +48,12 @@ app-sidebar {
         grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
     }
 
-    app-sidebar {
-        display: block;
+    @include media.mobile {
+        app-sidebar {
+            visibility: visible;
+            transition-delay: 0s;
+            transform: translateX(0);
+        }
     }
 }
 

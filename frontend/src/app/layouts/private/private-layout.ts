@@ -25,7 +25,7 @@ import { Sidebar } from '@widgets/sidebar';
 export class PrivateLayout {
     // Keep this media query aligned with the tablet breakpoint in styles/mixins/_media.scss.
     private readonly media = inject(DOCUMENT).defaultView?.matchMedia?.('(width < 768px)');
-    private readonly mobile = signal(this.media?.matches ?? false);
+    protected readonly mobile = signal(this.media?.matches ?? false);
     private readonly desktopExpanded = signal(true);
     private readonly mobileExpanded = signal(false);
 
@@ -46,6 +46,10 @@ export class PrivateLayout {
             media.addEventListener('change', onChange);
             inject(DestroyRef).onDestroy(() => media.removeEventListener('change', onChange));
         }
+    }
+
+    protected closeMobileSidebar(): void {
+        this.mobileExpanded.set(false);
     }
 
     protected toggleSidebar(): void {

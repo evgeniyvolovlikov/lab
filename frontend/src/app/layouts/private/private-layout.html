@@ -1,6 +1,8 @@
 <app-sidebar
     id="lab-sidebar"
     [compact]="sidebarCompact()"
+    [attr.inert]="mobile() && !sidebarExpanded() ? '' : null"
+    (linkActivated)="closeMobileSidebar()"
 />
 <app-header
     [sidebarExpanded]="sidebarExpanded()"

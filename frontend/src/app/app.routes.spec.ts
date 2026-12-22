@@ -42,6 +42,11 @@ describe('Application routes', () => {
         expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe(title);
         expect(harness.routeNativeElement?.querySelector('app-sidebar')).not.toBeNull();
         expect(harness.routeNativeElement?.querySelector('app-header')).not.toBeNull();
+        expect(
+            harness.routeNativeElement
+                ?.querySelector('[aria-current="page"]')
+                ?.getAttribute('aria-label'),
+        ).toBe(title);
         expect(TestBed.inject(Title).getTitle()).toBe(title + ' | Lab');
     });
 
@@ -55,6 +60,45 @@ describe('Application routes', () => {
         await harness.fixture.whenStable();
 
         expect(router.url).toBe('/dashboard');
+    });
+
+    it('navigates through the sidebar links', async () => {
+        const harness = await RouterTestingHarness.create('/dashboard');
+        const router = TestBed.inject(Router);
+
+        harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/jobs"]')?.click();
+        await harness.fixture.whenStable();
+
+        expect(router.url).toBe('/jobs');
+        expect(
+            harness.routeNativeElement
+                ?.querySelector('[aria-current="page"]')
+                ?.getAttribute('aria-label'),
+        ).toBe('Jobs');
+    });
+
+    it('closes the mobile sidebar after selecting a link', async () => {
+        const media = Object.assign(new EventTarget(), { matches: true });
+        vi.stubGlobal(
+            'matchMedia',
+            vi.fn(() => media),
+        );
+        try {
+            const harness = await RouterTestingHarness.create('/dashboard');
+            const root = harness.routeNativeElement;
+
+            root?.querySelector<HTMLButtonElement>('button[aria-controls="lab-sidebar"]')?.click();
+            harness.detectChanges();
+            expect(root?.querySelector('app-sidebar')?.hasAttribute('inert')).toBe(false);
+
+            root?.querySelector<HTMLAnchorElement>('a[href="/market"]')?.click();
+            await harness.fixture.whenStable();
+
+            expect(TestBed.inject(Router).url).toBe('/market');
+            expect(root?.querySelector('app-sidebar')?.hasAttribute('inert')).toBe(true);
+        } finally {
+            vi.unstubAllGlobals();
+        }
     });
 
     it('reuses the private layout between pages', async () => {
