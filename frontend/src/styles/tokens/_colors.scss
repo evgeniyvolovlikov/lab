@@ -1,0 +1,23 @@
+:root {
+    // Primitive palette: no intermediate colors.
+    --palette-black: #000;
+    --palette-white: #fff;
+
+    // Semantic colors.
+    --color-background: var(--palette-white);
+    --color-surface: var(--palette-white);
+    --color-surface-inverse: var(--palette-black);
+    --color-text: var(--palette-black);
+    --color-text-inverse: var(--palette-white);
+    --color-border: var(--palette-black);
+    --color-border-inverse: var(--palette-white);
+
+    // Interactive elements use inverse contrast, not color accents.
+    --color-action-background: var(--palette-black);
+    --color-action-text: var(--palette-white);
+    --color-action-hover-background: var(--palette-white);
+    --color-action-hover-text: var(--palette-black);
+    --color-focus: currentColor;
+    --color-selection-background: var(--palette-black);
+    --color-selection-text: var(--palette-white);
+}

@@ -1,0 +1,24 @@
+@use '../mixins/media' as media;
+
+:root {
+    --layout-content-max: 90rem;
+    --layout-sidebar-width: 15.625rem;
+    --layout-header-min-height: 4rem;
+    --layout-gutter: var(--space-4);
+    --size-control-min: 2.75rem;
+
+    --z-base: 0;
+    --z-sticky: 10;
+    --z-dropdown: 20;
+    --z-overlay: 30;
+    --z-dialog: 40;
+    --z-toast: 50;
+
+    @include media.up(tablet) {
+        --layout-gutter: var(--space-6);
+    }
+
+    @include media.up(desktop) {
+        --layout-gutter: var(--space-8);
+    }
+}

@@ -1,0 +1,60 @@
+// Minimal, non-destructive reset. Preserve native control behavior and list markers.
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+figure,
+blockquote,
+dl,
+dd {
+    margin: 0;
+}
+
+button,
+input,
+optgroup,
+select,
+textarea {
+    color: inherit;
+    font: inherit;
+}
+
+textarea {
+    resize: vertical;
+}
+
+img,
+picture,
+video,
+canvas {
+    display: block;
+    max-inline-size: 100%;
+}
+
+img,
+video {
+    block-size: auto;
+}
+
+table {
+    border-collapse: collapse;
+}
+
+[hidden]:not([hidden='until-found']) {
+    display: none !important;
+}

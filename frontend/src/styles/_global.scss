@@ -1,0 +1,56 @@
+html {
+    color-scheme: light;
+    font-size: 100%;
+}
+
+body {
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font-family-sans);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-regular);
+    line-height: var(--line-height-normal);
+    letter-spacing: var(--letter-spacing-normal);
+    accent-color: var(--color-text);
+}
+
+app-root {
+    display: block;
+    min-block-size: inherit;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+    font-weight: var(--font-weight-bold);
+    line-height: var(--line-height-tight);
+}
+
+:where(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+:where(code, kbd, samp, pre) {
+    font-family: var(--font-family-mono);
+}
+
+:where(pre) {
+    max-inline-size: 100%;
+    overflow-x: auto;
+}
+
+:where(button:not(:disabled), select:not(:disabled), summary) {
+    cursor: pointer;
+}
+
+:where(:focus-visible) {
+    outline: var(--focus-ring-width) solid var(--color-focus);
+    outline-offset: var(--focus-ring-offset);
+}
+
+::selection {
+    background: var(--color-selection-background);
+    color: var(--color-selection-text);
+}

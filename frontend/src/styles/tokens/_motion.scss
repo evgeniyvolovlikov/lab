@@ -1,0 +1,10 @@
+:root {
+    --duration-fast: 120ms;
+    --duration-normal: 200ms;
+    --easing-standard: ease-in-out;
+
+    @media (prefers-reduced-motion: reduce) {
+        --duration-fast: 0ms;
+        --duration-normal: 0ms;
+    }
+}
