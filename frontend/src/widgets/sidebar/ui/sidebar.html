@@ -2,6 +2,7 @@
     @for (group of groups; track group.id) {
         <div
             class="navigation-group"
+            [class.navigation-group--overview]="group.id === 'overview'"
             [class.navigation-group--footer]="group.id === 'settings'"
         >
             @if (group.label) {

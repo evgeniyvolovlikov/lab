@@ -10,17 +10,24 @@
 nav {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
     min-block-size: 100%;
-    padding: var(--space-2);
 }
 
 .navigation-group {
     min-inline-size: 0;
+    padding: var(--space-2);
 }
 
-.navigation-group + .navigation-group {
-    padding-block-start: var(--space-2);
+.navigation-group--overview {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    justify-content: center;
+    min-block-size: var(--layout-header-min-height);
+    border-block-end: var(--border);
+}
+
+.navigation-group:not(.navigation-group--overview) + .navigation-group {
     border-block-start: var(--border);
 }
 
@@ -29,6 +36,7 @@ nav {
 }
 
 .navigation-title {
+    margin-block-end: var(--space-2);
     padding-inline: var(--space-2);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
@@ -43,6 +51,9 @@ nav {
 }
 
 ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
     margin: 0;
     padding: 0;
     list-style: none;
