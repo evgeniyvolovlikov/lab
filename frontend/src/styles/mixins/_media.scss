@@ -1,0 +1,61 @@
+@use 'sass:map';
+
+// Layout breakpoints describe viewport width, not physical devices.
+$breakpoints: (
+    tablet: 768px,
+    desktop: 1200px,
+);
+
+@function breakpoint($name) {
+    @if not map.has-key($breakpoints, $name) {
+        @error 'Unknown breakpoint: #{$name}. Use tablet or desktop.';
+    }
+
+    @return map.get($breakpoints, $name);
+}
+
+// Mobile-first: apply from the named breakpoint (inclusive).
+@mixin up($name) {
+    @media (width >= #{breakpoint($name)}) {
+        @content;
+    }
+}
+
+// Apply below the named breakpoint (exclusive).
+@mixin down($name) {
+    @media (width < #{breakpoint($name)}) {
+        @content;
+    }
+}
+
+// Apply between two breakpoints: lower inclusive, upper exclusive.
+@mixin between($from, $to) {
+    $min: breakpoint($from);
+    $max: breakpoint($to);
+
+    @if $min >= $max {
+        @error 'Invalid breakpoint range: #{$from} to #{$to}.';
+    }
+
+    @media (#{$min} <= width < #{$max}) {
+        @content;
+    }
+}
+
+@mixin mobile {
+    @include down(tablet) {
+        @content;
+    }
+}
+
+@mixin tablet {
+    @include between(tablet, desktop) {
+        @content;
+    }
+}
+
+@mixin desktop {
+    @include up(desktop) {
+        @content;
+    }
+}
