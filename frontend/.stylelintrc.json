@@ -1,0 +1,116 @@
+{
+    "extends": ["stylelint-config-standard-scss"],
+    "plugins": ["stylelint-order"],
+    "ignoreFiles": ["**/node_modules/**", "**/dist/**", "**/.angular/**", "**/coverage/**"],
+    "rules": {
+        "order/properties-order": [
+            [
+                "position",
+                "inset",
+                "inset-block",
+                "inset-inline",
+                "top",
+                "right",
+                "bottom",
+                "left",
+                "z-index",
+                "display",
+                "grid",
+                "grid-template-columns",
+                "grid-template-rows",
+                "flex-direction",
+                "flex-wrap",
+                "flex-grow",
+                "flex-shrink",
+                "flex-basis",
+                "flex",
+                "justify-content",
+                "align-items",
+                "align-self",
+                "gap",
+                "box-sizing",
+                "width",
+                "inline-size",
+                "min-width",
+                "min-inline-size",
+                "max-width",
+                "max-inline-size",
+                "height",
+                "block-size",
+                "min-height",
+                "min-block-size",
+                "max-height",
+                "max-block-size",
+                "aspect-ratio",
+                "margin",
+                "padding",
+                "border",
+                "border-radius",
+                "outline",
+                "outline-offset",
+                "background",
+                "color",
+                "font",
+                "font-family",
+                "font-size",
+                "font-weight",
+                "line-height",
+                "letter-spacing",
+                "text-align",
+                "text-decoration",
+                "text-underline-offset",
+                "opacity",
+                "visibility",
+                "overflow",
+                "overflow-x",
+                "overflow-y",
+                "cursor",
+                "transition",
+                "animation",
+                "box-shadow",
+                "transform",
+                "filter"
+            ],
+            {
+                "unspecified": "ignore"
+            }
+        ],
+        "selector-pseudo-class-no-unknown": [
+            true,
+            {
+                "ignorePseudoClasses": ["host", "host-context"]
+            }
+        ],
+        "selector-pseudo-element-no-unknown": [
+            true,
+            {
+                "ignorePseudoElements": ["ng-deep"]
+            }
+        ],
+        "declaration-no-important": true,
+        "max-nesting-depth": 4,
+        "color-named": "never",
+        "declaration-block-no-redundant-longhand-properties": true,
+        "selector-class-pattern": [
+            "^([a-z][a-z0-9]*)(-[a-z0-9]+)*(__[a-z0-9]+(-[a-z0-9]+)*)?(--[a-z0-9]+(-[a-z0-9]+)*)?$",
+            {
+                "message": "Класс должен быть kebab-case или БЭМ: block__element--modifier"
+            }
+        ],
+        "scss/selector-no-redundant-nesting-selector": null,
+        "no-empty-source": null,
+        "custom-property-empty-line-before": null,
+        "value-keyword-case": [
+            "lower",
+            {
+                "ignoreProperties": ["--font-family-sans", "--font-family-mono"]
+            }
+        ],
+        "property-no-vendor-prefix": [
+            true,
+            {
+                "ignoreProperties": ["-webkit-text-size-adjust"]
+            }
+        ]
+    }
+}

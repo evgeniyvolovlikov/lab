@@ -1,0 +1,6 @@
+{
+    "src/**/*.{ts,html}": ["eslint --fix", "prettier --write"],
+    "src/**/*.{scss,css}": ["stylelint --fix", "prettier --write"],
+    "*.{json,md,yml,yaml,js,mjs,cjs}": ["prettier --write"],
+    "eslint.config.ts": ["prettier --write"]
+}

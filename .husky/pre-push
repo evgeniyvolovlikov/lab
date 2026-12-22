@@ -1,0 +1,3 @@
+# Run the full frontend type and unit-test checks before pushing.
+pnpm --dir frontend run typecheck
+pnpm --dir frontend run test:run

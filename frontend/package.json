@@ -8,7 +8,16 @@
         "watch": "ng build --watch --configuration development",
         "test": "ng test",
         "format:check": "prettier --check .",
-        "format:write": "prettier --write ."
+        "format:write": "prettier --write .",
+        "lint:ts": "ng lint",
+        "lint:ts:fix": "ng lint --fix",
+        "lint:styles": "stylelint \"src/**/*.{css,scss}\"",
+        "lint:styles:fix": "stylelint \"src/**/*.{css,scss}\" --fix",
+        "lint": "pnpm run lint:ts && pnpm run lint:styles",
+        "typecheck": "tsc --noEmit -p tsconfig.app.json && tsc --noEmit -p tsconfig.spec.json",
+        "test:run": "ng test --watch=false",
+        "validate": "pnpm run typecheck && pnpm run format:check && pnpm run lint && pnpm run test:run && pnpm run build",
+        "prepare": "cd .. && husky"
     },
     "private": true,
     "packageManager": "pnpm@12.26.0",
@@ -23,13 +32,25 @@
         "tslib": "^2.3.0"
     },
     "devDependencies": {
+        "@angular-eslint/builder": "22.6.0",
         "@angular/build": "^22.0.5",
         "@angular/cli": "^22.0.5",
         "@angular/compiler-cli": "^22.0.0",
+        "@commitlint/cli": "^21.2.4",
+        "@commitlint/config-conventional": "^21.2.3",
+        "@eslint/js": "^10.0.1",
         "@trivago/prettier-plugin-sort-imports": "^7.0.0",
+        "angular-eslint": "22.6.0",
+        "eslint": "^10.13.0",
+        "husky": "^9.1.7",
         "jsdom": "^28.0.0",
+        "lint-staged": "^17.6.0",
         "prettier": "^3.8.1",
+        "stylelint": "^17.16.0",
+        "stylelint-config-standard-scss": "^17.0.0",
+        "stylelint-order": "^8.1.2",
         "typescript": "~6.0.2",
+        "typescript-eslint": "8.72.1",
         "vitest": "^4.0.8"
     }
 }
