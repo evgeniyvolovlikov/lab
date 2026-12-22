@@ -1,0 +1,58 @@
+@use 'mixins/media' as media;
+
+:host {
+    position: relative;
+    display: grid;
+    grid-template: var(--layout-header-min-height) minmax(0, 1fr) / minmax(0, 1fr);
+    grid-template-areas:
+        'header'
+        'content';
+    block-size: 100vh;
+    block-size: 100dvh;
+
+    @include media.up(tablet) {
+        grid-template-areas:
+            'sidebar header'
+            'sidebar content';
+        grid-template-columns: var(--layout-sidebar-collapsed-width) minmax(0, 1fr);
+    }
+}
+
+app-sidebar {
+    position: absolute;
+    inset-block: var(--layout-header-min-height) 0;
+    inset-inline-start: 0;
+    z-index: var(--z-overlay);
+    display: none;
+    inline-size: min(var(--layout-sidebar-width), 100%);
+
+    @include media.up(tablet) {
+        position: static;
+        z-index: auto;
+        display: block;
+        grid-area: sidebar;
+        inline-size: auto;
+    }
+}
+
+:host(.sidebar-expanded) {
+    @include media.up(tablet) {
+        grid-template-columns: var(--layout-sidebar-width) minmax(0, 1fr);
+    }
+
+    app-sidebar {
+        display: block;
+    }
+}
+
+app-header {
+    grid-area: header;
+}
+
+main {
+    grid-area: content;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: var(--layout-gutter);
+    overflow: auto;
+}

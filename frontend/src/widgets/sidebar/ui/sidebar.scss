@@ -1,0 +1,25 @@
+:host {
+    display: block;
+    min-inline-size: 0;
+    min-block-size: 0;
+    border-inline-end: var(--border);
+    background: var(--color-background);
+    overflow: auto;
+}
+
+aside {
+    min-block-size: 100%;
+}
+
+.sidebar-logo {
+    display: flex;
+    align-items: center;
+    block-size: var(--layout-header-min-height);
+    padding-inline: var(--space-4);
+    border-block-end: var(--border);
+}
+
+.sidebar-logo--compact {
+    justify-content: center;
+    padding-inline: 0;
+}

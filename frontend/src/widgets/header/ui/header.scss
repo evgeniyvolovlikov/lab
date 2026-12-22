@@ -1,0 +1,27 @@
+@use 'mixins/icon-control' as control;
+
+:host {
+    display: block;
+    min-inline-size: 0;
+    border-block-end: var(--border);
+    background: var(--color-background);
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+    block-size: 100%;
+    padding-inline: var(--space-2);
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+button {
+    @include control.icon-control;
+}

@@ -1,0 +1,21 @@
+@mixin icon-control {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    inline-size: var(--size-control-min);
+    block-size: var(--size-control-min);
+    padding: var(--space-1);
+    border: var(--border);
+    border-radius: var(--radius-none);
+    background: var(--color-background);
+    color: var(--color-text);
+
+    &:not(:disabled):hover {
+        background: var(--color-surface-inverse);
+        color: var(--color-text-inverse);
+    }
+
+    &:disabled {
+        cursor: not-allowed;
+    }
+}

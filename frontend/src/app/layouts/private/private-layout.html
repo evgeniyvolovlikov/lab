@@ -1,88 +1,11 @@
-<nav aria-label="Main navigation">
-    <ul>
-        <li>
-            <a
-                routerLink="/dashboard"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Dashboard</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/market"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Market</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/trading"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Trading</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/investments"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Investments</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/portfolio"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Portfolio</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/algorithms"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Algorithms</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/python-lab"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Python Lab</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/blog"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Blog</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/jobs"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Jobs</a
-            >
-        </li>
-        <li>
-            <a
-                routerLink="/settings"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                >Settings</a
-            >
-        </li>
-    </ul>
-    <a routerLink="/login">Back to login</a>
-</nav>
+<app-sidebar
+    id="lab-sidebar"
+    [compact]="sidebarCompact()"
+/>
+<app-header
+    [sidebarExpanded]="sidebarExpanded()"
+    (sidebarToggled)="toggleSidebar()"
+/>
 <main>
     <router-outlet />
 </main>
