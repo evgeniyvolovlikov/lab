@@ -69,3 +69,11 @@ test('hovered compact links remain distinct from the active link', async ({ page
         .toBe(true);
     await expect(investments).toHaveCSS('width', '40px');
 });
+
+test('language control preserves keyboard focus indication', async ({ page }) => {
+    await page.goto('/dashboard');
+    await page.getByRole('button', { name: 'Collapse sidebar' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('combobox', { name: 'Choose language' })).toBeFocused();
+    await expect(page.locator('.language-control')).not.toHaveCSS('outline-style', 'none');
+});

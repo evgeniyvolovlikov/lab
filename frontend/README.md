@@ -12,10 +12,11 @@ installing dependencies.
 ```bash
 corepack enable
 pnpm install --frozen-lockfile
-pnpm start
+pnpm start:mock
 ```
 
-Open http://localhost:4200.
+Open http://localhost:4200. Mock mode intercepts the infrastructure health endpoint; `pnpm start`
+uses the development API proxy to the future Python server at port 8000.
 
 ## Configuration
 
@@ -45,10 +46,36 @@ pnpm test:e2e
 ```
 
 Unit/component tests stay colocated with the implementation in `src/**/*.spec.ts`. Browser tests are
-in `tests/e2e/`; the runner starts a production-configured server on port 4300. The suite checks
-navigation, sidebar geometry and scrolling, theme persistence, SVG assets, WCAG accessibility via
-axe, and captures both themes in the Playwright report. The screenshots are diagnostic attachments,
-not pixel-comparison baselines yet.
+in `tests/e2e/`; the runner starts a production server on port 4300 and a separate mock server
+on 4301. The suite checks navigation, sidebar geometry and scrolling, theme persistence, SVG assets,
+WCAG accessibility via axe, and captures both themes in the Playwright report. The E2E screenshots
+are diagnostic attachments; strict comparisons use committed Linux references in `tests/visual/`.
 
-CI runs unit coverage, browser tests, quality checks, the production build and secret scanning
-independently. Coverage and browser reports are uploaded as artifacts.
+CI runs unit coverage, Chromium/Firefox/WebKit tests, strict visual comparisons, quality checks,
+production build and secret scanning independently. Coverage and browser reports are uploaded as
+artifacts.
+
+## API and environments
+
+`src/shared/config/` contains typed environment values, while `config/proxy.conf.json` forwards real
+development requests. `ApiClient` uses Angular HttpClient and normalizes API transport errors. The
+only preliminary MSW route is `GET /api/health`; feature handlers will be introduced with their
+contracts.
+
+## Cross-browser and visual tests
+
+```bash
+pnpm exec playwright install chromium firefox webkit
+pnpm test:e2e:cross-browser
+pnpm test:visual
+```
+
+To deliberately create or update platform-specific visual references:
+
+```bash
+pnpm test:visual:update
+```
+
+Inspect the images under `tests/visual/baselines/`, review the diff, and commit intended changes.
+Linux (Ubuntu 24.04) is the CI baseline platform. On macOS, create local macOS references if running
+visual comparisons. Do not copy one platform's references to another.

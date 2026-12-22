@@ -66,7 +66,7 @@ export default defineConfig([
         files: ['src/**/*.ts'],
     },
     {
-        files: ['tests/e2e/**/*.ts'],
+        files: ['tests/**/*.ts'],
         extends: [eslint.configs.recommended, ...tseslint.configs.recommended],
     },
     {

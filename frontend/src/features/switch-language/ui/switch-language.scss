@@ -5,7 +5,7 @@
 
     position: relative;
 
-    &:focus-within {
+    &:has(select:focus-visible) {
         outline: var(--focus-ring-width) solid var(--color-focus);
         outline-offset: var(--focus-ring-offset);
     }

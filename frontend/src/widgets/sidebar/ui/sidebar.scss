@@ -46,7 +46,7 @@ nav {
 }
 
 .navigation-title {
-    margin-block-end: var(--space-2);
+    margin-block: var(--space-1) var(--space-3);
     padding-inline: var(--space-2);
     font-size: var(--font-size-xs);
     font-weight: var(--font-weight-medium);
@@ -71,7 +71,7 @@ ul {
     }
 
     .navigation-title {
-        margin-block-end: var(--space-1);
+        margin-block: var(--space-1) var(--space-2);
     }
 
     ul {

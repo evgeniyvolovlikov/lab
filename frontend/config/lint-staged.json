@@ -13,7 +13,7 @@
     "config/**/*.{ts,mts}": [
         "prettier --config config/prettier.json --ignore-path config/prettier.ignore --write"
     ],
-    "tests/e2e/**/*.ts": [
+    "tests/**/*.ts": [
         "eslint --config config/eslint.config.ts --fix",
         "prettier --config config/prettier.json --ignore-path config/prettier.ignore --write"
     ]

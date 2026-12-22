@@ -1,3 +1,4 @@
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import {
     ApplicationConfig,
     inject,
@@ -6,6 +7,7 @@ import {
 } from '@angular/core';
 import { TitleStrategy, provideRouter } from '@angular/router';
 
+import { apiErrorInterceptor } from '@shared/api';
 import { LanguageService, ThemeService } from '@shared/lib';
 
 import { routes } from './app.routes';
@@ -19,6 +21,7 @@ export const appConfig: ApplicationConfig = {
             inject(LanguageService);
         }),
         provideRouter(routes),
+        provideHttpClient(withInterceptors([apiErrorInterceptor])),
         { provide: TitleStrategy, useClass: LabTitleStrategy },
     ],
 };

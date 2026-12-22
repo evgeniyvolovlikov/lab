@@ -58,6 +58,29 @@
                             "optimization": false,
                             "extractLicenses": false,
                             "sourceMap": true
+                        },
+                        "mock": {
+                            "fileReplacements": [
+                                {
+                                    "replace": "src/shared/config/environment.ts",
+                                    "with": "src/shared/config/environment.mock.ts"
+                                },
+                                {
+                                    "replace": "src/app/mocks/start-mocks.ts",
+                                    "with": "src/app/mocks/start-mocks.enabled.ts"
+                                }
+                            ],
+                            "assets": [
+                                {
+                                    "glob": "**/*",
+                                    "input": "public"
+                                },
+                                {
+                                    "glob": "mockServiceWorker.js",
+                                    "input": "node_modules/msw/lib",
+                                    "output": "/"
+                                }
+                            ]
                         }
                     },
                     "defaultConfiguration": "production"
@@ -69,7 +92,14 @@
                             "buildTarget": "frontend:build:production"
                         },
                         "development": {
-                            "buildTarget": "frontend:build:development"
+                            "buildTarget": "frontend:build:development",
+                            "proxyConfig": "config/proxy.conf.json"
+                        },
+                        "mock": {
+                            "buildTarget": "frontend:build:development,mock"
+                        },
+                        "test": {
+                            "buildTarget": "frontend:build:production,mock"
                         }
                     },
                     "defaultConfiguration": "development"
@@ -91,7 +121,7 @@
                 "lint": {
                     "builder": "@angular-eslint/builder:lint",
                     "options": {
-                        "lintFilePatterns": ["src/**/*.ts", "src/**/*.html", "tests/e2e/**/*.ts"],
+                        "lintFilePatterns": ["src/**/*.ts", "src/**/*.html", "tests/**/*.ts"],
                         "eslintConfig": "config/eslint.config.ts"
                     }
                 }
