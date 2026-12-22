@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
+import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService } from '@shared/lib';
 
 @Component({
@@ -10,5 +11,6 @@ import { LanguageService } from '@shared/lib';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class NotFound {
+    protected readonly loginUrl = pageUrl(pageRoutes.login);
     protected readonly i18n = inject(LanguageService);
 }

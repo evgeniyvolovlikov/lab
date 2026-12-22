@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import { pageRoutes } from '@shared/config';
+
 import { PrivateLayout } from './layouts/private/private-layout';
 import { PublicLayout } from './layouts/public/public-layout';
 
@@ -7,15 +9,14 @@ export const routes: Routes = [
     {
         path: '',
         pathMatch: 'full',
-        redirectTo: 'login',
+        redirectTo: pageRoutes.login.path,
     },
     {
         path: '',
         component: PublicLayout,
         children: [
             {
-                path: 'login',
-                title: 'page.login',
+                ...pageRoutes.login,
                 loadComponent: () => import('@pages/login').then((m) => m.Login),
             },
         ],
@@ -25,60 +26,49 @@ export const routes: Routes = [
         component: PrivateLayout,
         children: [
             {
-                path: 'dashboard',
-                title: 'page.dashboard',
+                ...pageRoutes.dashboard,
                 loadComponent: () => import('@pages/dashboard').then((m) => m.Dashboard),
             },
             {
-                path: 'market',
-                title: 'page.market',
+                ...pageRoutes.market,
                 loadComponent: () => import('@pages/market').then((m) => m.Market),
             },
             {
-                path: 'trading',
-                title: 'page.trading',
+                ...pageRoutes.trading,
                 loadComponent: () => import('@pages/trading').then((m) => m.Trading),
             },
             {
-                path: 'investments',
-                title: 'page.investments',
+                ...pageRoutes.investments,
                 loadComponent: () => import('@pages/investments').then((m) => m.Investments),
             },
             {
-                path: 'portfolio',
-                title: 'page.portfolio',
+                ...pageRoutes.portfolio,
                 loadComponent: () => import('@pages/portfolio').then((m) => m.Portfolio),
             },
             {
-                path: 'algorithms',
-                title: 'page.algorithms',
+                ...pageRoutes.algorithms,
                 loadComponent: () => import('@pages/algorithms').then((m) => m.Algorithms),
             },
             {
-                path: 'python-lab',
-                title: 'page.pythonLab',
+                ...pageRoutes.pythonLab,
                 loadComponent: () => import('@pages/python-lab').then((m) => m.PythonLab),
             },
             {
-                path: 'blog',
-                title: 'page.blog',
+                ...pageRoutes.blog,
                 loadComponent: () => import('@pages/blog').then((m) => m.Blog),
             },
             {
-                path: 'jobs',
-                title: 'page.jobs',
+                ...pageRoutes.jobs,
                 loadComponent: () => import('@pages/jobs').then((m) => m.Jobs),
             },
             {
-                path: 'settings',
-                title: 'page.settings',
+                ...pageRoutes.settings,
                 loadComponent: () => import('@pages/settings').then((m) => m.Settings),
             },
         ],
     },
     {
-        path: '**',
-        title: 'page.notFound',
+        ...pageRoutes.notFound,
         loadComponent: () => import('@pages/not-found').then((m) => m.NotFound),
     },
 ];

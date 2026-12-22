@@ -1,0 +1,26 @@
+import type { TranslationKey } from '../lib/i18n/translations';
+
+interface PageRoute {
+    readonly path: string;
+    readonly title: TranslationKey;
+}
+
+// Router paths are relative; navigation links derive their absolute URLs from these values.
+export const pageRoutes = {
+    login: { path: 'login', title: 'page.login' },
+    dashboard: { path: 'dashboard', title: 'page.dashboard' },
+    market: { path: 'market', title: 'page.market' },
+    trading: { path: 'trading', title: 'page.trading' },
+    investments: { path: 'investments', title: 'page.investments' },
+    portfolio: { path: 'portfolio', title: 'page.portfolio' },
+    algorithms: { path: 'algorithms', title: 'page.algorithms' },
+    pythonLab: { path: 'python-lab', title: 'page.pythonLab' },
+    blog: { path: 'blog', title: 'page.blog' },
+    jobs: { path: 'jobs', title: 'page.jobs' },
+    settings: { path: 'settings', title: 'page.settings' },
+    notFound: { path: '**', title: 'page.notFound' },
+} as const satisfies Record<string, PageRoute>;
+
+export function pageUrl(route: PageRoute): string {
+    return '/' + route.path;
+}

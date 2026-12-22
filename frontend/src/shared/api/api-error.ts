@@ -15,21 +15,25 @@ export class ApiError extends Error {
 
     static fromResponse(error: HttpErrorResponse): ApiError {
         const status = error.status;
-        const kind: ApiErrorKind =
-            status === 0
-                ? 'network'
-                : status === 401
-                  ? 'unauthorized'
-                  : status === 403
-                    ? 'forbidden'
-                    : status === 404
-                      ? 'not-found'
-                      : status === 400 || status === 422
-                        ? 'validation'
-                        : status >= 500
-                          ? 'server'
-                          : 'http';
 
-        return new ApiError(kind, status, error);
+        return new ApiError(classifyStatus(status), status, error);
+    }
+}
+
+function classifyStatus(status: number): ApiErrorKind {
+    switch (status) {
+        case 0:
+            return 'network';
+        case 401:
+            return 'unauthorized';
+        case 403:
+            return 'forbidden';
+        case 404:
+            return 'not-found';
+        case 400:
+        case 422:
+            return 'validation';
+        default:
+            return status >= 500 ? 'server' : 'http';
     }
 }

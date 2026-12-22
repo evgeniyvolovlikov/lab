@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, inject, signal } from '@angular/core';
 
+import { readStoredValue, writeStoredValue } from '../storage/browser-storage';
+
 export type Theme = 'light' | 'dark';
 
 const THEME_STORAGE_KEY = 'lab.theme';
@@ -24,23 +26,15 @@ export class ThemeService {
         this.selectedTheme.set(theme);
         this.applyTheme(theme);
 
-        try {
-            this.document.defaultView?.localStorage.setItem(THEME_STORAGE_KEY, theme);
-        } catch {
-            // The theme remains usable when browser storage is blocked.
-        }
+        writeStoredValue(this.document, THEME_STORAGE_KEY, theme);
     }
 
     private readInitialTheme(): Theme {
         const window = this.document.defaultView;
 
-        try {
-            const saved = window?.localStorage.getItem(THEME_STORAGE_KEY);
-            if (saved === 'light' || saved === 'dark') {
-                return saved;
-            }
-        } catch {
-            // Fall back to the system preference if storage is unavailable.
+        const saved = readStoredValue(this.document, THEME_STORAGE_KEY);
+        if (saved === 'light' || saved === 'dark') {
+            return saved;
         }
 
         return window?.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';

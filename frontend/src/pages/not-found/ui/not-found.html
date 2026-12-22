@@ -1,4 +1,4 @@
 <main>
     <h1>{{ i18n.translate("page.notFound") }}</h1>
-    <a routerLink="/login">{{ i18n.translate("notFound.back") }}</a>
+    <a [routerLink]="loginUrl">{{ i18n.translate("notFound.back") }}</a>
 </main>

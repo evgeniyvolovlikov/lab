@@ -47,6 +47,18 @@ export default defineConfig([
             ],
             '@typescript-eslint/no-explicit-any': 'warn',
             'no-console': ['error', { allow: ['warn', 'error'] }],
+            // Shared has no slices: its segment barrels are the external public APIs.
+            'no-restricted-imports': [
+                'error',
+                {
+                    patterns: [
+                        {
+                            group: ['@shared/*/**'],
+                            message: 'Import shared modules through the segment public API.',
+                        },
+                    ],
+                },
+            ],
         },
     },
     {
@@ -60,10 +72,24 @@ export default defineConfig([
                 { name: 'app', hasSlices: false },
             ],
             layersSlices: { allowTypeImports: true },
-            publicApi: { level: 'segments' },
+            // Segment-level validation also checks relative paths within slices.
+            // Relative imports remain governed by absolute-relative and layers-slices.
+            publicApi: { level: 'segments', ignoreImports: ['[.]/**', '../**'] },
             sortImports: false,
         }),
         files: ['src/**/*.ts'],
+    },
+    {
+        files: ['src/{entities,features,widgets,pages}/*/*/**/index.ts'],
+        rules: {
+            'no-restricted-syntax': [
+                'error',
+                {
+                    selector: 'Program',
+                    message: 'Use the slice root index.ts as the only public API.',
+                },
+            ],
+        },
     },
     {
         files: ['tests/**/*.ts'],

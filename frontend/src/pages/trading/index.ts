@@ -1,1 +1,1 @@
-export { Trading } from './ui';
+export { Trading } from './ui/trading';
