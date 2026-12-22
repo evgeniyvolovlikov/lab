@@ -15,7 +15,7 @@ export const routes: Routes = [
         children: [
             {
                 path: 'login',
-                title: 'Login | Lab',
+                title: 'page.login',
                 loadComponent: () => import('@pages/login').then((m) => m.Login),
             },
         ],
@@ -26,59 +26,59 @@ export const routes: Routes = [
         children: [
             {
                 path: 'dashboard',
-                title: 'Dashboard | Lab',
+                title: 'page.dashboard',
                 loadComponent: () => import('@pages/dashboard').then((m) => m.Dashboard),
             },
             {
                 path: 'market',
-                title: 'Market | Lab',
+                title: 'page.market',
                 loadComponent: () => import('@pages/market').then((m) => m.Market),
             },
             {
                 path: 'trading',
-                title: 'Trading | Lab',
+                title: 'page.trading',
                 loadComponent: () => import('@pages/trading').then((m) => m.Trading),
             },
             {
                 path: 'investments',
-                title: 'Investments | Lab',
+                title: 'page.investments',
                 loadComponent: () => import('@pages/investments').then((m) => m.Investments),
             },
             {
                 path: 'portfolio',
-                title: 'Portfolio | Lab',
+                title: 'page.portfolio',
                 loadComponent: () => import('@pages/portfolio').then((m) => m.Portfolio),
             },
             {
                 path: 'algorithms',
-                title: 'Algorithms | Lab',
+                title: 'page.algorithms',
                 loadComponent: () => import('@pages/algorithms').then((m) => m.Algorithms),
             },
             {
                 path: 'python-lab',
-                title: 'Python Lab | Lab',
+                title: 'page.pythonLab',
                 loadComponent: () => import('@pages/python-lab').then((m) => m.PythonLab),
             },
             {
                 path: 'blog',
-                title: 'Blog | Lab',
+                title: 'page.blog',
                 loadComponent: () => import('@pages/blog').then((m) => m.Blog),
             },
             {
                 path: 'jobs',
-                title: 'Jobs | Lab',
+                title: 'page.jobs',
                 loadComponent: () => import('@pages/jobs').then((m) => m.Jobs),
             },
             {
                 path: 'settings',
-                title: 'Settings | Lab',
+                title: 'page.settings',
                 loadComponent: () => import('@pages/settings').then((m) => m.Settings),
             },
         ],
     },
     {
         path: '**',
-        title: 'Page not found | Lab',
+        title: 'page.notFound',
         loadComponent: () => import('@pages/not-found').then((m) => m.NotFound),
     },
 ];

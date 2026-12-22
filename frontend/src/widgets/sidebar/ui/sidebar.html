@@ -1,8 +1,8 @@
-<nav aria-label="Main navigation">
+<nav [attr.aria-label]="i18n.translate('nav.main')">
     <div class="sidebar-overview">
         <app-link
             [path]="navigation.overview.path"
-            [label]="navigation.overview.label"
+            [label]="i18n.translate(navigation.overview.label)"
             [icon]="navigation.overview.icon"
             [compact]="compact()"
             (activated)="linkActivated.emit()"
@@ -14,17 +14,17 @@
             <div
                 class="navigation-group"
                 role="group"
-                [attr.aria-label]="group.label"
+                [attr.aria-label]="i18n.translate(group.label)"
             >
                 @if (!compact()) {
-                    <p class="navigation-title">{{ group.label }}</p>
+                    <p class="navigation-title">{{ i18n.translate(group.label) }}</p>
                 }
                 <ul>
                     @for (item of group.items; track item.path) {
                         <li>
                             <app-link
                                 [path]="item.path"
-                                [label]="item.label"
+                                [label]="i18n.translate(item.label)"
                                 [icon]="item.icon"
                                 [compact]="compact()"
                                 (activated)="linkActivated.emit()"
@@ -39,7 +39,7 @@
     <div class="sidebar-footer">
         <app-link
             [path]="navigation.footer.path"
-            [label]="navigation.footer.label"
+            [label]="i18n.translate(navigation.footer.label)"
             [icon]="navigation.footer.icon"
             [compact]="compact()"
             (activated)="linkActivated.emit()"

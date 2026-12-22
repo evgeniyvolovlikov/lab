@@ -1,8 +1,20 @@
-<button
-    type="button"
-    disabled
-    aria-label="Language switching is not available yet"
-    title="Language switching is not available yet"
->
+<label class="language-control">
     <app-icon name="globe" />
-</button>
+    <select
+        #language
+        [attr.aria-label]="i18n.translate('language.select')"
+        [title]="i18n.translate('language.select')"
+        [value]="i18n.language()"
+        (change)="i18n.setLanguage(language.value)"
+    >
+        @for (option of languages; track option.code) {
+            <option
+                [value]="option.code"
+                [selected]="option.code === i18n.language()"
+                [attr.lang]="option.code"
+            >
+                {{ option.label }}
+            </option>
+        }
+    </select>
+</label>

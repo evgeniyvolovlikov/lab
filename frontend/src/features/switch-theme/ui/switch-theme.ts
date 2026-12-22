@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
-import { ThemeService } from '@shared/lib';
+import { LanguageService, ThemeService } from '@shared/lib';
 import { Icon } from '@shared/ui';
 
 @Component({
@@ -11,11 +11,12 @@ import { Icon } from '@shared/ui';
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class SwitchTheme {
+    private readonly i18n = inject(LanguageService);
     private readonly themeService = inject(ThemeService);
 
     protected readonly dark = computed(() => this.themeService.theme() === 'dark');
     protected readonly label = computed(() =>
-        this.dark() ? 'Switch to light theme' : 'Switch to dark theme',
+        this.i18n.translate(this.dark() ? 'theme.light' : 'theme.dark'),
     );
 
     protected toggle(): void {

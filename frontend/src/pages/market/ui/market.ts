@@ -1,8 +1,12 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+
+import { LanguageService } from '@shared/lib';
 
 @Component({
     selector: 'app-market',
     templateUrl: './market.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Market {}
+export class Market {
+    protected readonly i18n = inject(LanguageService);
+}

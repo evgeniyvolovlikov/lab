@@ -1,5 +1,7 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+
+import { LanguageService } from '@shared/lib';
 
 @Component({
     selector: 'app-login',
@@ -7,4 +9,6 @@ import { RouterLink } from '@angular/router';
     templateUrl: './login.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class Login {}
+export class Login {
+    protected readonly i18n = inject(LanguageService);
+}

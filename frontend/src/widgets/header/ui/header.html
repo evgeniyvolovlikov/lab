@@ -3,8 +3,8 @@
         type="button"
         aria-controls="lab-sidebar"
         [attr.aria-expanded]="sidebarExpanded()"
-        [attr.aria-label]="sidebarExpanded() ? 'Collapse sidebar' : 'Expand sidebar'"
-        [title]="sidebarExpanded() ? 'Collapse sidebar' : 'Expand sidebar'"
+        [attr.aria-label]="i18n.translate(sidebarExpanded() ? 'nav.collapse' : 'nav.expand')"
+        [title]="i18n.translate(sidebarExpanded() ? 'nav.collapse' : 'nav.expand')"
         (click)="sidebarToggled.emit()"
     >
         <app-icon [name]="sidebarExpanded() ? 'panel-left-close' : 'panel-left-open'" />
