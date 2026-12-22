@@ -1,1 +1,1 @@
-export { Investments } from './ui';
+export { Investments } from './ui/investments';

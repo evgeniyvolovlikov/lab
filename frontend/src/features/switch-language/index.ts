@@ -1,1 +1,1 @@
-export { SwitchLanguage } from './ui';
+export { SwitchLanguage } from './ui/switch-language';

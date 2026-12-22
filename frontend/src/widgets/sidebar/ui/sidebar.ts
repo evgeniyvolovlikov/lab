@@ -3,7 +3,7 @@ import { ChangeDetectionStrategy, Component, inject, input, output } from '@angu
 import { LanguageService } from '@shared/lib';
 import { Link } from '@shared/ui';
 
-import { sidebarNavigation } from '../config';
+import { sidebarNavigation } from '../config/sidebar-navigation';
 
 @Component({
     selector: 'app-sidebar',

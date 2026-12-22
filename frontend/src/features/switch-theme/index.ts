@@ -1,1 +1,1 @@
-export { SwitchTheme } from './ui';
+export { SwitchTheme } from './ui/switch-theme';

@@ -77,3 +77,24 @@ test('language control preserves keyboard focus indication', async ({ page }) =>
     await expect(page.getByRole('combobox', { name: 'Choose language' })).toBeFocused();
     await expect(page.locator('.language-control')).not.toHaveCSS('outline-style', 'none');
 });
+
+test('sidebar behavior matches the tablet breakpoint when resizing', async ({ page }) => {
+    await page.setViewportSize({ width: 768, height: 900 });
+    await page.goto('/dashboard');
+
+    const sidebar = page.locator('#lab-sidebar');
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar).not.toHaveAttribute('inert', '');
+    await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+
+    await page.setViewportSize({ width: 767, height: 900 });
+    await expect(sidebar).toHaveAttribute('inert', '');
+    await expect(sidebar).toBeHidden();
+    await page.getByRole('button', { name: 'Expand sidebar' }).click();
+    await expect(sidebar).toBeVisible();
+
+    await page.setViewportSize({ width: 768, height: 900 });
+    await expect(sidebar).toBeVisible();
+    await expect(sidebar).not.toHaveAttribute('inert', '');
+    await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
+});

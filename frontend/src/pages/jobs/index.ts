@@ -1,1 +1,1 @@
-export { Jobs } from './ui';
+export { Jobs } from './ui/jobs';

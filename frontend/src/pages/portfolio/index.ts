@@ -1,1 +1,1 @@
-export { Portfolio } from './ui';
+export { Portfolio } from './ui/portfolio';

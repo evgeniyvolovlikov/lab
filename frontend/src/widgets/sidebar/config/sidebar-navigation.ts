@@ -1,3 +1,4 @@
+import { pageRoutes, pageUrl } from '@shared/config';
 import type { TranslationKey } from '@shared/lib';
 import type { IconName } from '@shared/ui';
 
@@ -19,45 +20,38 @@ interface SidebarNavigation {
     readonly footer: SidebarItem;
 }
 
+function item(route: (typeof pageRoutes)[keyof typeof pageRoutes], icon: IconName): SidebarItem {
+    return { path: pageUrl(route), label: route.title, icon };
+}
+
 export const sidebarNavigation: SidebarNavigation = {
-    overview: {
-        path: '/dashboard',
-        label: 'page.dashboard',
-        icon: 'dashboard',
-    },
+    overview: item(pageRoutes.dashboard, 'dashboard'),
     groups: [
         {
             id: 'finance',
             label: 'nav.finance',
             items: [
-                { path: '/market', label: 'page.market', icon: 'chart-candlestick' },
-                { path: '/trading', label: 'page.trading', icon: 'trend-up' },
-                { path: '/investments', label: 'page.investments', icon: 'chart-column' },
-                { path: '/portfolio', label: 'page.portfolio', icon: 'wallet' },
+                item(pageRoutes.market, 'chart-candlestick'),
+                item(pageRoutes.trading, 'trend-up'),
+                item(pageRoutes.investments, 'chart-column'),
+                item(pageRoutes.portfolio, 'wallet'),
             ],
         },
         {
             id: 'engineering',
             label: 'nav.engineering',
-            items: [
-                { path: '/algorithms', label: 'page.algorithms', icon: 'code' },
-                { path: '/python-lab', label: 'page.pythonLab', icon: 'flask' },
-            ],
+            items: [item(pageRoutes.algorithms, 'code'), item(pageRoutes.pythonLab, 'flask')],
         },
         {
             id: 'knowledge',
             label: 'nav.knowledge',
-            items: [{ path: '/blog', label: 'page.blog', icon: 'book-open' }],
+            items: [item(pageRoutes.blog, 'book-open')],
         },
         {
             id: 'career',
             label: 'nav.career',
-            items: [{ path: '/jobs', label: 'page.jobs', icon: 'briefcase' }],
+            items: [item(pageRoutes.jobs, 'briefcase')],
         },
     ],
-    footer: {
-        path: '/settings',
-        label: 'page.settings',
-        icon: 'settings',
-    },
+    footer: item(pageRoutes.settings, 'settings'),
 };

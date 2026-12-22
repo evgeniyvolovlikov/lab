@@ -1,1 +1,1 @@
-export { Blog } from './ui';
+export { Blog } from './ui/blog';
