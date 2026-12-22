@@ -5,7 +5,16 @@ import { defineConfig, globalIgnores } from 'eslint/config';
 import tseslint from 'typescript-eslint';
 
 export default defineConfig([
-    globalIgnores(['dist/**', 'out-tsc/**', '.angular/**', 'coverage/**', 'node_modules/**']),
+    globalIgnores([
+        'dist/**',
+        'out-tsc/**',
+        '.angular/**',
+        'coverage/**',
+        'node_modules/**',
+        'test-results/**',
+        'playwright-report/**',
+        'blob-report/**',
+    ]),
     {
         files: ['src/**/*.ts'],
         extends: [
@@ -55,6 +64,10 @@ export default defineConfig([
             sortImports: false,
         }),
         files: ['src/**/*.ts'],
+    },
+    {
+        files: ['tests/e2e/**/*.ts'],
+        extends: [eslint.configs.recommended, ...tseslint.configs.recommended],
     },
     {
         files: ['src/**/*.html', '**/*.ts/*.html'],

@@ -1,2 +1,2 @@
 # Hooks execute from the Git root; only staged frontend files are linted here.
-pnpm --dir frontend exec lint-staged
+pnpm --dir frontend exec lint-staged --config config/lint-staged.json
