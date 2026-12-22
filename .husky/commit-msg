@@ -1,0 +1,6 @@
+# Git passes a root-relative message-file path. Resolve it before pnpm changes cwd.
+case "$1" in
+    /*) message_file="$1" ;;
+    *) message_file="$(git rev-parse --show-toplevel)/$1" ;;
+esac
+pnpm --dir frontend exec commitlint --edit "$message_file"

@@ -56,5 +56,6 @@ table {
 }
 
 [hidden]:not([hidden='until-found']) {
+    /* stylelint-disable-next-line declaration-no-important -- Preserve native hidden behavior. */
     display: none !important;
 }
