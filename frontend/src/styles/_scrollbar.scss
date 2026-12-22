@@ -1,0 +1,31 @@
+// Preserve native touch and high-contrast scrollbars.
+@media (pointer: fine) and (forced-colors: none) {
+    :where(*) {
+        scrollbar-width: thin;
+        scrollbar-color: var(--color-text) var(--color-background);
+    }
+
+    // Reset the standard properties where pixel-level scrollbar styling is supported.
+    @supports selector(::-webkit-scrollbar) {
+        :where(*) {
+            scrollbar-width: auto;
+            scrollbar-color: auto;
+        }
+
+        ::-webkit-scrollbar {
+            width: calc(var(--scrollbar-thumb-size) + 2 * var(--border-width));
+            height: calc(var(--scrollbar-thumb-size) + 2 * var(--border-width));
+        }
+
+        ::-webkit-scrollbar-track,
+        ::-webkit-scrollbar-corner {
+            background-color: var(--color-background);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            border: var(--border-width) solid var(--color-background);
+            background-color: var(--color-text);
+            background-clip: padding-box;
+        }
+    }
+}
