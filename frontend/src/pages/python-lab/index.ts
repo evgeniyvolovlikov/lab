@@ -1,1 +1,1 @@
-export { PythonLab } from './python-lab';
+export { PythonLab } from './ui';
