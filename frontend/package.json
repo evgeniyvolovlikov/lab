@@ -32,7 +32,7 @@
         "tslib": "^2.3.0"
     },
     "devDependencies": {
-        "@angular-eslint/builder": "22.6.0",
+        "@angular-eslint/builder": "22.8.0",
         "@angular/build": "^22.0.5",
         "@angular/cli": "^22.0.5",
         "@angular/compiler-cli": "^22.0.0",
@@ -51,7 +51,7 @@
         "stylelint-config-standard-scss": "^17.0.0",
         "stylelint-order": "^8.1.2",
         "typescript": "~6.0.2",
-        "typescript-eslint": "8.72.1",
+        "typescript-eslint": "8.76.0",
         "vitest": "^4.0.8"
     },
     "engines": {
