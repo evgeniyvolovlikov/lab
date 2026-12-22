@@ -65,6 +65,11 @@ export const routes: Routes = [
                 loadComponent: () => import('@pages/blog').then((m) => m.Blog),
             },
             {
+                path: 'jobs',
+                title: 'Jobs | Lab',
+                loadComponent: () => import('@pages/jobs').then((m) => m.Jobs),
+            },
+            {
                 path: 'settings',
                 title: 'Settings | Lab',
                 loadComponent: () => import('@pages/settings').then((m) => m.Settings),

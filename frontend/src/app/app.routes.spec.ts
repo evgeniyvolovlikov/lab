@@ -33,6 +33,7 @@ describe('Application routes', () => {
         ['algorithms', 'Algorithms'],
         ['python-lab', 'Python Lab'],
         ['blog', 'Blog'],
+        ['jobs', 'Jobs'],
         ['settings', 'Settings'],
     ])('renders /%s inside the private layout', async (path, title) => {
         const harness = await RouterTestingHarness.create();
@@ -61,6 +62,11 @@ describe('Application routes', () => {
         await harness.fixture.whenStable();
 
         expect(router.url).toBe('/market');
+
+        harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/jobs"]')?.click();
+        await harness.fixture.whenStable();
+
+        expect(router.url).toBe('/jobs');
 
         harness.routeNativeElement?.querySelector<HTMLAnchorElement>('a[href="/login"]')?.click();
         await harness.fixture.whenStable();
