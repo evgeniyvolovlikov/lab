@@ -41,33 +41,38 @@ describe('PrivateLayout', () => {
         const root = fixture.nativeElement as HTMLElement;
 
         expect(root.classList.contains('sidebar-expanded')).toBe(true);
-        expect(root.querySelector('app-logo')?.textContent?.trim()).toBe('LAB.');
+        expect(root.querySelector('app-header app-logo')?.textContent?.trim()).toBe('LAB.');
         expect(toggle().getAttribute('aria-expanded')).toBe('true');
 
         toggle().click();
         fixture.detectChanges();
 
         expect(root.classList.contains('sidebar-expanded')).toBe(false);
-        expect(root.querySelector('app-logo')?.textContent?.trim()).toBe('L.');
+        expect(root.querySelector('app-header app-logo')?.textContent?.trim()).toBe('LAB.');
+        expect(root.querySelector('app-sidebar app-logo')).toBeNull();
+        expect(root.querySelector('app-link a')?.getAttribute('title')).toBe('Dashboard');
         expect(toggle().getAttribute('aria-expanded')).toBe('false');
 
         toggle().click();
         fixture.detectChanges();
 
         expect(root.classList.contains('sidebar-expanded')).toBe(true);
-        expect(root.querySelector('app-logo')?.textContent?.trim()).toBe('LAB.');
+        expect(root.querySelector('app-header app-logo')?.textContent?.trim()).toBe('LAB.');
     });
 
     it('starts closed on mobile and toggles the mobile sidebar independently', () => {
         const media = createLayout(true);
         const root = fixture.nativeElement as HTMLElement;
+        expect(root.querySelector('app-sidebar')?.hasAttribute('inert')).toBe(true);
         expect(root.classList.contains('sidebar-expanded')).toBe(false);
         expect(toggle().getAttribute('aria-expanded')).toBe('false');
 
         toggle().click();
         fixture.detectChanges();
         expect(root.classList.contains('sidebar-expanded')).toBe(true);
-        expect(root.querySelector('app-logo')?.textContent?.trim()).toBe('LAB.');
+        expect(root.querySelector('app-header app-logo')?.textContent?.trim()).toBe('LAB.');
+
+        expect(root.querySelector('app-sidebar')?.hasAttribute('inert')).toBe(false);
 
         media.dispatchEvent(Object.assign(new Event('change'), { matches: false }));
         fixture.detectChanges();

@@ -1,0 +1,15 @@
+<a
+    [routerLink]="path()"
+    routerLinkActive="active"
+    ariaCurrentWhenActive="page"
+    [attr.aria-label]="label()"
+    [attr.title]="compact() ? label() : null"
+    (click)="activated.emit()"
+>
+    <ng-content select="[linkIcon]" />
+    <span
+        class="link-label"
+        [class.link-label--compact]="compact()"
+        >{{ label() }}</span
+    >
+</a>
