@@ -55,6 +55,17 @@ describe('PrivateLayout', () => {
         expect(root.querySelector('app-header app-logo')?.textContent?.trim()).toBe('LAB.');
         expect(root.querySelector('app-sidebar app-logo')).toBeNull();
         expect(root.querySelector('app-link a')?.getAttribute('title')).toBe('Dashboard');
+        expect(root.querySelectorAll('.navigation-title')).toHaveLength(0);
+        expect(root.querySelectorAll('.link-label')).toHaveLength(0);
+        expect(root.querySelectorAll('app-sidebar app-icon')).toHaveLength(10);
+        expect(root.querySelector('.sidebar-overview a')?.getAttribute('aria-label')).toBe(
+            'Dashboard',
+        );
+        expect(root.querySelector('.sidebar-footer a')?.getAttribute('aria-label')).toBe(
+            'Settings',
+        );
+        expect(root.querySelectorAll('.sidebar-scroll app-link')).toHaveLength(8);
+
         expect(toggle().getAttribute('aria-expanded')).toBe('false');
 
         toggle().click();

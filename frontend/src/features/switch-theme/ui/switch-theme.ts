@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
 import { ThemeService } from '@shared/lib';
+import { Icon } from '@shared/ui';
 
 @Component({
     selector: 'app-switch-theme',
+    imports: [Icon],
     templateUrl: './switch-theme.html',
     styleUrl: './switch-theme.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
