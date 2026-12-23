@@ -16,6 +16,7 @@ export const pageRoutes = {
     algorithms: { path: 'algorithms', title: 'page.algorithms' },
     pythonLab: { path: 'python-lab', title: 'page.pythonLab' },
     blog: { path: 'blog', title: 'page.blog' },
+    postDetail: { path: 'blog/:id', title: 'page.postDetail' },
     jobs: { path: 'jobs', title: 'page.jobs' },
     settings: { path: 'settings', title: 'page.settings' },
     notFound: { path: '**', title: 'page.notFound' },

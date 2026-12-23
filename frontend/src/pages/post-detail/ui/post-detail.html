@@ -1,0 +1,55 @@
+<a
+    class="back"
+    [routerLink]="listUrl"
+    queryParamsHandling="preserve"
+    >{{ i18n.translate("blog.detail.back") }}</a
+>
+@let state = result();
+@switch (state.status) {
+    @case ("success") {
+        <article>
+            <header>
+                <div class="metadata">
+                    <span>{{ typeLabel(state.data.type) }}</span>
+                    <span aria-hidden="true">·</span>
+                    <span>{{ state.data.category.title }}</span>
+                    <span aria-hidden="true">·</span>
+                    <time [attr.datetime]="state.data.updatedAt">{{
+                        state.data.updatedAt | date: "yyyy-MM-dd" : "UTC"
+                    }}</time>
+                    <app-badge [variant]="state.data.status === 'published' ? 'filled' : 'outline'">{{
+                        statusLabel(state.data.status)
+                    }}</app-badge>
+                </div>
+                <h1>{{ state.data.title }}</h1>
+                <p>{{ state.data.excerpt }}</p>
+                <ul class="tags">
+                    @for (tag of state.data.tags; track tag) {
+                        <li>
+                            <app-badge>{{ tag }}</app-badge>
+                        </li>
+                    }
+                </ul>
+            </header>
+            <app-markdown-viewer [source]="state.data.content" />
+        </article>
+    }
+    @case ("loading") {
+        <p role="status">{{ i18n.translate("blog.detail.loading") }}</p>
+    }
+    @case ("not-found") {
+        <h1>{{ i18n.translate("blog.detail.notFound") }}</h1>
+    }
+    @case ("error") {
+        <p role="alert">{{ i18n.translate("blog.detail.error") }}</p>
+        <div>
+            <button
+                app-button
+                type="button"
+                (click)="retry()"
+            >
+                {{ i18n.translate("blog.retry") }}
+            </button>
+        </div>
+    }
+}

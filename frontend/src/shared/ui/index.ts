@@ -9,6 +9,7 @@ export { Image } from './image/image';
 export { Input } from './input/input';
 export { Link } from './link/link';
 export { Logo } from './logo/logo';
+export { MarkdownViewer } from './markdown-viewer/markdown-viewer';
 export { Pagination } from './pagination/pagination';
 export { Select } from './select/select';
 export type { SelectOption } from './select/select';

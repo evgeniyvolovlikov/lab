@@ -1,5 +1,6 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
+import { RouterLink } from '@angular/router';
 
 import type { PostStatus, PostSummary, PostType } from '@entities/post';
 
@@ -8,7 +9,7 @@ import { Badge } from '@shared/ui';
 
 @Component({
     selector: 'app-post-list',
-    imports: [Badge, DatePipe],
+    imports: [Badge, DatePipe, RouterLink],
     templateUrl: './post-list.html',
     styleUrl: './post-list.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,

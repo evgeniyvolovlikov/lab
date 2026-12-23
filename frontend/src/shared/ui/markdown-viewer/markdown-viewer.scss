@@ -1,0 +1,81 @@
+app-markdown-viewer {
+    display: block;
+    min-inline-size: 0;
+}
+
+.markdown-content {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    line-height: var(--line-height-relaxed);
+    overflow-wrap: anywhere;
+
+    :where(h2, h3, h4, h5, h6) {
+        margin-block-start: var(--space-2);
+    }
+
+    h2 {
+        font-size: var(--font-size-xl);
+    }
+
+    h3 {
+        font-size: var(--font-size-lg);
+    }
+
+    :where(ul, ol) {
+        margin-block: 0;
+        padding-inline-start: var(--space-6);
+    }
+
+    blockquote {
+        padding-inline-start: var(--space-4);
+        border-inline-start: var(--border);
+        font-style: italic;
+    }
+
+    pre {
+        margin: 0;
+        padding: var(--space-4);
+        border: var(--border);
+        border-radius: var(--radius-sm);
+        white-space: pre;
+        overflow-wrap: normal;
+    }
+
+    code {
+        font-size: var(--font-size-sm);
+    }
+
+    :not(pre) > code {
+        padding-inline: var(--space-1);
+        border: var(--border);
+        border-radius: var(--radius-sm);
+    }
+
+    table {
+        display: block;
+        max-inline-size: 100%;
+        overflow-x: auto;
+    }
+
+    :where(th, td) {
+        padding: var(--space-2);
+        border: var(--border);
+        text-align: start;
+    }
+
+    hr {
+        inline-size: 100%;
+        margin: 0;
+        border: 0;
+        border-block-start: var(--border);
+    }
+
+    :where(.hljs-keyword, [class~='hljs-built_in'], .hljs-type, .hljs-title) {
+        font-weight: var(--font-weight-bold);
+    }
+
+    :where(.hljs-comment, .hljs-string, .hljs-quote) {
+        font-style: italic;
+    }
+}

@@ -9,6 +9,7 @@ export {
 } from './model/post';
 export type {
     PostCategory,
+    PostDetail,
     PostFilters,
     PostPage,
     PostQuery,
