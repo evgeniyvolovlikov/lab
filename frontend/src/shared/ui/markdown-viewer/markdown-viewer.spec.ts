@@ -12,7 +12,7 @@ describe('MarkdownViewer', () => {
         return fixture.nativeElement as HTMLElement;
     }
 
-    it('renders headings, tables, lists, quotations, links and highlighted code', async () => {
+    it('renders headings, tables, lists, quotations, links and plain code', async () => {
         const root = await render(
             [
                 '# Section',
@@ -41,7 +41,8 @@ describe('MarkdownViewer', () => {
         expect(root.querySelector('td')?.textContent).toBe('1');
         expect(root.querySelector('blockquote')?.textContent).toContain('Quote');
         expect(root.querySelector('a')?.getAttribute('href')).toBe('https://example.com');
-        expect(root.querySelector('pre code .hljs-keyword')?.textContent).toBe('def');
+        expect(root.querySelector('pre code')?.textContent).toBe('def example():\n    return 42');
+        expect(root.querySelector('pre code')?.children).toHaveLength(0);
     });
 
     it('does not execute markup, allow active URL schemes or fetch remote images', async () => {
@@ -69,8 +70,8 @@ describe('MarkdownViewer', () => {
         expect(root.textContent).toContain('tracker');
     });
 
-    it('shows HTML-looking code as inert text for unsupported languages', async () => {
-        const root = await render('```unknown\n<img src=x onerror=alert(1)>\n```');
+    it('shows HTML-looking code as inert text regardless of language', async () => {
+        const root = await render('```html\n<img src=x onerror=alert(1)>\n```');
         expect(root.querySelector('img')).toBeNull();
         expect(root.querySelector('code')?.textContent).toContain('<img src=x onerror=alert(1)>');
     });

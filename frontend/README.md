@@ -108,8 +108,8 @@ the editor/CRUD stages. No fake action buttons are displayed.
   Raw HTML is escaped, links are restricted to HTTP(S) or fragments, remote images are blocked, and
   only raster images under `/images/` are accepted. Angular applies its HTML sanitizer on the
   ordinary template binding; do not use `bypassSecurityTrustHtml` for material content.
-- Syntax highlighting is local, with an explicit language set and no CDN. Formula rendering and
-  authenticated media uploads are separate tasks.
+- Code blocks use plain, theme-aware monospaced text without syntax highlighting or a highlighter
+  dependency. Formula rendering and authenticated media uploads are separate tasks.
 
 ### Production deployment security gate
 
