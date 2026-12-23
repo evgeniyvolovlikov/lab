@@ -84,11 +84,12 @@ export interface AlgorithmCatalog {
     readonly categories: readonly CategorySummary[];
     readonly topics: readonly TopicSummary[];
     readonly problems: readonly ProblemSummary[];
+    readonly archivedProblems?: readonly ProblemSummary[];
     readonly archivedTopics?: readonly TopicSummary[];
     readonly solvedCount: number;
 }
 
-export type CatalogFilter = 'categories' | 'algorithm' | 'data-structure' | 'problems' | 'archived';
+export type CatalogFilter = 'categories' | 'algorithm' | 'data-structure' | 'archived';
 export const categoryLimits = { name: 80, description: 500 } as const;
 
 export function isCategoryWrite(value: unknown): value is CategoryWrite {
@@ -137,5 +138,68 @@ export function isTopicWrite(value: unknown): value is TopicWrite {
         topic['categoryIds'].length > 0 &&
         topic['categoryIds'].length <= topicLimits.categories &&
         topic['categoryIds'].every((id: unknown) => typeof id === 'string' && isCatalogId(id))
+    );
+}
+
+export interface ProblemDetail {
+    readonly problem: Problem;
+    readonly solutions: readonly Solution[];
+}
+
+export const difficulties = ['easy', 'medium', 'hard'] as const;
+export const problemStatuses = ['draft', 'solved', 'archived'] as const;
+export const materialStatuses = ['draft', 'published', 'archived'] as const;
+
+function boundedText(value: unknown, limit: number, mandatory = false): value is string {
+    return typeof value === 'string' && value.length <= limit && (!mandatory || !!value.trim());
+}
+function ids(value: unknown, mandatory: boolean): boolean {
+    return (
+        Array.isArray(value) &&
+        (!mandatory || value.length > 0) &&
+        value.length <= 30 &&
+        value.every((id: unknown) => typeof id === 'string' && isCatalogId(id))
+    );
+}
+export function isSourceUrl(value: unknown): boolean {
+    if (!boundedText(value, 2048)) return false;
+    if (!value.trim()) return true;
+    try {
+        const url = new URL(value);
+        return (
+            (url.protocol === 'https:' || url.protocol === 'http:') &&
+            !url.username &&
+            !url.password
+        );
+    } catch {
+        return false;
+    }
+}
+export function isProblemWrite(value: unknown): value is ProblemWrite {
+    if (!value || typeof value !== 'object') return false;
+    const p = value as Record<string, unknown>;
+    return (
+        boundedText(p['title'], 160, true) &&
+        boundedText(p['description'], 100_000, true) &&
+        difficulties.some((d) => d === p['difficulty']) &&
+        problemStatuses.some((s) => s === p['status']) &&
+        isSourceUrl(p['sourceUrl']) &&
+        ids(p['categoryIds'], true) &&
+        ids(p['topicIds'], true)
+    );
+}
+export function isSolutionWrite(value: unknown): value is SolutionWrite {
+    if (!value || typeof value !== 'object') return false;
+    const s = value as Record<string, unknown>;
+    return (
+        typeof s['problemId'] === 'string' &&
+        isCatalogId(s['problemId']) &&
+        boundedText(s['title'], 160, true) &&
+        boundedText(s['explanation'], 100_000) &&
+        boundedText(s['code'], 100_000, s['status'] === 'published') &&
+        boundedText(s['timeComplexity'], 120) &&
+        boundedText(s['spaceComplexity'], 120) &&
+        boundedText(s['notes'], 100_000) &&
+        materialStatuses.some((status) => status === s['status'])
     );
 }

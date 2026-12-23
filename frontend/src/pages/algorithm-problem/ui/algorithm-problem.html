@@ -1,0 +1,274 @@
+<a
+    [routerLink]="topicUrl()"
+    queryParamsHandling="preserve"
+    >{{ i18n.translate("algorithms.problem.back") }}</a
+>
+@if (error(); as message) {
+    <p role="alert">{{ i18n.translate(message) }}</p>
+}
+@let result = state();
+@switch (result.kind) {
+    @case ("loading") {
+        <p role="status">{{ i18n.translate("blog.loading") }}</p>
+    }
+    @case ("not-found") {
+        <h1>{{ i18n.translate("algorithms.problem.notFound") }}</h1>
+    }
+    @case ("error") {
+        <p role="alert">{{ i18n.translate("blog.error") }}</p>
+        <div>
+            <button
+                app-button
+                (click)="retry()"
+            >
+                {{ i18n.translate("blog.retry") }}
+            </button>
+        </div>
+    }
+    @case ("ready") {
+        <p>{{ result.topic.title }}</p>
+        @if (editing()) {
+            <h1>{{ i18n.translate(id() ? "algorithms.problem.edit" : "algorithms.problem.new") }}</h1>
+            <form
+                novalidate
+                (submit)="save($event)"
+            >
+                <fieldset [disabled]="pending()">
+                    <label for="problem-title">{{ i18n.translate("blog.editor.title") }}</label>
+                    <input
+                        id="problem-title"
+                        [formField]="fields.title"
+                    />
+                    <div class="metadata">
+                        <app-select
+                            inputId="problem-difficulty"
+                            [label]="i18n.translate('algorithms.problem.difficulty')"
+                            [options]="difficultyOptions()"
+                            [formField]="fields.difficulty"
+                        />
+                        <app-select
+                            inputId="problem-status"
+                            [label]="i18n.translate('blog.status.label')"
+                            [options]="problemStatusOptions()"
+                            [formField]="fields.status"
+                        />
+                    </div>
+                    <label for="problem-source">{{ i18n.translate("algorithms.problem.source") }}</label>
+                    <input
+                        id="problem-source"
+                        type="url"
+                        [formField]="fields.sourceUrl"
+                    />
+                    <fieldset class="choices">
+                        <legend>{{ i18n.translate("algorithms.problem.topics") }}</legend>
+                        @for (topic of availableTopics(); track topic.id) {
+                            <label class="choice"
+                                ><input
+                                    type="checkbox"
+                                    [checked]="value().topicIds.includes(topic.id)"
+                                    [disabled]="topic.id === topicId()"
+                                    (change)="toggleTopic(topic.id, $event.target.checked)"
+                                />{{ topic.title }}</label
+                            >
+                        }
+                    </fieldset>
+                    <app-markdown-editor
+                        inputId="problem-description"
+                        [label]="i18n.translate('algorithms.problem.description')"
+                        [formField]="fields.description"
+                    />
+                </fieldset>
+                <div class="actions">
+                    @if (id()) {
+                        <button
+                            app-button
+                            type="button"
+                            [disabled]="pending()"
+                            (click)="cancel()"
+                        >
+                            {{ i18n.translate("blog.editor.cancel") }}
+                        </button>
+                    }
+                    <button
+                        app-button
+                        type="submit"
+                        [disabled]="pending()"
+                    >
+                        {{ i18n.translate("blog.editor.save") }}
+                    </button>
+                </div>
+            </form>
+        } @else if (result.detail; as detail) {
+            <div class="heading">
+                <h1>{{ detail.problem.title }}</h1>
+                <div class="actions">
+                    <button
+                        app-button
+                        [disabled]="pending() || solutionEditing()"
+                        (click)="begin()"
+                    >
+                        {{ i18n.translate("algorithms.problem.edit") }}
+                    </button>
+                    <button
+                        app-button
+                        [disabled]="pending() || solutionEditing()"
+                        (click)="remove()"
+                    >
+                        {{ i18n.translate("algorithms.problem.delete") }}
+                    </button>
+                </div>
+            </div>
+            <div class="actions">
+                <app-badge>{{
+                    i18n.translate(`algorithms.difficulty.${detail.problem.difficulty}`)
+                }}</app-badge><app-badge>{{
+                    i18n.translate(`algorithms.problem.status.${detail.problem.status}`)
+                }}</app-badge>
+            </div>
+            <section>
+                <h2>{{ i18n.translate("algorithms.problem.description") }}</h2>
+                <app-markdown-viewer [source]="detail.problem.description" />
+            </section>
+            @if (detail.problem.sourceUrl) {
+                <p>
+                    <a
+                        [href]="detail.problem.sourceUrl"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        >{{ i18n.translate("algorithms.problem.source") }}</a
+                    >
+                </p>
+            }
+            <section>
+                <div class="heading">
+                    <h2>{{ i18n.translate("algorithms.solution.list") }}</h2>
+                    <button
+                        app-button
+                        [disabled]="pending() || solutionEditing()"
+                        (click)="beginSolution()"
+                    >
+                        {{ i18n.translate("algorithms.solution.new") }}
+                    </button>
+                </div>
+                @if (solutionEditing()) {
+                    <form
+                        novalidate
+                        (submit)="saveSolution($event)"
+                    >
+                        <h3>
+                            {{ i18n.translate(solutionId() ? "algorithms.solution.edit" : "algorithms.solution.new") }}
+                        </h3>
+                        <fieldset [disabled]="pending()">
+                            <label for="solution-title">{{ i18n.translate("blog.editor.title") }}</label><input
+                                id="solution-title"
+                                [formField]="solutionFields.title"
+                            />
+                            <app-select
+                                inputId="solution-status"
+                                [label]="i18n.translate('blog.status.label')"
+                                [options]="solutionStatusOptions()"
+                                [formField]="solutionFields.status"
+                            />
+                            <app-markdown-editor
+                                inputId="solution-explanation"
+                                [label]="i18n.translate('algorithms.solution.explanation')"
+                                [formField]="solutionFields.explanation"
+                            />
+                            <label for="solution-code">{{
+                                i18n.translate("algorithms.topic.implementation")
+                            }}</label><textarea
+                                id="solution-code"
+                                class="code"
+                                rows="10"
+                                spellcheck="false"
+                                [formField]="solutionFields.code"
+                            ></textarea>
+                            <div class="metadata">
+                                <div class="field">
+                                    <label for="solution-time">{{
+                                        i18n.translate("algorithms.topic.time")
+                                    }}</label><input
+                                        id="solution-time"
+                                        [formField]="solutionFields.timeComplexity"
+                                    />
+                                </div>
+                                <div class="field">
+                                    <label for="solution-space">{{
+                                        i18n.translate("algorithms.topic.space")
+                                    }}</label><input
+                                        id="solution-space"
+                                        [formField]="solutionFields.spaceComplexity"
+                                    />
+                                </div>
+                            </div>
+                            <app-markdown-editor
+                                inputId="solution-notes"
+                                [label]="i18n.translate('algorithms.solution.notes')"
+                                [formField]="solutionFields.notes"
+                            />
+                        </fieldset>
+                        <div class="actions">
+                            <button
+                                app-button
+                                type="button"
+                                [disabled]="pending()"
+                                (click)="cancelSolution()"
+                            >
+                                {{ i18n.translate("blog.editor.cancel") }}</button><button
+                                app-button
+                                type="submit"
+                                [disabled]="pending()"
+                            >
+                                {{ i18n.translate("blog.editor.save") }}
+                            </button>
+                        </div>
+                    </form>
+                }
+                @for (solution of detail.solutions; track solution.id) {
+                    <article>
+                        <div class="heading">
+                            <h3>{{ solution.title }}</h3>
+                            <app-badge>{{ i18n.translate(`blog.status.${solution.status}`) }}</app-badge>
+                        </div>
+                        @if (solution.explanation) {
+                            <app-markdown-viewer [source]="solution.explanation" />
+                        }
+                        @if (solution.code) {
+                            <pre><code>{{solution.code}}</code></pre>
+                        }
+                        <dl class="metadata">
+                            <div>
+                                <dt>{{ i18n.translate("algorithms.topic.time") }}</dt>
+                                <dd>{{ solution.timeComplexity }}</dd>
+                            </div>
+                            <div>
+                                <dt>{{ i18n.translate("algorithms.topic.space") }}</dt>
+                                <dd>{{ solution.spaceComplexity }}</dd>
+                            </div>
+                        </dl>
+                        @if (solution.notes) {
+                            <h4>{{ i18n.translate("algorithms.solution.notes") }}</h4>
+                            <app-markdown-viewer [source]="solution.notes" />
+                        }
+                        <div class="actions">
+                            <button
+                                app-button
+                                [disabled]="pending() || solutionEditing()"
+                                (click)="beginSolution(solution)"
+                            >
+                                {{ i18n.translate("algorithms.solution.edit") }}</button><button
+                                app-button
+                                [disabled]="pending() || solutionEditing()"
+                                (click)="removeSolution(solution)"
+                            >
+                                {{ i18n.translate("algorithms.solution.delete") }}
+                            </button>
+                        </div>
+                    </article>
+                } @empty {
+                    <p>{{ i18n.translate("blog.empty") }}</p>
+                }
+            </section>
+        }
+    }
+}

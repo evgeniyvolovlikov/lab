@@ -92,10 +92,10 @@ SolutionWrite — все поля, кроме id и дат. У одной зад
 ## Остальные типы
 
 - MaterialStatus, ProblemStatus, Difficulty, TopicType — строковые объединения со значениями выше.
-- CatalogFilter — categories, algorithm, data-structure, problems, archived.
+- CatalogFilter — categories, algorithm, data-structure, archived.
 - AlgorithmCatalog — categories: CategorySummary[], topics: TopicSummary[], problems:
-  ProblemSummary[], archivedTopics?: TopicSummary[], solvedCount: number. Полные Markdown-тексты и
-  код не возвращаются каталогом.
+  ProblemSummary[], archivedProblems?: ProblemSummary[], archivedTopics?: TopicSummary[],
+  solvedCount: number. Полные Markdown-тексты и код не возвращаются каталогом.
 - categoryLimits — name: 80, description: 500.
 - CatalogSnapshot — категории, полные Topic, Problem и Solution; внутренний тип только для мокового
   слоя.
@@ -126,13 +126,29 @@ SolutionWrite — все поля, кроме id и дат. У одной зад
 Маршруты: /algorithms, /algorithms/categories/:id. Каталог фильтруется по типу и тексту, в категории
 выводятся связанные материалы.
 
-## Следующие этапы
+## Задачи и решения
 
-Карточки Topic и их CRUD доступны по /algorithms/topics/new, /algorithms/topics/:id и
-/algorithms/topics/:id/edit. Problem и Solution пока доступны в каталоге только на чтение; их CRUD —
-следующий этап. Необходимы проверки существования всех связанных ID, ограничения размеров текстов,
-безопасный рендер Markdown, проверка HTTP(S) URL источника и запрет удаления связанной записи без
-явного переноса. Авторизация и доступ проверяются на будущем сервере.
+Маршруты материалов: /algorithms/topics/new, /algorithms/topics/:id, /algorithms/topics/:id/edit.
+Задачи открываются внутри материала: /algorithms/topics/:topicId/problems/new и
+/algorithms/topics/:topicId/problems/:id. Каталог больше не выводит отдельную вкладку задач.
+Материал показывает связанные задачи, а задача — собственные решения.
+
+| Метод  | Путь                                               | Результат                              |
+| ------ | -------------------------------------------------- | -------------------------------------- |
+| GET    | /api/algorithms/problems/:id                       | 200 ProblemDetail (problem, solutions) |
+| POST   | /api/algorithms/problems                           | 201 Problem                            |
+| PATCH  | /api/algorithms/problems/:id                       | 200 Problem                            |
+| DELETE | /api/algorithms/problems/:id                       | 204                                    |
+| POST   | /api/algorithms/problems/:id/solutions             | 201 Solution                           |
+| PATCH  | /api/algorithms/problems/:id/solutions/:solutionId | 200 Solution                           |
+| DELETE | /api/algorithms/problems/:id/solutions/:solutionId | 204                                    |
+
+Задача имеет хотя бы один материал и одну категорию. Форма выводит категории из выбранных
+материалов, текущий материал не снимается. Код Python не исполняется, статус «решена» автор
+выставляет вручную. Архивные задачи и решения отображаются с явным статусом. Удаление задачи с
+решениями блокируется (409); удаление материала со связанными задачами также блокируется. URL
+источника — HTTP(S) или пустая строка. Данные и связи проверяются в MSW и UI; авторизация и доступ
+должны проверяться на будущем сервере.
 
 ## Хранение
 

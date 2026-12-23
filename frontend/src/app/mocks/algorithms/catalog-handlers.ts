@@ -53,6 +53,34 @@ export function createCatalogHandlers(storage = withCatalog): ReturnType<typeof 
         });
     }
 
+    async function writeProblem(request: Request, id?: string): Promise<Response> {
+        const value = await request.json().catch(() => undefined);
+        return respond('readwrite', (store) => {
+            const result = store.writeProblem(value, id);
+            return result.kind === 'success'
+                ? HttpResponse.json(result.value, { status: id ? 200 : 201 })
+                : HttpResponse.json({ detail: result.kind }, { status: statusCodes[result.kind] });
+        });
+    }
+    async function writeSolution(
+        request: Request,
+        problemId: string,
+        id?: string,
+    ): Promise<Response> {
+        const value = await request.json().catch(() => undefined);
+        return respond('readwrite', (store) => {
+            const result = store.writeSolution(problemId, value, id);
+            return result.kind === 'success'
+                ? HttpResponse.json(result.value, { status: id ? 200 : 201 })
+                : HttpResponse.json({ detail: result.kind }, { status: statusCodes[result.kind] });
+        });
+    }
+    function deletion(result: 'success' | 'not-found' | 'conflict'): Response {
+        return result === 'success'
+            ? new HttpResponse(null, { status: 204 })
+            : HttpResponse.json({ detail: result }, { status: statusCodes[result] });
+    }
+
     return [
         http.get('/api/algorithms/catalog', () =>
             respond('readonly', (store) => HttpResponse.json(store.list())),
@@ -92,6 +120,32 @@ export function createCatalogHandlers(storage = withCatalog): ReturnType<typeof 
                     ? new HttpResponse(null, { status: 204 })
                     : HttpResponse.json({ detail: result }, { status: statusCodes[result] });
             }),
+        ),
+        http.get('/api/algorithms/problems/:id', ({ params }) =>
+            respond('readonly', (store) => {
+                const detail = store.problemDetail(String(params['id']));
+                return detail
+                    ? HttpResponse.json(detail)
+                    : HttpResponse.json({ detail: 'not-found' }, { status: 404 });
+            }),
+        ),
+        http.post('/api/algorithms/problems', ({ request }) => writeProblem(request)),
+        http.patch('/api/algorithms/problems/:id', ({ request, params }) =>
+            writeProblem(request, String(params['id'])),
+        ),
+        http.delete('/api/algorithms/problems/:id', ({ params }) =>
+            respond('readwrite', (store) => deletion(store.deleteProblem(String(params['id'])))),
+        ),
+        http.post('/api/algorithms/problems/:id/solutions', ({ request, params }) =>
+            writeSolution(request, String(params['id'])),
+        ),
+        http.patch('/api/algorithms/problems/:id/solutions/:solutionId', ({ request, params }) =>
+            writeSolution(request, String(params['id']), String(params['solutionId'])),
+        ),
+        http.delete('/api/algorithms/problems/:id/solutions/:solutionId', ({ params }) =>
+            respond('readwrite', (store) =>
+                deletion(store.deleteSolution(String(params['id']), String(params['solutionId']))),
+            ),
         ),
         http.post('/api/algorithms/categories', ({ request }) => write(request)),
         http.patch('/api/algorithms/categories/:id', ({ request, params }) =>

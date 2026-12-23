@@ -81,4 +81,48 @@ describe('Algorithm catalog HTTP API', () => {
         expect((await request('/topics/' + id, 'DELETE')).status).toBe(204);
         expect((await request('/topics/' + id, 'DELETE')).status).toBe(404);
     });
+
+    it('handles problem and nested solution writes and conflicts', async () => {
+        const problem = {
+            title: 'Practice',
+            description: 'Find target',
+            difficulty: 'easy',
+            sourceUrl: '',
+            categoryIds: ['arrays'],
+            topicIds: ['binary-search'],
+            status: 'draft',
+        };
+        expect((await request('/problems/missing', 'GET')).status).toBe(404);
+        expect((await request('/problems/find-target', 'GET')).status).toBe(200);
+        expect((await request('/problems', 'POST', {})).status).toBe(422);
+        const created = await request('/problems', 'POST', problem);
+        expect(created.status).toBe(201);
+        const { id } = (await created.json()) as { id: string };
+        expect(
+            (await request('/problems/' + id, 'PATCH', { ...problem, status: 'solved' })).status,
+        ).toBe(200);
+        const value = {
+            problemId: id,
+            title: 'Solution',
+            explanation: '',
+            code: 'return -1',
+            timeComplexity: 'O(1)',
+            spaceComplexity: 'O(1)',
+            notes: '',
+            status: 'published',
+        };
+        const path = '/problems/' + id + '/solutions';
+        expect((await request(path, 'POST', {})).status).toBe(422);
+        const saved = await request(path, 'POST', value);
+        expect(saved.status).toBe(201);
+        const solution = (await saved.json()) as { id: string };
+        expect(
+            (await request(path + '/' + solution.id, 'PATCH', { ...value, title: 'Updated' }))
+                .status,
+        ).toBe(200);
+        expect((await request('/problems/' + id, 'DELETE')).status).toBe(409);
+        expect((await request(path + '/' + solution.id, 'DELETE')).status).toBe(204);
+        expect((await request('/problems/' + id, 'DELETE')).status).toBe(204);
+        expect((await request('/problems/' + id, 'DELETE')).status).toBe(404);
+    });
 });

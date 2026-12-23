@@ -173,58 +173,42 @@
                     @if (item.description) {
                         <span>{{ item.description }}</span>
                     }
-                    <span
-                        >{{ i18n.translate("algorithms.topics") }}: {{ item.topicCount }} ·
-                        {{ i18n.translate("algorithms.filter.problems") }}: {{ item.problemCount }}</span
-                    >
+                    <span>{{ i18n.translate("algorithms.topics") }}: {{ item.topicCount }}</span>
                 </a>
             } @empty {
                 <p>{{ i18n.translate("blog.empty") }}</p>
             }
         </div>
     } @else {
-        @if (categoryId() || filter() !== "problems") {
-            <section>
-                <h3>{{ i18n.translate("algorithms.topics") }}</h3>
-                <div class="cards">
-                    @for (item of topics(); track item.id) {
-                        <article>
-                            <app-badge>{{
-                                i18n.translate(
-                                    item.type === "algorithm"
-                                        ? "algorithms.filter.algorithm"
-                                        : "algorithms.filter.data-structure"
-                                )
-                            }}</app-badge>
-                            <h4>
-                                <a
-                                    [routerLink]="[catalogUrl, 'topics', item.id]"
-                                    [queryParams]="categoryId() ? { category: categoryId() } : {}"
-                                    >{{ item.title }}</a
-                                >
-                            </h4>
-                            <p>{{ item.summary }}</p>
-                        </article>
-                    } @empty {
-                        <p>{{ i18n.translate("blog.empty") }}</p>
-                    }
-                </div>
-            </section>
-        }
-        @if (categoryId() || filter() === "problems") {
-            <section>
-                <h3>{{ i18n.translate("algorithms.filter.problems") }}</h3>
-                <div class="cards">
-                    @for (item of problems(); track item.id) {
-                        <article>
-                            <app-badge>{{ item.difficulty }}</app-badge>
-                            <h4>{{ item.title }}</h4>
-                        </article>
-                    } @empty {
-                        <p>{{ i18n.translate("blog.empty") }}</p>
-                    }
-                </div>
-            </section>
-        }
+        <section>
+            <h3>{{ i18n.translate("algorithms.topics") }}</h3>
+            <div class="cards">
+                @for (item of topics(); track item.id) {
+                    <article>
+                        <app-badge>{{
+                            i18n.translate(
+                                item.type === "algorithm"
+                                    ? "algorithms.filter.algorithm"
+                                    : "algorithms.filter.data-structure"
+                            )
+                        }}</app-badge>
+                        <h4>
+                            <a
+                                [routerLink]="[catalogUrl, 'topics', item.id]"
+                                [queryParams]="categoryId() ? { category: categoryId() } : {}"
+                                >{{ item.title }}</a
+                            >
+                        </h4>
+                        <p>{{ item.summary }}</p>
+                        <span
+                            >{{ i18n.translate("algorithms.topic.relatedProblems") }}:
+                            {{ problemCounts().get(item.id) ?? 0 }}</span
+                        >
+                    </article>
+                } @empty {
+                    <p>{{ i18n.translate("blog.empty") }}</p>
+                }
+            </div>
+        </section>
     }
 </ng-template>

@@ -159,7 +159,7 @@ export class AlgorithmTopic {
     protected readonly relatedProblems = computed(() => {
         const state = this.state();
         return state.status === 'ready'
-            ? state.catalog.problems.filter(
+            ? [...state.catalog.problems, ...(state.catalog.archivedProblems ?? [])].filter(
                   (problem) => !!state.topic && problem.topicIds.includes(state.topic.id),
               )
             : [];
