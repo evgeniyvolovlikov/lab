@@ -1,3 +1,5 @@
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { Title } from '@angular/platform-browser';
 import { Router, TitleStrategy, provideRouter } from '@angular/router';
@@ -16,6 +18,8 @@ describe('Application routes', () => {
         TestBed.configureTestingModule({
             providers: [
                 provideRouter(routes),
+                provideHttpClient(),
+                provideHttpClientTesting(),
                 { provide: TitleStrategy, useClass: LabTitleStrategy },
             ],
         });
