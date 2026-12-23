@@ -12,16 +12,14 @@ for (const theme of ['light', 'dark'] as const) {
         ).toBeVisible();
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
         await page.mouse.move(0, 0);
-        await test
-            .info()
-            .attach('render', {
-                body: await page.screenshot({
-                    animations: 'disabled',
-                    caret: 'hide',
-                    scale: 'css',
-                }),
-                contentType: 'image/png',
-            });
+        await test.info().attach('render', {
+            body: await page.screenshot({
+                animations: 'disabled',
+                caret: 'hide',
+                scale: 'css',
+            }),
+            contentType: 'image/png',
+        });
         await expect(page).toHaveScreenshot(`algorithm-problem-detail-${theme}.png`);
     });
 }
