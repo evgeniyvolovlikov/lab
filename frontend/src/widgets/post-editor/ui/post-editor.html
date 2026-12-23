@@ -37,6 +37,19 @@
                 [formField]="fields.status"
             />
         </div>
+        <details>
+            <summary>{{ i18n.translate("blog.classification.additional") }}</summary>
+            @for (category of otherCategories(); track category.id) {
+                <label class="choice">
+                    <input
+                        type="checkbox"
+                        [checked]="value().additionalCategoryIds.includes(category.id)"
+                        (change)="toggleCategory(category.id, $event.target.checked)"
+                    />
+                    {{ category.title }}
+                </label>
+            }
+        </details>
         <div class="field">
             <label for="post-tags">{{ i18n.translate("blog.editor.tags") }}</label>
             <input
@@ -45,6 +58,20 @@
                 autocomplete="off"
             />
         </div>
+        @if (tags().length) {
+            <div class="field">
+                <label for="post-existing-tag">{{ i18n.translate("blog.classification.chooseTag") }}</label>
+                <select
+                    id="post-existing-tag"
+                    (change)="addTag($event)"
+                >
+                    <option value="">{{ i18n.translate("blog.tag.all") }}</option>
+                    @for (tag of tags(); track tag) {
+                        <option [value]="tag">{{ tag }}</option>
+                    }
+                </select>
+            </div>
+        }
         <app-markdown-editor
             inputId="post-content"
             [label]="i18n.translate('blog.editor.content')"

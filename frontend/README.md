@@ -160,7 +160,6 @@ categories at /algorithms; deletion of a linked category is blocked. Topic and p
 read-only in this increment. See [Algorithms domain model](docs/algorithms-domain.md) for all
 fields, relationships and implemented vs planned API contracts.
 
-Blog categories can now be created inline while composing a material. The newly created category is
-automatically selected without resetting the form. POST /api/posts/categories accepts { title } and
-returns the existing PostCategory representation. Older IndexedDB arrays are migrated on write to a
-snapshot containing both materials and categories; the existing database and key are unchanged.
+Blog types, categories and tags can be created inline while composing a material or managed from the
+blog list. Multiple categories per material are supported. See
+[Blog domain model](docs/blog-domain.md) for the API, migration and deletion rules.

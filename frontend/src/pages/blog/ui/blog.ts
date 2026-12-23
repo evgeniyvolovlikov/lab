@@ -13,27 +13,31 @@ import { map, switchMap } from 'rxjs';
 
 import { PostList } from '@widgets/post-list';
 
+import { PostClassificationManager } from '@features/post-classification';
+
 import {
     PostApi,
+    type PostFilters,
     type PostQuery,
     type PostSort,
     type PostStatusFilter,
     type PostTypeFilter,
+    classificationLabel,
+    defaultPostTypes,
     parsePostQuery,
     postSorts,
     postStatusFilters,
-    postTypeFilters,
 } from '@entities/post';
 
 import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService } from '@shared/lib';
 import { Button, Pagination, Select, type SelectOption, type TabItem, Tabs } from '@shared/ui';
 
-import { loadState } from '../model/blog-state';
+import { type LoadState, loadState } from '../model/blog-state';
 
 @Component({
     selector: 'app-blog',
-    imports: [Button, Pagination, PostList, RouterLink, Select, Tabs],
+    imports: [Button, Pagination, PostClassificationManager, PostList, RouterLink, Select, Tabs],
     templateUrl: './blog.html',
     styleUrl: './blog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +67,15 @@ export class Blog {
         { initialValue: { status: 'loading' } as const },
     );
 
+    protected readonly classificationFilters = linkedSignal<
+        LoadState<PostFilters>,
+        PostFilters | null
+    >({
+        source: this.filters,
+        computation: (state, previous) =>
+            state.status === 'success' ? state.data : (previous?.value ?? null),
+    });
+
     protected readonly tabs = computed<readonly TabItem<PostStatusFilter>[]>(() =>
         postStatusFilters.map((value) => ({
             value,
@@ -70,10 +83,7 @@ export class Blog {
         })),
     );
     protected readonly typeOptions = computed<readonly SelectOption<PostTypeFilter>[]>(() =>
-        postTypeFilters.map((value) => ({
-            value,
-            label: this.i18n.translate(`blog.type.${value}`),
-        })),
+        this.typeFilterOptions(),
     );
     protected readonly sortOptions = computed<readonly SelectOption<PostSort>[]>(() =>
         postSorts.map((value) => ({ value, label: this.i18n.translate(`blog.sort.${value}`) })),
@@ -101,6 +111,29 @@ export class Blog {
         }
         return this.includeSelected(options, this.query().tag);
     });
+
+    private typeFilterOptions(): readonly SelectOption[] {
+        const state = this.filters();
+        const types =
+            state.status === 'success'
+                ? (state.data.types ?? defaultPostTypes())
+                : defaultPostTypes();
+        return this.includeSelected(
+            [
+                { value: 'all', label: this.i18n.translate('blog.type.all') },
+                ...types.map((item) => ({
+                    value: item.id,
+                    label: classificationLabel(item, this.i18n),
+                })),
+            ],
+            this.query().type,
+        );
+    }
+
+    protected classificationsChanged(): void {
+        this.retryFilters();
+        this.retry();
+    }
 
     protected setSearch(event: Event): void {
         this.search.set((event.target as HTMLInputElement).value);

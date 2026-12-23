@@ -4,7 +4,7 @@ describe('parsePostQuery', () => {
     it('normalizes invalid URL parameters and empty values', () => {
         expect(
             parsePostQuery(
-                new URLSearchParams('status=unknown&type=invalid&sort=unknown&page=-2&q=%20'),
+                new URLSearchParams('status=unknown&type=../invalid&sort=unknown&page=-2&q=%20'),
             ),
         ).toEqual({
             status: 'all',

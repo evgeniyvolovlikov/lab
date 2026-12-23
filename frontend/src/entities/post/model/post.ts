@@ -13,10 +13,11 @@ export const postTypes = [
     'journal',
     'tutorial',
 ] as const;
-export type PostType = (typeof postTypes)[number];
+export type BuiltinPostType = (typeof postTypes)[number];
+export type PostType = string;
 
 export const postTypeFilters = ['all', ...postTypes] as const;
-export type PostTypeFilter = (typeof postTypeFilters)[number];
+export type PostTypeFilter = string;
 
 export const postSorts = ['newest', 'oldest', 'title'] as const;
 export type PostSort = (typeof postSorts)[number];
@@ -28,12 +29,20 @@ export interface PostCategory {
     readonly title: string;
 }
 
+export type ClassificationKind = 'types' | 'categories' | 'tags';
+export const classificationKinds = ['types', 'categories', 'tags'] as const;
+export interface PostClassification extends PostCategory {
+    readonly builtin?: BuiltinPostType;
+}
+
 export interface PostSummary {
     readonly id: string;
     readonly title: string;
     readonly type: PostType;
     readonly excerpt: string;
     readonly category: PostCategory;
+    readonly categories?: readonly PostCategory[];
+    readonly typeTitle?: string;
     readonly tags: readonly string[];
     readonly status: PostStatus;
     readonly updatedAt: string;
@@ -44,6 +53,8 @@ export interface PostDetail extends PostSummary {
 }
 
 export interface PostFilters {
+    readonly types?: readonly PostClassification[];
+    readonly tagDefinitions?: readonly PostClassification[];
     readonly categories: readonly PostCategory[];
     readonly tags: readonly string[];
 }

@@ -8,7 +8,6 @@ import {
     signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
@@ -16,23 +15,29 @@ import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 import { PostEditor, type PostEditorValue } from '@widgets/post-editor';
 
 import {
+    type ClassificationCreated,
+    PostClassificationManager,
+} from '@features/post-classification';
+
+import {
     PostApi,
-    type PostCategory,
     type PostDetail,
     type PostFilters,
     type PostWrite,
+    defaultPostTypes,
+    parseTags,
 } from '@entities/post';
 
 import { ApiError } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService, type TranslationKey } from '@shared/lib';
+import { LanguageService } from '@shared/lib';
 import { Button } from '@shared/ui';
 
 type ComposeState =
     | { readonly status: 'loading' | 'not-found' | 'error' }
     | { readonly status: 'ready'; readonly filters: PostFilters; readonly post: PostDetail | null };
 
-function formValue(post: PostDetail | null): PostEditorValue {
+function formValue(post: PostDetail | null, defaultType = 'article'): PostEditorValue {
     return post
         ? {
               title: post.title,
@@ -40,6 +45,9 @@ function formValue(post: PostDetail | null): PostEditorValue {
               content: post.content,
               type: post.type,
               categoryId: post.category.id,
+              additionalCategoryIds: (post.categories ?? [])
+                  .filter((category) => category.id !== post.category.id)
+                  .map((category) => category.id),
               tags: post.tags.join(', '),
               status: post.status,
           }
@@ -47,8 +55,9 @@ function formValue(post: PostDetail | null): PostEditorValue {
               title: '',
               excerpt: '',
               content: '',
-              type: 'article',
+              type: defaultType,
               categoryId: '',
+              additionalCategoryIds: [],
               tags: '',
               status: 'draft',
           };
@@ -56,7 +65,7 @@ function formValue(post: PostDetail | null): PostEditorValue {
 
 @Component({
     selector: 'app-post-compose',
-    imports: [Button, FormField, PostEditor, RouterLink],
+    imports: [Button, PostClassificationManager, PostEditor, RouterLink],
     templateUrl: './post-compose.html',
     styleUrl: './post-compose.scss',
     host: { '(window:beforeunload)': 'beforeUnload($event)' },
@@ -97,32 +106,24 @@ export class PostCompose {
     );
     private readonly initial = computed(() => {
         const state = this.state();
-        return formValue(state.status === 'ready' ? state.post : null);
+        if (state.status !== 'ready') return formValue(null);
+        const types = state.filters.types ?? defaultPostTypes();
+        return formValue(
+            state.post,
+            types.find((type) => type.id === 'article')?.id ?? types[0]?.id ?? '',
+        );
     });
     private readonly baseline = linkedSignal(() => this.initial());
     protected readonly value = linkedSignal(() => this.initial());
     protected readonly pending = signal(false);
     protected readonly failed = signal(false);
-    protected readonly creatingCategory = signal(false);
-    protected readonly categoryName = signal({ title: '' });
-    protected readonly categoryFields = form(this.categoryName, (path) => {
-        required(path.title);
-        maxLength(path.title, 80);
-        validate(path.title, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
+    protected readonly classificationBusy = signal(false);
+    protected readonly classifications = linkedSignal<PostFilters>(() => {
+        const state = this.state();
+        return state.status === 'ready' ? state.filters : { categories: [], tags: [] };
     });
-    private readonly newCategories = linkedSignal<readonly PostCategory[]>(() => {
-        this.id();
-        return [];
-    });
-    protected readonly categories = computed(() => {
-        const result = this.state();
-        return result.status === 'ready'
-            ? [...result.filters.categories, ...this.newCategories()].sort((a, b) =>
-                  a.title.localeCompare(b.title),
-              )
-            : [];
-    });
-    protected readonly categoryError = signal<TranslationKey | null>(null);
+    protected readonly types = computed(() => this.classifications().types ?? defaultPostTypes());
+    protected readonly saving = computed(() => this.pending() || this.classificationBusy());
     protected readonly backUrl = computed(() =>
         this.id() ? [pageUrl(pageRoutes.blog), this.id()] : [pageUrl(pageRoutes.blog)],
     );
@@ -131,61 +132,47 @@ export class PostCompose {
     );
 
     canLeave(): boolean {
-        if (this.pending()) return false;
+        if (this.saving()) return false;
         return !this.dirty() || window.confirm(this.i18n.translate('blog.editor.discard'));
     }
 
     protected beforeUnload(event: BeforeUnloadEvent): void {
-        if (this.dirty() || this.pending()) event.preventDefault();
+        if (this.dirty() || this.saving()) event.preventDefault();
     }
 
     protected retry(): void {
         this.refresh.update((count) => count + 1);
     }
 
-    protected beginCategory(): void {
-        this.creatingCategory.set(true);
-        this.categoryName.set({ title: '' });
-        this.categoryError.set(null);
-    }
-
-    protected cancelCategory(): void {
-        this.creatingCategory.set(false);
-        this.categoryError.set(null);
-    }
-
-    protected saveCategory(event: Event): void {
-        event.preventDefault();
-        if (this.pending()) return;
-        if (this.categoryFields().invalid()) {
-            this.categoryError.set('algorithms.invalid');
-            return;
-        }
-        this.pending.set(true);
-        this.categoryError.set(null);
-        this.api
-            .createCategory(this.categoryName().title.trim())
-            .pipe(takeUntilDestroyed(this.destroyRef))
-            .subscribe({
-                next: (category) => {
-                    this.newCategories.update((items) => [...items, category]);
-                    this.value.update((value) => ({ ...value, categoryId: category.id }));
-                    this.pending.set(false);
-                    this.cancelCategory();
-                },
-                error: (error: unknown) => {
-                    this.pending.set(false);
-                    this.categoryError.set(
-                        error instanceof ApiError && error.status === 409
-                            ? 'algorithms.duplicate'
-                            : 'algorithms.actionError',
-                    );
-                },
+    protected addClassification({ kind, item }: ClassificationCreated): void {
+        const current = this.classifications();
+        if (kind === 'categories') {
+            this.classifications.set({ ...current, categories: [...current.categories, item] });
+            this.value.update((value) => ({
+                ...value,
+                categoryId: item.id,
+                additionalCategoryIds: value.categoryId
+                    ? [...new Set([...value.additionalCategoryIds, value.categoryId])]
+                    : value.additionalCategoryIds,
+            }));
+        } else if (kind === 'types') {
+            this.classifications.set({ ...current, types: [...this.types(), item] });
+            this.value.update((value) => ({ ...value, type: item.id }));
+        } else {
+            this.classifications.set({
+                ...current,
+                tags: [...current.tags, item.title],
+                tagDefinitions: [...(current.tagDefinitions ?? []), item],
             });
+            this.value.update((value) => ({
+                ...value,
+                tags: [...new Set([...parseTags(value.tags), item.title])].join(', '),
+            }));
+        }
     }
 
     protected save(payload: PostWrite): void {
-        if (this.pending()) return;
+        if (this.saving()) return;
         this.pending.set(true);
         this.failed.set(false);
         const id = this.id();

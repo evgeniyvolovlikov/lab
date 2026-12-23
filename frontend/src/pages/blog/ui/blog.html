@@ -7,6 +7,13 @@
     >
 </div>
 
+@if (classificationFilters(); as metadata) {
+    <app-post-classification-manager
+        [filters]="metadata"
+        (changed)="classificationsChanged()"
+    />
+}
+
 <app-tabs
     idPrefix="blog-status"
     [ariaLabel]="i18n.translate('blog.status.label')"

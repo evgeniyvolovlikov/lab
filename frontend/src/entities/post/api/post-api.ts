@@ -5,8 +5,10 @@ import { type Observable, throwError } from 'rxjs';
 import { ApiClient } from '@shared/api';
 
 import {
+    type ClassificationKind,
     POST_PAGE_SIZE,
     type PostCategory,
+    type PostClassification,
     type PostDetail,
     type PostFilters,
     type PostPage,
@@ -60,6 +62,28 @@ export class PostApi {
 
     createCategory(title: string): Observable<PostCategory> {
         return this.api.request<PostCategory>('POST', '/posts/categories', { body: { title } });
+    }
+
+    createClassification(kind: ClassificationKind, title: string): Observable<PostClassification> {
+        return this.api.request<PostClassification>('POST', '/posts/' + kind, { body: { title } });
+    }
+
+    updateClassification(
+        kind: ClassificationKind,
+        id: string,
+        title: string,
+    ): Observable<PostClassification> {
+        if (!isPostId(id)) return throwError(() => new Error('Invalid classification identifier'));
+        return this.api.request<PostClassification>(
+            'PATCH',
+            '/posts/' + kind + '/' + encodeURIComponent(id),
+            { body: { title } },
+        );
+    }
+
+    deleteClassification(kind: ClassificationKind, id: string): Observable<void> {
+        if (!isPostId(id)) return throwError(() => new Error('Invalid classification identifier'));
+        return this.api.request<void>('DELETE', '/posts/' + kind + '/' + encodeURIComponent(id));
     }
 
     filters(): Observable<PostFilters> {

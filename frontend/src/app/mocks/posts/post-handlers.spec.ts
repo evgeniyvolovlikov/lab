@@ -73,4 +73,19 @@ describe('Mock post HTTP handlers', () => {
         };
         expect(filters.categories).toContainEqual(category);
     });
+    it('exposes create, rename and delete for all classification kinds', async () => {
+        for (const kind of ['types', 'categories', 'tags']) {
+            const url = base + '/' + kind;
+            const response = await write(url, 'POST', { title: 'Custom' });
+            expect(response.status).toBe(201);
+            const { id } = (await response.json()) as { id: string };
+            expect((await write(url, 'POST', { title: 'custom' })).status).toBe(409);
+            expect((await write(url + '/' + id, 'PATCH', { title: 'Renamed' })).status).toBe(200);
+            expect((await write(url + '/' + id, 'PATCH', {})).status).toBe(422);
+            expect((await write(url + '/missing', 'PATCH', { title: 'New' })).status).toBe(404);
+            expect((await write(url + '/' + id, 'DELETE')).status).toBe(204);
+            expect((await write(url + '/' + id, 'DELETE')).status).toBe(404);
+        }
+        expect((await write(base + '/types/note', 'DELETE')).status).toBe(409);
+    });
 });

@@ -2,7 +2,7 @@ import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import type { PostStatus, PostSummary, PostType } from '@entities/post';
+import { type PostStatus, type PostSummary, postTypeLabel } from '@entities/post';
 
 import { LanguageService } from '@shared/lib';
 import { Badge } from '@shared/ui';
@@ -18,8 +18,8 @@ export class PostList {
     readonly posts = input.required<readonly PostSummary[]>();
     private readonly i18n = inject(LanguageService);
 
-    protected typeLabel(type: PostType): string {
-        return this.i18n.translate(`blog.type.${type}`);
+    protected typeLabel(post: PostSummary): string {
+        return postTypeLabel(post, this.i18n);
     }
 
     protected statusLabel(status: PostStatus): string {

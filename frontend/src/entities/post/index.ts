@@ -1,6 +1,7 @@
 export { PostApi } from './api/post-api';
 export {
     POST_PAGE_SIZE,
+    classificationKinds,
     postSorts,
     postStatuses,
     postStatusFilters,
@@ -9,6 +10,9 @@ export {
 } from './model/post';
 export type {
     PostCategory,
+    PostClassification,
+    ClassificationKind,
+    BuiltinPostType,
     PostDetail,
     PostFilters,
     PostPage,
@@ -23,3 +27,4 @@ export type {
 export { parsePostQuery } from './model/post-query';
 export { isPostId, isPostWrite, parseTags, postLimits } from './model/post-write';
 export type { PostWrite } from './model/post-write';
+export { classificationLabel, defaultPostTypes, postTypeLabel } from './model/classification-label';

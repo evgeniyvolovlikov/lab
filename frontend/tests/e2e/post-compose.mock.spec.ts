@@ -94,7 +94,10 @@ test('creates a blog category inline without losing draft content and persists i
     await page.getByLabel('Title', { exact: true }).fill('Reading record');
     await page.getByRole('button', { name: 'New category' }).click();
     await page.getByLabel('Name', { exact: true }).fill('Reading journal');
-    await page.locator('.new-category').getByRole('button', { name: 'New category' }).click();
+    await page
+        .locator('.classification-form')
+        .getByRole('button', { name: 'New category' })
+        .click();
     await expect(page.getByLabel('Category', { exact: true }).locator('option:checked')).toHaveText(
         'Reading journal',
     );
@@ -109,4 +112,58 @@ test('creates a blog category inline without losing draft content and persists i
             .getByLabel('Category', { exact: true })
             .locator('option', { hasText: 'Reading journal' }),
     ).toHaveCount(1);
+});
+
+test('creates a custom material type and tag, links multiple categories and manages classifications', async ({
+    page,
+}) => {
+    await page.goto('/blog/new');
+    await page.getByLabel('Title', { exact: true }).fill('Personal reading journal');
+    await page.getByLabel('Summary', { exact: true }).fill('My reading notes');
+    await page.getByLabel('Category', { exact: true }).selectOption('books');
+    await page.getByText('Additional categories', { exact: true }).click();
+    await page.getByRole('checkbox', { name: 'Personal', exact: true }).check();
+
+    for (const [button, name] of [
+        ['New material type', 'Reading diary'],
+        ['New tag', 'Reading practice'],
+    ] as const) {
+        await page.getByRole('button', { name: button, exact: true }).click();
+        await page.getByLabel('Name', { exact: true }).fill(name);
+        await page
+            .locator('.classification-form')
+            .getByRole('button', { name: button, exact: true })
+            .click();
+        await expect(page.locator('.classification-form')).toHaveCount(0);
+    }
+    await expect(
+        page.getByLabel('Material type', { exact: true }).locator('option:checked'),
+    ).toHaveText('Reading diary');
+    await expect(page.getByLabel('Tags (comma-separated)', { exact: true })).toHaveValue(
+        'Reading practice',
+    );
+    await page.getByLabel('Markdown', { exact: true }).fill('# Notes');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Personal reading journal' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByText('Reading diary', { exact: true })).toBeVisible();
+    await page.getByRole('link', { name: 'Back to knowledge base' }).click();
+    await page
+        .getByLabel('Material type', { exact: true })
+        .selectOption({ label: 'Reading diary' });
+    await page.getByLabel('Category', { exact: true }).selectOption('personal');
+    await expect(page.getByRole('article')).toHaveCount(1);
+    await page.getByRole('button', { name: 'Manage classifications' }).click();
+    await page.getByRole('button', { name: 'Edit: Reading diary', exact: true }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Book journal');
+    await page
+        .locator('.classification-form')
+        .getByRole('button', { name: 'Save', exact: true })
+        .click();
+    await expect(
+        page.getByRole('button', { name: 'Edit: Book journal', exact: true }),
+    ).toBeVisible();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Delete: Book journal', exact: true }).click();
+    await expect(page.getByRole('alert')).toContainText('This classification is used');
 });

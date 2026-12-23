@@ -1,0 +1,47 @@
+@use 'mixins/field';
+
+:host,
+section,
+form,
+fieldset,
+ul {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+}
+
+:host > button,
+section > button {
+    justify-self: start;
+}
+
+.classification,
+.actions,
+li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+section:has(ul) {
+    flex: 1 1 18rem;
+    align-self: start;
+    padding: var(--space-3);
+    border: var(--border);
+}
+
+li span {
+    flex: 1;
+    overflow-wrap: anywhere;
+}
+
+fieldset {
+    margin: 0;
+    padding: var(--space-3);
+    border: var(--border);
+}
+
+input {
+    @include field.control;
+}

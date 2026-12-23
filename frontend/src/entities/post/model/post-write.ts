@@ -1,4 +1,4 @@
-import { type PostStatus, type PostType, postStatuses, postTypes } from './post';
+import { type PostStatus, type PostType, postStatuses } from './post';
 
 export const postLimits = {
     title: 160,
@@ -15,6 +15,7 @@ export interface PostWrite {
     readonly content: string;
     readonly type: PostType;
     readonly categoryId: string;
+    readonly categoryIds?: readonly string[];
     readonly tags: readonly string[];
     readonly status: PostStatus;
 }
@@ -45,7 +46,16 @@ export function isPostWrite(value: unknown): value is PostWrite {
         item['content'].length <= postLimits.content &&
         typeof item['categoryId'] === 'string' &&
         item['categoryId'].length > 0 &&
-        postTypes.some((type) => type === item['type']) &&
+        typeof item['type'] === 'string' &&
+        isPostId(item['type']) &&
+        item['type'] !== 'all' &&
+        (item['categoryIds'] === undefined ||
+            (Array.isArray(item['categoryIds']) &&
+                item['categoryIds'].length <= 30 &&
+                item['categoryIds'].every(
+                    (id: unknown) => typeof id === 'string' && isPostId(id),
+                ) &&
+                item['categoryIds'].includes(item['categoryId']))) &&
         postStatuses.some((status) => status === item['status']) &&
         Array.isArray(item['tags']) &&
         item['tags'].length <= postLimits.tags &&

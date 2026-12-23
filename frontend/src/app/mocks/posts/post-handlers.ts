@@ -1,6 +1,6 @@
 import { HttpResponse, http } from 'msw';
 
-import { parsePostQuery } from '@entities/post';
+import { classificationKinds, parsePostQuery } from '@entities/post';
 
 import { withMockPosts } from './post-database';
 import { queryPosts } from './post-queries';
@@ -36,18 +36,50 @@ export function createPostHandlers(
         http.get('/api/posts/filters', () =>
             respond('readonly', (store) => HttpResponse.json(store.filters())),
         ),
-        http.post('/api/posts/categories', async ({ request }) => {
-            const value = await request.json().catch(() => undefined);
-            return respond('readwrite', (store) => {
-                const result = store.createCategory(value);
-                return result.kind === 'success'
-                    ? HttpResponse.json(result.category, { status: 201 })
-                    : HttpResponse.json(
-                          { detail: result.kind },
-                          { status: result.kind === 'conflict' ? 409 : 422 },
-                      );
-            });
-        }),
+        ...classificationKinds.flatMap((kind) => [
+            http.post('/api/posts/' + kind, async ({ request }) => {
+                const value = await request.json().catch(() => undefined);
+                return respond('readwrite', (store) => {
+                    const result = store.saveClassification(kind, value);
+                    return result.kind === 'success'
+                        ? HttpResponse.json(result.category, { status: 201 })
+                        : HttpResponse.json(
+                              { detail: result.kind },
+                              { status: result.kind === 'conflict' ? 409 : 422 },
+                          );
+                });
+            }),
+            http.patch('/api/posts/' + kind + '/:id', async ({ request, params }) => {
+                const value = await request.json().catch(() => undefined);
+                return respond('readwrite', (store) => {
+                    const result = store.saveClassification(kind, value, String(params['id']));
+                    return result.kind === 'success'
+                        ? HttpResponse.json(result.category)
+                        : HttpResponse.json(
+                              { detail: result.kind },
+                              {
+                                  status:
+                                      result.kind === 'conflict'
+                                          ? 409
+                                          : result.kind === 'not-found'
+                                            ? 404
+                                            : 422,
+                              },
+                          );
+                });
+            }),
+            http.delete('/api/posts/' + kind + '/:id', ({ params }) =>
+                respond('readwrite', (store) => {
+                    const result = store.deleteClassification(kind, String(params['id']));
+                    return result === 'success'
+                        ? new HttpResponse(null, { status: 204 })
+                        : HttpResponse.json(
+                              { detail: result },
+                              { status: result === 'conflict' ? 409 : 404 },
+                          );
+                }),
+            ),
+        ]),
         http.get('/api/posts/:id', ({ params }) =>
             respond('readonly', (store) => {
                 const post = store.detail(String(params['id']));

@@ -76,3 +76,78 @@ describe('Mock post store', () => {
         expect(next.list().length).toBe(legacy.length + 1);
     });
 });
+
+describe('Blog classifications', () => {
+    it('persists independent types, categories and tags, and protects used values including archives', () => {
+        let store = new MockPostStore();
+        const type = store.saveClassification('types', { title: 'Reading journal' });
+        const category = store.saveClassification('categories', { title: 'Reading' });
+        const tag = store.saveClassification('tags', { title: 'My notes' });
+        if (type.kind !== 'success' || category.kind !== 'success' || tag.kind !== 'success')
+            throw new Error('Expected classifications');
+        store = new MockPostStore(store.storedSnapshot());
+        expect(store.filters().types).toContainEqual(type.category);
+        expect(store.filters().tagDefinitions).toContainEqual(tag.category);
+        const post = store.write({
+            ...payload,
+            type: type.category.id,
+            categoryIds: ['python', category.category.id],
+            tags: [tag.category.title],
+        })!;
+        expect(post.categories?.map((item) => item.id)).toEqual(['python', category.category.id]);
+        expect(
+            queryPosts(
+                store.list(),
+                parsePostQuery(
+                    new URLSearchParams(
+                        'category=' + category.category.id + '&type=' + type.category.id,
+                    ),
+                ),
+            ).items.map((item) => item.id),
+        ).toContain(post.id);
+        store.changeStatus(post.id, 'archived');
+        expect(store.deleteClassification('types', type.category.id)).toBe('conflict');
+        expect(store.deleteClassification('categories', category.category.id)).toBe('conflict');
+        expect(store.deleteClassification('tags', tag.category.id)).toBe('conflict');
+        expect(
+            store.saveClassification('types', { title: 'Reading notes' }, type.category.id).kind,
+        ).toBe('success');
+        expect(
+            store.saveClassification('categories', { title: 'Reading list' }, category.category.id)
+                .kind,
+        ).toBe('success');
+        expect(store.saveClassification('tags', { title: 'Notes' }, tag.category.id).kind).toBe(
+            'success',
+        );
+        expect(store.detail(post.id)?.typeTitle).toBe('Reading notes');
+        expect(store.detail(post.id)?.categories?.[1]?.title).toBe('Reading list');
+        expect(store.detail(post.id)?.tags).toEqual(['Notes']);
+        store.delete(post.id);
+        expect(store.deleteClassification('types', type.category.id)).toBe('success');
+        expect(store.deleteClassification('categories', category.category.id)).toBe('success');
+        expect(store.deleteClassification('tags', tag.category.id)).toBe('success');
+        store = new MockPostStore(store.storedSnapshot());
+        expect(store.filters().types).not.toContainEqual(type.category);
+        expect(store.filters().tags).not.toContain('Notes');
+        expect(store.filters().categories.some((item) => item.id === category.category.id)).toBe(
+            false,
+        );
+    });
+
+    it('validates classification names, referenced ids and deterministic migration', () => {
+        const original = new MockPostStore().snapshot();
+        const first = new MockPostStore(original);
+        const second = new MockPostStore(original);
+        expect(first.filters().tagDefinitions).toEqual(second.filters().tagDefinitions);
+        expect(first.saveClassification('tags', { title: 'a,b' }).kind).toBe('invalid');
+        expect(first.saveClassification('tags', { title: 'x'.repeat(41) }).kind).toBe('invalid');
+        expect(first.saveClassification('types', { title: ' NOTE ' }).kind).toBe('conflict');
+        expect(first.saveClassification('types', { title: 'New' }, 'missing').kind).toBe(
+            'not-found',
+        );
+        expect(first.deleteClassification('types', 'missing')).toBe('not-found');
+        expect(first.write({ ...payload, type: 'missing' })).toBeUndefined();
+        expect(first.write({ ...payload, categoryIds: ['python', 'missing'] })).toBeUndefined();
+        expect(first.write({ ...payload, tags: ['python', 'Python'] })?.tags).toEqual(['Python']);
+    });
+});
