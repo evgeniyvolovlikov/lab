@@ -18,6 +18,8 @@ test('creates, renames and deletes categories with persistent mock storage', asy
     await expect(page.getByRole('heading', { name: 'Prefix Trees' })).toBeVisible();
     expect(page.url()).toBe(detailUrl);
     await page.getByRole('link', { name: 'All categories' }).click();
+    await expect(page).toHaveURL(/\/algorithms$/);
+    await expect(page.getByRole('tab', { name: 'Categories' })).toBeVisible();
     await page.getByRole('searchbox').fill('Prefix Trees');
     await expect(page.getByRole('link', { name: /Prefix Trees/ })).toBeVisible();
     await expect(page.getByRole('link', { name: /Searching/ })).toHaveCount(0);
