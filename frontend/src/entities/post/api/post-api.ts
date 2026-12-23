@@ -41,6 +41,22 @@ export class PostApi {
         });
     }
 
+    changeStatus(id: string, status: 'archived' | 'draft'): Observable<PostDetail> {
+        if (!isPostId(id)) return throwError(() => new Error('Invalid material identifier'));
+        return this.api.request<PostDetail>(
+            'PATCH',
+            '/posts/' + encodeURIComponent(id) + '/status',
+            {
+                body: { status },
+            },
+        );
+    }
+
+    delete(id: string): Observable<void> {
+        if (!isPostId(id)) return throwError(() => new Error('Invalid material identifier'));
+        return this.api.request<void>('DELETE', '/posts/' + encodeURIComponent(id));
+    }
+
     filters(): Observable<PostFilters> {
         return this.api.request<PostFilters>('GET', '/posts/filters');
     }

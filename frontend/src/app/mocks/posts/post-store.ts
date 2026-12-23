@@ -1,6 +1,7 @@
 import {
     type PostCategory,
     type PostDetail,
+    type PostFilters,
     type PostSummary,
     type PostWrite,
     isPostWrite,
@@ -11,13 +12,43 @@ import { posts } from './post-fixtures';
 import { getPostFilters } from './post-queries';
 
 export class MockPostStore {
-    private readonly materials = new Map(
-        posts.map((post): [string, PostDetail] => [
-            post.id,
-            { ...post, content: postContent[post.id] ?? post.excerpt },
-        ]),
-    );
-    private readonly categories = getPostFilters(posts).categories;
+    private readonly materials: Map<string, PostDetail>;
+    private readonly categories = [
+        ...getPostFilters(posts).categories,
+        { id: 'personal', title: 'Personal' },
+        { id: 'books', title: 'Books' },
+    ].sort((a, b) => a.title.localeCompare(b.title));
+
+    constructor(
+        initial: readonly PostDetail[] = posts.map((post) => ({
+            ...post,
+            content: postContent[post.id] ?? post.excerpt,
+        })),
+    ) {
+        this.materials = new Map(initial.map((post) => [post.id, post]));
+    }
+
+    snapshot(): PostDetail[] {
+        return Array.from(this.materials.values());
+    }
+
+    filters(): PostFilters {
+        return { categories: this.categories, tags: getPostFilters(this.list()).tags };
+    }
+
+    changeStatus(id: string, status: unknown): PostDetail | undefined {
+        const previous = this.detail(id);
+        if (!previous) return undefined;
+        if (status !== 'archived' && status !== 'draft') return undefined;
+        if ((status === 'archived') === (previous.status === 'archived')) return undefined;
+        const next: PostDetail = { ...previous, status, updatedAt: new Date().toISOString() };
+        this.materials.set(id, next);
+        return next;
+    }
+
+    delete(id: string): boolean {
+        return this.materials.delete(id);
+    }
 
     list(): PostSummary[] {
         return Array.from(

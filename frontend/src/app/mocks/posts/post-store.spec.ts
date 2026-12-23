@@ -41,4 +41,21 @@ describe('Mock post store', () => {
         expect(store.write({ ...payload, status: 'archived' }, '9')?.status).toBe('archived');
         expect(store.list()).toHaveLength(12);
     });
+    it('archives, restores as draft, deletes and round-trips the snapshot including an empty store', () => {
+        const store = new MockPostStore([]);
+        expect(store.list()).toEqual([]);
+        expect(store.filters().categories.map(({ id }) => id)).toContain('personal');
+        const post = store.write({ ...payload, categoryId: 'books' })!;
+        expect(store.changeStatus(post.id, 'published')).toBeUndefined();
+        expect(store.changeStatus(post.id, 'draft')).toBeUndefined();
+        expect(store.changeStatus('missing', 'archived')).toBeUndefined();
+        expect(store.changeStatus(post.id, 'archived')?.status).toBe('archived');
+        const next = new MockPostStore(store.snapshot());
+        expect(next.detail(post.id)?.content).toBe(payload.content);
+        expect(next.changeStatus(post.id, 'archived')).toBeUndefined();
+        expect(next.changeStatus(post.id, 'draft')?.status).toBe('draft');
+        expect(next.delete(post.id)).toBe(true);
+        expect(next.delete(post.id)).toBe(false);
+        expect(new MockPostStore(next.snapshot()).list()).toEqual([]);
+    });
 });

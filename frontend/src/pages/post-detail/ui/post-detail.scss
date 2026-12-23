@@ -46,3 +46,10 @@ header {
     padding: 0;
     list-style: none;
 }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}

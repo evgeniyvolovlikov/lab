@@ -142,10 +142,13 @@ Official reference: https://angular.dev/best-practices/security
 
 - `/blog/new` creates a material (default status: draft); `/blog/:id/edit` edits it.
 - `POST /api/posts` and `PATCH /api/posts/:id` accept a bounded, typed Markdown payload. The mock
-  validates payloads, generates IDs and timestamps, and rejects archive transitions.
+  validates payloads and generates IDs and timestamps. Separate PATCH /api/posts/:id/status and
+  DELETE /api/posts/:id support archiving, restoring as draft, and confirmed deletion.
 - Angular Signal Forms validate required fields and content limits. The shared MarkdownEditor
   supplies an editor, split view and preview with the existing sanitized MarkdownViewer. A
   navigation guard and beforeunload warning protect unsaved changes; failed saves retain edits.
-- MSW writes are intentionally **in-memory only** and reset on a full page reload. Do not enter
-  sensitive content in the development demo. Persistent private data requires the authenticated
-  FastAPI backend; the frontend checks are not a security boundary.
+- MSW writes persist in IndexedDB (database lab.mock.blog) only in mock/test mode. All reads and
+  writes use HTTP handlers; mutation snapshots are transactional across tabs. The database is
+  origin/browser-profile specific, not encrypted or backed up. Clearing site data removes it; do not
+  rely on it for confidential or irreplaceable records. Private production data requires an
+  authenticated FastAPI backend. Storage failures return HTTP 503 rather than silently saving.
