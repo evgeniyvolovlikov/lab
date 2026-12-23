@@ -52,10 +52,17 @@ export default defineConfig({
             use: { ...devices['Desktop Chrome'], baseURL: mockBaseURL },
         },
         {
+            name: 'mock-mobile',
+            testMatch: '**/*.mock.spec.ts',
+            testIgnore: [],
+            use: { ...devices['Pixel 7'], baseURL: mockBaseURL },
+        },
+        {
             name: 'visual-desktop',
             testDir: '../tests/visual',
             use: {
                 ...devices['Desktop Chrome'],
+                baseURL: mockBaseURL,
                 viewport: { width: 1280, height: 900 },
                 deviceScaleFactor: 1,
             },
@@ -63,7 +70,7 @@ export default defineConfig({
         {
             name: 'visual-mobile',
             testDir: '../tests/visual',
-            use: { ...devices['Pixel 7'], deviceScaleFactor: 1 },
+            use: { ...devices['Pixel 7'], baseURL: mockBaseURL, deviceScaleFactor: 1 },
         },
     ],
     webServer: [

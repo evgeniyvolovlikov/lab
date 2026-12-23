@@ -1,0 +1,55 @@
+@use 'mixins/field';
+
+:host {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    max-inline-size: var(--layout-content-max);
+}
+
+.filters {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+}
+
+.search-label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+.search-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+input {
+    @include field.control;
+
+    min-inline-size: 0;
+}
+
+.select-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+    align-items: end;
+    gap: var(--space-2);
+}
+
+.feedback {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+}
+
+section {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+}
+
+.results {
+    font-size: var(--font-size-sm);
+}

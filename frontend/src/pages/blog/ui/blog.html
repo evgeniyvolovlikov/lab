@@ -1,1 +1,134 @@
 <h1>{{ i18n.translate("page.blog") }}</h1>
+
+<app-tabs
+    idPrefix="blog-status"
+    [ariaLabel]="i18n.translate('blog.status.label')"
+    [items]="tabs()"
+    [value]="query().status"
+    (valueChange)="updateFilters({ status: $event })"
+/>
+
+<form
+    class="filters"
+    (submit)="submitSearch($event)"
+>
+    <label
+        class="search-label"
+        for="blog-search"
+        >{{ i18n.translate("blog.search") }}</label
+    >
+    <div class="search-row">
+        <input
+            id="blog-search"
+            type="search"
+            name="q"
+            [value]="search()"
+            (input)="setSearch($event)"
+        />
+        <button
+            app-button
+            type="submit"
+        >
+            {{ i18n.translate("blog.search.submit") }}
+        </button>
+    </div>
+    <div class="select-row">
+        <app-select
+            inputId="blog-category"
+            [label]="i18n.translate('blog.category')"
+            [options]="categoryOptions()"
+            [value]="query().category"
+            [disabled]="filters().status !== 'success'"
+            (valueChange)="updateFilters({ category: $event })"
+        />
+        <app-select
+            inputId="blog-tag"
+            [label]="i18n.translate('blog.tag')"
+            [options]="tagOptions()"
+            [value]="query().tag"
+            [disabled]="filters().status !== 'success'"
+            (valueChange)="updateFilters({ tag: $event })"
+        />
+        <app-select
+            inputId="blog-sort"
+            [label]="i18n.translate('blog.sort')"
+            [options]="sortOptions()"
+            [value]="query().sort"
+            (valueChange)="updateFilters({ sort: $event })"
+        />
+        <button
+            app-button
+            type="button"
+            (click)="reset()"
+        >
+            {{ i18n.translate("blog.reset") }}
+        </button>
+    </div>
+    @if (filters().status === "error") {
+        <div class="feedback">
+            <p role="alert">{{ i18n.translate("blog.filters.error") }}</p>
+            <button
+                app-button
+                type="button"
+                (click)="retryFilters()"
+            >
+                {{ i18n.translate("blog.retry") }}
+            </button>
+        </div>
+    }
+</form>
+
+@for (tab of tabs(); track tab.value) {
+    <section
+        role="tabpanel"
+        [id]="'blog-status-panel-' + tab.value"
+        [attr.aria-labelledby]="'blog-status-tab-' + tab.value"
+        [hidden]="query().status !== tab.value"
+        tabindex="0"
+    >
+        @if (query().status === tab.value) {
+            @let state = result();
+            @switch (state.status) {
+                @case ("loading") {
+                    <p role="status">{{ i18n.translate("blog.loading") }}</p>
+                }
+                @case ("error") {
+                    <div class="feedback">
+                        <p role="alert">{{ i18n.translate("blog.error") }}</p>
+                        <button
+                            app-button
+                            type="button"
+                            (click)="retry()"
+                        >
+                            {{ i18n.translate("blog.retry") }}
+                        </button>
+                    </div>
+                }
+                @case ("success") {
+                    @if (state.data.items.length) {
+                        <p
+                            class="results"
+                            role="status"
+                        >
+                            {{ i18n.translate("blog.results") }}: {{ state.data.total }}
+                        </p>
+                        <app-post-list [posts]="state.data.items" />
+                        @if (state.data.total > state.data.pageSize) {
+                            <app-pagination
+                                [page]="state.data.page"
+                                [total]="state.data.total"
+                                [pageSize]="state.data.pageSize"
+                                [ariaLabel]="i18n.translate('blog.pagination')"
+                                [previousLabel]="i18n.translate('blog.previous')"
+                                [nextLabel]="i18n.translate('blog.next')"
+                                (pageChange)="changePage($event)"
+                            />
+                        }
+                    } @else {
+                        <p role="status">{{ i18n.translate("blog.empty") }}</p>
+                    }
+                }
+            }
+        }
+    </section>
+}
