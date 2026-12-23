@@ -52,6 +52,10 @@ export const routes: Routes = [
                 loadComponent: () => import('@pages/algorithms').then((m) => m.Algorithms),
             },
             {
+                ...pageRoutes.algorithmCategory,
+                loadComponent: () => import('@pages/algorithms').then((m) => m.Algorithms),
+            },
+            {
                 ...pageRoutes.pythonLab,
                 loadComponent: () => import('@pages/python-lab').then((m) => m.PythonLab),
             },

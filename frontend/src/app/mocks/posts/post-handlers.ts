@@ -36,6 +36,18 @@ export function createPostHandlers(
         http.get('/api/posts/filters', () =>
             respond('readonly', (store) => HttpResponse.json(store.filters())),
         ),
+        http.post('/api/posts/categories', async ({ request }) => {
+            const value = await request.json().catch(() => undefined);
+            return respond('readwrite', (store) => {
+                const result = store.createCategory(value);
+                return result.kind === 'success'
+                    ? HttpResponse.json(result.category, { status: 201 })
+                    : HttpResponse.json(
+                          { detail: result.kind },
+                          { status: result.kind === 'conflict' ? 409 : 422 },
+                      );
+            });
+        }),
         http.get('/api/posts/:id', ({ params }) =>
             respond('readonly', (store) => {
                 const post = store.detail(String(params['id']));

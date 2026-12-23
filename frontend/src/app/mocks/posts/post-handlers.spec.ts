@@ -62,4 +62,15 @@ describe('Mock post HTTP handlers', () => {
         expect((await fetch(base)).status).toBe(503);
         expect((await write(base, 'POST', payload)).status).toBe(503);
     });
+    it('creates a category and includes it in filters', async () => {
+        expect((await write(base + '/categories', 'POST', {})).status).toBe(422);
+        expect((await write(base + '/categories', 'POST', { title: 'Books' })).status).toBe(409);
+        const response = await write(base + '/categories', 'POST', { title: 'Reading' });
+        expect(response.status).toBe(201);
+        const category = await response.json();
+        const filters = (await (await fetch(base + '/filters')).json()) as {
+            categories: unknown[];
+        };
+        expect(filters.categories).toContainEqual(category);
+    });
 });

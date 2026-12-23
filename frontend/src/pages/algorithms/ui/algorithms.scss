@@ -1,0 +1,78 @@
+@use 'mixins/field';
+
+:host {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    max-inline-size: var(--layout-content-max);
+}
+
+.heading,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: var(--space-3);
+}
+
+.category-card,
+.cards article,
+.stats > div {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    padding: var(--space-4);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    overflow-wrap: anywhere;
+}
+
+.category-card {
+    text-decoration: none;
+
+    &:hover {
+        background: var(--color-surface-inverse);
+        color: var(--color-text-inverse);
+    }
+
+    span {
+        font-size: var(--font-size-sm);
+    }
+}
+
+.stats strong {
+    font-size: var(--font-size-xl);
+}
+
+.search,
+section,
+.category-form,
+fieldset {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+}
+
+.category-form {
+    padding: var(--space-3);
+    border: var(--border);
+}
+
+fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+input,
+textarea {
+    @include field.control;
+}

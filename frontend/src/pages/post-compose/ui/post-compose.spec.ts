@@ -185,4 +185,44 @@ describe('Post compose page', () => {
         request.flush(material);
         await render();
     });
+    it('creates a category and selects it without losing the article draft', async () => {
+        await open('/blog/new');
+        fill('post-title', 'Still here');
+        const button = (label: string): HTMLButtonElement =>
+            [...harness.routeNativeElement!.querySelectorAll('button')].find(
+                (item) => item.textContent?.trim() === label,
+            )!;
+        button('New category').click();
+        harness.detectChanges();
+        const categoryForm = harness.routeNativeElement!.querySelector('.new-category')!;
+        categoryForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        harness.detectChanges();
+        http.expectNone('/api/posts/categories');
+        fill('blog-category-name', 'Reading');
+        categoryForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        harness.detectChanges();
+        http.expectOne('/api/posts/categories').flush({}, { status: 409, statusText: 'Conflict' });
+        await render();
+        expect(harness.routeNativeElement?.textContent).toContain(
+            'A category with this name exists',
+        );
+        categoryForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        http.expectOne('/api/posts/categories').flush({ id: 'reading', title: 'Reading' });
+        await render();
+        expect(
+            harness.routeNativeElement?.querySelector<HTMLSelectElement>('#post-category')?.value,
+        ).toBe('reading');
+        expect(
+            harness.routeNativeElement?.querySelector<HTMLInputElement>('#post-title')?.value,
+        ).toBe('Still here');
+        button('New category').click();
+        harness.detectChanges();
+        harness
+            .routeNativeElement!.querySelector<HTMLButtonElement>(
+                '.new-category button[type="button"]',
+            )!
+            .click();
+        harness.detectChanges();
+        expect(harness.routeNativeElement?.querySelector('.new-category')).toBeNull();
+    });
 });

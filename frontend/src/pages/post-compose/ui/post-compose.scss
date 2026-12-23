@@ -1,3 +1,5 @@
+@use 'mixins/field';
+
 :host {
     display: grid;
     gap: var(--space-4);
@@ -8,4 +10,30 @@
 a {
     justify-self: start;
     font-size: var(--font-size-sm);
+}
+
+.new-category {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: var(--border);
+
+    input {
+        @include field.control;
+    }
+}
+
+.category-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+}
+
+.new-category fieldset {
+    display: grid;
+    gap: var(--space-2);
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
 }

@@ -11,25 +11,68 @@ import { postContent } from './post-content';
 import { posts } from './post-fixtures';
 import { getPostFilters } from './post-queries';
 
+export interface PostStoreSnapshot {
+    readonly materials: readonly PostDetail[];
+    readonly categories: readonly PostCategory[];
+}
+
 export class MockPostStore {
     private readonly materials: Map<string, PostDetail>;
-    private readonly categories = [
+    private readonly categories: PostCategory[];
+    private static readonly defaultCategories = [
         ...getPostFilters(posts).categories,
         { id: 'personal', title: 'Personal' },
         { id: 'books', title: 'Books' },
     ].sort((a, b) => a.title.localeCompare(b.title));
 
     constructor(
-        initial: readonly PostDetail[] = posts.map((post) => ({
+        initial: readonly PostDetail[] | PostStoreSnapshot = posts.map((post) => ({
             ...post,
             content: postContent[post.id] ?? post.excerpt,
         })),
     ) {
-        this.materials = new Map(initial.map((post) => [post.id, post]));
+        const materials = 'materials' in initial ? initial.materials : initial;
+        this.materials = new Map(materials.map((post) => [post.id, post]));
+        this.categories = [
+            ...new Map(
+                [
+                    ...MockPostStore.defaultCategories,
+                    ...materials.map((post) => post.category),
+                    ...('categories' in initial ? initial.categories : []),
+                ].map((category) => [category.id, category]),
+            ).values(),
+        ].sort((a, b) => a.title.localeCompare(b.title));
     }
 
     snapshot(): PostDetail[] {
         return Array.from(this.materials.values());
+    }
+
+    storedSnapshot(): PostStoreSnapshot {
+        return { materials: this.snapshot(), categories: this.categories };
+    }
+
+    createCategory(
+        value: unknown,
+    ): { kind: 'success'; category: PostCategory } | { kind: 'invalid' | 'conflict' } {
+        if (
+            !value ||
+            typeof value !== 'object' ||
+            !('title' in value) ||
+            typeof value.title !== 'string' ||
+            !value.title.trim() ||
+            value.title.trim().length > 80
+        )
+            return { kind: 'invalid' };
+        const title = value.title.trim();
+        if (
+            this.categories.some((category) => category.title.toLowerCase() === title.toLowerCase())
+        )
+            return { kind: 'conflict' };
+        const category = { id: crypto.randomUUID(), title };
+        this.categories.push(category);
+        this.categories.sort((a, b) => a.title.localeCompare(b.title));
+        return { kind: 'success', category };
     }
 
     filters(): PostFilters {

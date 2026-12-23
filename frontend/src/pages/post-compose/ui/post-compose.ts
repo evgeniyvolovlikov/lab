@@ -8,17 +8,24 @@ import {
     signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 
 import { PostEditor, type PostEditorValue } from '@widgets/post-editor';
 
-import { PostApi, type PostDetail, type PostFilters, type PostWrite } from '@entities/post';
+import {
+    PostApi,
+    type PostCategory,
+    type PostDetail,
+    type PostFilters,
+    type PostWrite,
+} from '@entities/post';
 
 import { ApiError } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService } from '@shared/lib';
+import { LanguageService, type TranslationKey } from '@shared/lib';
 import { Button } from '@shared/ui';
 
 type ComposeState =
@@ -49,7 +56,7 @@ function formValue(post: PostDetail | null): PostEditorValue {
 
 @Component({
     selector: 'app-post-compose',
-    imports: [Button, PostEditor, RouterLink],
+    imports: [Button, FormField, PostEditor, RouterLink],
     templateUrl: './post-compose.html',
     styleUrl: './post-compose.scss',
     host: { '(window:beforeunload)': 'beforeUnload($event)' },
@@ -96,6 +103,26 @@ export class PostCompose {
     protected readonly value = linkedSignal(() => this.initial());
     protected readonly pending = signal(false);
     protected readonly failed = signal(false);
+    protected readonly creatingCategory = signal(false);
+    protected readonly categoryName = signal({ title: '' });
+    protected readonly categoryFields = form(this.categoryName, (path) => {
+        required(path.title);
+        maxLength(path.title, 80);
+        validate(path.title, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
+    });
+    private readonly newCategories = linkedSignal<readonly PostCategory[]>(() => {
+        this.id();
+        return [];
+    });
+    protected readonly categories = computed(() => {
+        const result = this.state();
+        return result.status === 'ready'
+            ? [...result.filters.categories, ...this.newCategories()].sort((a, b) =>
+                  a.title.localeCompare(b.title),
+              )
+            : [];
+    });
+    protected readonly categoryError = signal<TranslationKey | null>(null);
     protected readonly backUrl = computed(() =>
         this.id() ? [pageUrl(pageRoutes.blog), this.id()] : [pageUrl(pageRoutes.blog)],
     );
@@ -114,6 +141,47 @@ export class PostCompose {
 
     protected retry(): void {
         this.refresh.update((count) => count + 1);
+    }
+
+    protected beginCategory(): void {
+        this.creatingCategory.set(true);
+        this.categoryName.set({ title: '' });
+        this.categoryError.set(null);
+    }
+
+    protected cancelCategory(): void {
+        this.creatingCategory.set(false);
+        this.categoryError.set(null);
+    }
+
+    protected saveCategory(event: Event): void {
+        event.preventDefault();
+        if (this.pending()) return;
+        if (this.categoryFields().invalid()) {
+            this.categoryError.set('algorithms.invalid');
+            return;
+        }
+        this.pending.set(true);
+        this.categoryError.set(null);
+        this.api
+            .createCategory(this.categoryName().title.trim())
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe({
+                next: (category) => {
+                    this.newCategories.update((items) => [...items, category]);
+                    this.value.update((value) => ({ ...value, categoryId: category.id }));
+                    this.pending.set(false);
+                    this.cancelCategory();
+                },
+                error: (error: unknown) => {
+                    this.pending.set(false);
+                    this.categoryError.set(
+                        error instanceof ApiError && error.status === 409
+                            ? 'algorithms.duplicate'
+                            : 'algorithms.actionError',
+                    );
+                },
+            });
     }
 
     protected save(payload: PostWrite): void {
