@@ -51,3 +51,38 @@ test('warns before discarding unsaved changes in route navigation', async ({ pag
     await page.getByRole('link', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(/\/blog$/);
 });
+
+test('persists creation, archiving, restoring and deletion in the mock database', async ({
+    page,
+}) => {
+    await page.goto('/blog/new');
+    await page.getByLabel('Title', { exact: true }).fill('Persistent reading note');
+    await page.getByLabel('Summary', { exact: true }).fill('Example of a reading note');
+    await page.getByLabel('Category', { exact: true }).selectOption('books');
+    await page.getByLabel('Markdown', { exact: true }).fill('# Reading notes');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Persistent reading note' })).toBeVisible();
+    const detailUrl = page.url();
+    await page.reload();
+    await expect(page.getByRole('heading', { name: 'Persistent reading note' })).toBeVisible();
+    await page.getByRole('button', { name: 'Archive material' }).click();
+    await expect(page.getByRole('button', { name: 'Restore as draft' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Restore as draft' })).toBeVisible();
+    await page.getByRole('link', { name: 'Back to knowledge base' }).click();
+    await page.getByRole('tab', { name: 'Archive' }).click();
+    await expect(page.getByRole('link', { name: 'Persistent reading note' })).toBeVisible();
+    await page.getByRole('link', { name: 'Persistent reading note' }).click();
+    await page.getByRole('button', { name: 'Restore as draft' }).click();
+    await expect(page.getByRole('button', { name: 'Archive material' })).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Archive material' })).toBeVisible();
+    page.once('dialog', (dialog) => dialog.dismiss());
+    await page.getByRole('button', { name: 'Delete material' }).click();
+    await expect(page.getByRole('heading', { name: 'Persistent reading note' })).toBeVisible();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Delete material' }).click();
+    await expect(page).toHaveURL(/\/blog\?status=archived$/);
+    await page.goto(detailUrl);
+    await expect(page.getByRole('heading', { name: 'Material not found' })).toBeVisible();
+});

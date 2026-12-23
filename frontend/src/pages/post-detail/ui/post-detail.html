@@ -5,14 +5,36 @@
         queryParamsHandling="preserve"
         >{{ i18n.translate("blog.detail.back") }}</a
     >
-    @if (result().status === "success") {
-        <a
-            [routerLink]="['edit']"
-            queryParamsHandling="preserve"
-            >{{ i18n.translate("page.postEdit") }}</a
-        >
+    @let current = result();
+    @if (current.status === "success") {
+        <div class="actions">
+            <a
+                [routerLink]="['edit']"
+                queryParamsHandling="preserve"
+                >{{ i18n.translate("page.postEdit") }}</a
+            >
+            <button
+                app-button
+                type="button"
+                [disabled]="pending()"
+                (click)="changeStatus(current.data.status === 'archived' ? 'draft' : 'archived')"
+            >
+                {{ i18n.translate(current.data.status === "archived" ? "blog.action.restore" : "blog.action.archive") }}
+            </button>
+            <button
+                app-button
+                type="button"
+                [disabled]="pending()"
+                (click)="delete()"
+            >
+                {{ i18n.translate("blog.action.delete") }}
+            </button>
+        </div>
     }
 </div>
+@if (actionFailed()) {
+    <p role="alert">{{ i18n.translate("blog.action.error") }}</p>
+}
 @let state = result();
 @switch (state.status) {
     @case ("success") {

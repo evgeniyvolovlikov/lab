@@ -1,7 +1,8 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
 import type { PostDetail as Material } from '@entities/post';
@@ -9,6 +10,9 @@ import type { PostDetail as Material } from '@entities/post';
 import { apiErrorInterceptor } from '@shared/api';
 
 import { PostDetail } from './post-detail';
+
+@Component({ selector: 'app-test-list', template: '' })
+class TestList {}
 
 const material: Material = {
     id: '2',
@@ -30,7 +34,10 @@ describe('Post detail page', () => {
         document.defaultView?.localStorage.removeItem('lab.language');
         TestBed.configureTestingModule({
             providers: [
-                provideRouter([{ path: 'blog/:id', component: PostDetail }]),
+                provideRouter([
+                    { path: 'blog/:id', component: PostDetail },
+                    { path: 'blog', component: TestList },
+                ]),
                 provideHttpClient(withInterceptors([apiErrorInterceptor])),
                 provideHttpClientTesting(),
             ],
@@ -88,5 +95,52 @@ describe('Post detail page', () => {
             http.expectNone(() => true);
             expect(harness.routeNativeElement?.textContent).toContain('Could not load material');
         }
+    });
+    function click(label: string): void {
+        [...harness.routeNativeElement!.querySelectorAll('button')]
+            .find((button) => button.textContent?.trim() === label)!
+            .click();
+        harness.detectChanges();
+    }
+
+    it('archives and restores, keeping the detail visible and handling failed changes', async () => {
+        http.expectOne('/api/posts/2').flush(material);
+        await render();
+        click('Archive material');
+        const request = http.expectOne('/api/posts/2/status');
+        expect(request.request.method).toBe('PATCH');
+        expect(request.request.body).toEqual({ status: 'archived' });
+        request.flush({}, { status: 503, statusText: 'Unavailable' });
+        await render();
+        expect(harness.routeNativeElement?.textContent).toContain('Could not complete the action');
+        click('Archive material');
+        http.expectOne('/api/posts/2/status').flush({ ...material, status: 'archived' });
+        await render();
+        http.expectOne('/api/posts/2').flush({ ...material, status: 'archived' });
+        await render();
+        click('Restore as draft');
+        const restore = http.expectOne('/api/posts/2/status');
+        expect(restore.request.body).toEqual({ status: 'draft' });
+        restore.flush({ ...material, status: 'draft' });
+        await render();
+        http.expectOne('/api/posts/2').flush({ ...material, status: 'draft' });
+        await render();
+        expect(harness.routeNativeElement?.textContent).toContain('Drafts');
+    });
+
+    it('requires explicit deletion confirmation and returns to the list after success', async () => {
+        http.expectOne('/api/posts/2').flush(material);
+        await render();
+        const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+        click('Delete material');
+        http.expectNone(() => true);
+        confirm.mockReturnValue(true);
+        click('Delete material');
+        const request = http.expectOne('/api/posts/2');
+        expect(request.request.method).toBe('DELETE');
+        request.flush(null, { status: 204, statusText: 'No Content' });
+        await render();
+        expect(TestBed.inject(Router).url).toBe('/blog?type=tutorial');
+        confirm.mockRestore();
     });
 });

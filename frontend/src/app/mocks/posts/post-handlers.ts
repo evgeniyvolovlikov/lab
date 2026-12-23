@@ -2,36 +2,81 @@ import { HttpResponse, http } from 'msw';
 
 import { parsePostQuery } from '@entities/post';
 
-import { getPostFilters, queryPosts } from './post-queries';
-import { MockPostStore } from './post-store';
+import { withMockPosts } from './post-database';
+import { queryPosts } from './post-queries';
+import type { MockPostStore } from './post-store';
 
-// Deliberately mock-only, in-memory state. No private records in browser storage.
-const store = new MockPostStore();
+const notFound = (): Response => HttpResponse.json({ detail: 'Not found' }, { status: 404 });
+const invalid = (): Response => HttpResponse.json({ detail: 'Invalid material' }, { status: 422 });
 
-export const postHandlers = [
-    http.get('/api/posts', ({ request }) => {
-        const query = parsePostQuery(new URL(request.url).searchParams);
-        return HttpResponse.json(queryPosts(store.list(), query));
-    }),
-    http.get('/api/posts/filters', () => HttpResponse.json(getPostFilters(store.list()))),
-    http.get('/api/posts/:id', ({ params }) => {
-        const post = store.detail(String(params['id']));
-        return post
-            ? HttpResponse.json(post)
-            : HttpResponse.json({ detail: 'Not found' }, { status: 404 });
-    }),
-    http.post('/api/posts', async ({ request }) => {
-        const post = store.write(await request.json().catch(() => undefined));
-        return post
-            ? HttpResponse.json(post, { status: 201 })
-            : HttpResponse.json({ detail: 'Invalid material' }, { status: 422 });
-    }),
-    http.patch('/api/posts/:id', async ({ request, params }) => {
-        const id = String(params['id']);
-        if (!store.detail(id)) return HttpResponse.json({ detail: 'Not found' }, { status: 404 });
-        const post = store.write(await request.json().catch(() => undefined), id);
-        return post
-            ? HttpResponse.json(post)
-            : HttpResponse.json({ detail: 'Invalid material' }, { status: 422 });
-    }),
-];
+export function createPostHandlers(
+    storage: (
+        mode: IDBTransactionMode,
+        operation: (store: MockPostStore) => Response,
+    ) => Promise<Response> = withMockPosts,
+): ReturnType<typeof http.get>[] {
+    async function respond(
+        mode: IDBTransactionMode,
+        operation: (store: MockPostStore) => Response,
+    ): Promise<Response> {
+        try {
+            return await storage(mode, operation);
+        } catch {
+            return HttpResponse.json({ detail: 'Mock storage unavailable' }, { status: 503 });
+        }
+    }
+
+    return [
+        http.get('/api/posts', ({ request }) => {
+            const query = parsePostQuery(new URL(request.url).searchParams);
+            return respond('readonly', (store) =>
+                HttpResponse.json(queryPosts(store.list(), query)),
+            );
+        }),
+        http.get('/api/posts/filters', () =>
+            respond('readonly', (store) => HttpResponse.json(store.filters())),
+        ),
+        http.get('/api/posts/:id', ({ params }) =>
+            respond('readonly', (store) => {
+                const post = store.detail(String(params['id']));
+                return post ? HttpResponse.json(post) : notFound();
+            }),
+        ),
+        http.post('/api/posts', async ({ request }) => {
+            const value = await request.json().catch(() => undefined);
+            return respond('readwrite', (store) => {
+                const post = store.write(value);
+                return post ? HttpResponse.json(post, { status: 201 }) : invalid();
+            });
+        }),
+        http.patch('/api/posts/:id', async ({ request, params }) => {
+            const id = String(params['id']);
+            const value = await request.json().catch(() => undefined);
+            return respond('readwrite', (store) => {
+                if (!store.detail(id)) return notFound();
+                const post = store.write(value, id);
+                return post ? HttpResponse.json(post) : invalid();
+            });
+        }),
+        http.patch('/api/posts/:id/status', async ({ request, params }) => {
+            const id = String(params['id']);
+            const body = await request.json().catch(() => undefined);
+            const status =
+                body && typeof body === 'object' && 'status' in body ? body['status'] : undefined;
+            return respond('readwrite', (store) => {
+                if (!store.detail(id)) return notFound();
+                const post = store.changeStatus(id, status);
+                return post ? HttpResponse.json(post) : invalid();
+            });
+        }),
+        http.delete('/api/posts/:id', ({ params }) =>
+            respond('readwrite', (store) =>
+                store.delete(String(params['id']))
+                    ? new HttpResponse(null, { status: 204 })
+                    : notFound(),
+            ),
+        ),
+    ];
+}
+
+export const postHandlers = createPostHandlers();
