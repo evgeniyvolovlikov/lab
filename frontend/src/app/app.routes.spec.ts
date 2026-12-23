@@ -31,6 +31,12 @@ describe('Application routes', () => {
         document.documentElement.lang = 'en';
     });
 
+    it('resolves every configured lazy page component', async () => {
+        for (const route of routes.flatMap((route) => route.children ?? [route])) {
+            if (route.loadComponent) expect(await route.loadComponent()).toBeTypeOf('function');
+        }
+    });
+
     it('redirects the root URL to login in the public layout', async () => {
         const harness = await RouterTestingHarness.create();
         await harness.navigateByUrl('/', PublicLayout);

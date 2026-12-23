@@ -1,0 +1,209 @@
+<a
+    [routerLink]="backUrl()"
+    queryParamsHandling="preserve"
+    >{{ i18n.translate(editing ? "blog.editor.cancel" : "algorithms.topic.back") }}</a
+>
+@if (error(); as message) {
+    <p role="alert">{{ i18n.translate(message) }}</p>
+}
+@let result = state();
+@switch (result.status) {
+    @case ("loading") {
+        <p role="status">{{ i18n.translate("blog.loading") }}</p>
+    }
+    @case ("not-found") {
+        <h1>{{ i18n.translate("algorithms.topic.notFound") }}</h1>
+    }
+    @case ("error") {
+        <p role="alert">{{ i18n.translate("blog.error") }}</p>
+        <div>
+            <button
+                app-button
+                type="button"
+                (click)="retry()"
+            >
+                {{ i18n.translate("blog.retry") }}
+            </button>
+        </div>
+    }
+    @case ("ready") {
+        @if (editing) {
+            <h1>{{ i18n.translate(id() ? "algorithms.topic.edit" : "algorithms.topic.new") }}</h1>
+            <form
+                novalidate
+                (submit)="save($event)"
+            >
+                <fieldset [disabled]="pending()">
+                    <div class="field">
+                        <label for="topic-title">{{ i18n.translate("blog.editor.title") }}</label>
+                        <input
+                            id="topic-title"
+                            [formField]="fields.title"
+                            autocomplete="off"
+                        />
+                    </div>
+                    <app-textarea
+                        inputId="topic-summary"
+                        [label]="i18n.translate('blog.editor.excerpt')"
+                        [formField]="fields.summary"
+                        [rows]="2"
+                    />
+                    <div class="metadata">
+                        <app-select
+                            inputId="topic-type"
+                            [label]="i18n.translate('algorithms.topic.type')"
+                            [options]="typeOptions()"
+                            [formField]="fields.type"
+                        />
+                        <app-select
+                            inputId="topic-status"
+                            [label]="i18n.translate('blog.status.label')"
+                            [options]="statusOptions()"
+                            [formField]="fields.status"
+                        />
+                    </div>
+                    <fieldset class="category-options">
+                        <legend>{{ i18n.translate("algorithms.topic.categories") }}</legend>
+                        @for (category of categories(); track category.id) {
+                            <label class="choice">
+                                <input
+                                    type="checkbox"
+                                    [checked]="value().categoryIds.includes(category.id)"
+                                    (change)="toggleCategory(category.id, $event.target.checked)"
+                                />
+                                <span>{{ category.name }}</span>
+                            </label>
+                        } @empty {
+                            <p>{{ i18n.translate("algorithms.topic.noCategories") }}</p>
+                        }
+                    </fieldset>
+                    <app-markdown-editor
+                        inputId="topic-theory"
+                        [label]="i18n.translate('algorithms.topic.theory')"
+                        [formField]="fields.theory"
+                    />
+                    <div class="field">
+                        <label for="topic-implementation">{{
+                            i18n.translate("algorithms.topic.implementation")
+                        }}</label>
+                        <textarea
+                            id="topic-implementation"
+                            class="code"
+                            [formField]="fields.implementation"
+                            rows="10"
+                            spellcheck="false"
+                            autocapitalize="off"
+                        ></textarea>
+                    </div>
+                    <div class="metadata">
+                        <div class="field">
+                            <label for="topic-time">{{ i18n.translate("algorithms.topic.time") }}</label>
+                            <input
+                                id="topic-time"
+                                [formField]="fields.timeComplexity"
+                            />
+                        </div>
+                        <div class="field">
+                            <label for="topic-space">{{ i18n.translate("algorithms.topic.space") }}</label>
+                            <input
+                                id="topic-space"
+                                [formField]="fields.spaceComplexity"
+                            />
+                        </div>
+                    </div>
+                </fieldset>
+                @if (invalid()) {
+                    <p role="alert">{{ i18n.translate("algorithms.topic.invalid") }}</p>
+                }
+                <div class="actions">
+                    <button
+                        app-button
+                        type="submit"
+                        [disabled]="pending() || !categories().length"
+                    >
+                        {{ i18n.translate(pending() ? "blog.editor.saving" : "blog.editor.save") }}
+                    </button>
+                </div>
+            </form>
+        } @else if (result.topic; as topic) {
+            <div class="heading">
+                <h1>{{ topic.title }}</h1>
+                <div class="actions">
+                    <a
+                        [routerLink]="['edit']"
+                        queryParamsHandling="preserve"
+                        >{{ i18n.translate("algorithms.topic.edit") }}</a
+                    >
+                    <button
+                        app-button
+                        type="button"
+                        [disabled]="pending()"
+                        (click)="changeStatus(topic.status === 'archived' ? 'draft' : 'archived')"
+                    >
+                        {{
+                            i18n.translate(
+                                topic.status === "archived" ? "blog.action.restore" : "algorithms.topic.archive"
+                            )
+                        }}
+                    </button>
+                    <button
+                        app-button
+                        type="button"
+                        [disabled]="pending()"
+                        (click)="remove()"
+                    >
+                        {{ i18n.translate("algorithms.topic.delete") }}
+                    </button>
+                </div>
+            </div>
+            <div class="actions">
+                <app-badge>{{ i18n.translate(`algorithms.filter.${topic.type}`) }}</app-badge>
+                <app-badge>{{ i18n.translate(`blog.status.${topic.status}`) }}</app-badge>
+                @for (category of relatedCategories(); track category.id) {
+                    <a [routerLink]="[catalogUrl, 'categories', category.id]">{{ category.name }}</a>
+                }
+            </div>
+            @if (topic.summary) {
+                <p>{{ topic.summary }}</p>
+            }
+            @if (topic.timeComplexity || topic.spaceComplexity) {
+                <dl class="metadata complexities">
+                    @if (topic.timeComplexity) {
+                        <div>
+                            <dt>{{ i18n.translate("algorithms.topic.time") }}</dt>
+                            <dd>{{ topic.timeComplexity }}</dd>
+                        </div>
+                    }
+                    @if (topic.spaceComplexity) {
+                        <div>
+                            <dt>{{ i18n.translate("algorithms.topic.space") }}</dt>
+                            <dd>{{ topic.spaceComplexity }}</dd>
+                        </div>
+                    }
+                </dl>
+            }
+            @if (topic.theory) {
+                <section>
+                    <h2>{{ i18n.translate("algorithms.topic.theory") }}</h2>
+                    <app-markdown-viewer [source]="topic.theory" />
+                </section>
+            }
+            @if (topic.implementation) {
+                <section>
+                    <h2>{{ i18n.translate("algorithms.topic.implementation") }}</h2>
+                    <pre><code>{{ topic.implementation }}</code></pre>
+                </section>
+            }
+            <section>
+                <h2>{{ i18n.translate("algorithms.topic.relatedProblems") }}</h2>
+                @for (problem of relatedProblems(); track problem.id) {
+                    <div class="problem">
+                        <strong>{{ problem.title }}</strong><app-badge>{{ problem.difficulty }}</app-badge>
+                    </div>
+                } @empty {
+                    <p>{{ i18n.translate("blog.empty") }}</p>
+                }
+            </section>
+        }
+    }
+}

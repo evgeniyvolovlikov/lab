@@ -1,0 +1,94 @@
+@use 'mixins/field';
+
+:host,
+form,
+fieldset,
+section,
+.field {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+}
+
+:host {
+    max-inline-size: var(--layout-content-max);
+    overflow-wrap: anywhere;
+}
+
+:host > a {
+    justify-self: start;
+}
+
+.heading,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.heading {
+    justify-content: space-between;
+}
+
+.metadata,
+.category-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3);
+}
+
+fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.category-options {
+    padding: var(--space-3);
+    border: var(--border);
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-inline-size: 0;
+}
+
+.choice input {
+    flex-shrink: 0;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    accent-color: var(--color-text);
+}
+
+input:not([type='checkbox']),
+textarea {
+    @include field.control;
+}
+
+.code,
+pre {
+    font-family: var(--font-family-mono);
+}
+
+pre {
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--space-3);
+    border: var(--border);
+    overflow-x: auto;
+}
+
+.complexities > div,
+.problem {
+    display: grid;
+    gap: var(--space-2);
+    padding: var(--space-3);
+    border: var(--border);
+}
+
+dd {
+    font-weight: var(--font-weight-semibold);
+}

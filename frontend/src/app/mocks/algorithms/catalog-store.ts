@@ -1,10 +1,25 @@
-import { type AlgorithmCatalog, type Category, isCategoryWrite } from '@entities/algorithm-catalog';
+import {
+    type AlgorithmCatalog,
+    type Category,
+    type Topic,
+    type TopicSummary,
+    isCategoryWrite,
+    isTopicWrite,
+} from '@entities/algorithm-catalog';
 
 import { type CatalogSnapshot, catalogSeed } from './catalog-fixtures';
 
 type WriteResult =
     | { readonly kind: 'success'; readonly category: Category }
     | { readonly kind: 'invalid' | 'conflict' | 'not-found' };
+
+type TopicResult =
+    | { readonly kind: 'success'; readonly topic: Topic }
+    | { readonly kind: 'invalid' | 'not-found' };
+
+function summarizeTopic({ id, title, summary, categoryIds, type, status }: Topic): TopicSummary {
+    return { id, title, summary, categoryIds, type, status };
+}
 
 export class CatalogStore {
     private state: CatalogSnapshot;
@@ -33,14 +48,10 @@ export class CatalogStore {
                     ).length,
                 }))
                 .sort((a, b) => a.name.localeCompare(b.name)),
-            topics: visibleTopics.map(({ id, title, summary, categoryIds, type, status }) => ({
-                id,
-                title,
-                summary,
-                categoryIds,
-                type,
-                status,
-            })),
+            topics: visibleTopics.map(summarizeTopic),
+            archivedTopics: topics
+                .filter((topic) => topic.status === 'archived')
+                .map(summarizeTopic),
             problems: visibleProblems.map(
                 ({ id, title, difficulty, categoryIds, topicIds, status }) => ({
                     id,
@@ -52,6 +63,74 @@ export class CatalogStore {
                 }),
             ),
             solvedCount: visibleProblems.filter((problem) => problem.status === 'solved').length,
+        };
+    }
+
+    topic(id: string): Topic | undefined {
+        return this.state.topics.find((topic) => topic.id === id);
+    }
+
+    writeTopic(value: unknown, id?: string): TopicResult {
+        if (!isTopicWrite(value)) return { kind: 'invalid' };
+        const previous = id ? this.topic(id) : undefined;
+        if (id && !previous) return { kind: 'not-found' };
+        if ((value.status === 'archived') !== (previous?.status === 'archived'))
+            return { kind: 'invalid' };
+        if (
+            value.categoryIds.some(
+                (id) => !this.state.categories.some((category) => category.id === id),
+            )
+        )
+            return { kind: 'invalid' };
+        const now = new Date().toISOString();
+        const topic: Topic = {
+            id: previous?.id ?? crypto.randomUUID(),
+            createdAt: previous?.createdAt ?? now,
+            updatedAt: now,
+            title: value.title.trim(),
+            summary: value.summary.trim(),
+            type: value.type,
+            status: value.status,
+            categoryIds: [...new Set(value.categoryIds)],
+            theory: value.theory,
+            implementation: value.implementation,
+            timeComplexity: value.timeComplexity.trim(),
+            spaceComplexity: value.spaceComplexity.trim(),
+        };
+        this.replaceTopic(topic);
+        return { kind: 'success', topic };
+    }
+
+    changeTopicStatus(id: string, status: unknown): TopicResult {
+        const previous = this.topic(id);
+        if (!previous) return { kind: 'not-found' };
+        if (
+            (status !== 'archived' && status !== 'draft') ||
+            (status === 'archived') === (previous.status === 'archived')
+        )
+            return { kind: 'invalid' };
+        const topic: Topic = { ...previous, status, updatedAt: new Date().toISOString() };
+        this.replaceTopic(topic);
+        return { kind: 'success', topic };
+    }
+
+    deleteTopic(id: string): 'success' | 'not-found' | 'conflict' {
+        if (!this.topic(id)) return 'not-found';
+        if (this.state.problems.some((problem) => problem.topicIds.includes(id))) return 'conflict';
+        this.state = {
+            ...this.state,
+            topics: this.state.topics.filter((topic) => topic.id !== id),
+        };
+        return 'success';
+    }
+
+    private replaceTopic(topic: Topic): void {
+        const topics = this.state.topics;
+        this.state = {
+            ...this.state,
+            topics: topics.some((item) => item.id === topic.id)
+                ? topics.map((item) => (item.id === topic.id ? topic : item))
+                : [...topics, topic],
         };
     }
 

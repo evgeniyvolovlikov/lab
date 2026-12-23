@@ -157,3 +157,21 @@ test('list manager remains readable at narrow, tablet and desktop widths in Russ
     await expect(modal).not.toBeVisible();
     await expect(trigger).toBeFocused();
 });
+
+test('Russian reset button stays on one line and filters fit the viewport', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('lab.language', 'ru'));
+    await page.goto('/blog');
+    const reset = page.getByRole('button', { name: 'Сбросить фильтры' });
+    await expect(reset).toBeVisible();
+    expect(await reset.evaluate((element) => getComputedStyle(element).whiteSpace)).toBe('nowrap');
+    const geometry = await reset.evaluate((element) => {
+        const select = element.parentElement!.querySelector('select')!;
+        return {
+            height: element.getBoundingClientRect().height,
+            selectHeight: select.getBoundingClientRect().height,
+            fits: element.parentElement!.scrollWidth <= element.parentElement!.clientWidth + 1,
+        };
+    });
+    expect(Math.abs(geometry.height - geometry.selectHeight)).toBeLessThanOrEqual(1);
+    expect(geometry.fits).toBe(true);
+});

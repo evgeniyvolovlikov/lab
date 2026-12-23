@@ -47,4 +47,38 @@ describe('Algorithm catalog HTTP API', () => {
         storage.mockRejectedValue(new Error('Unavailable'));
         expect((await request('/catalog', 'GET')).status).toBe(503);
     });
+
+    it('serves topic lifecycle and rejects invalid mutations', async () => {
+        const value = {
+            title: 'Search',
+            type: 'algorithm',
+            status: 'draft',
+            categoryIds: ['arrays'],
+            summary: '',
+            theory: '',
+            implementation: '',
+            timeComplexity: '',
+            spaceComplexity: '',
+        };
+        expect((await request('/topics/binary-search', 'GET')).status).toBe(200);
+        expect((await request('/topics/missing', 'GET')).status).toBe(404);
+        expect((await request('/topics', 'POST', {})).status).toBe(422);
+        const response = await request('/topics', 'POST', value);
+        expect(response.status).toBe(201);
+        const { id } = (await response.json()) as { id: string };
+        expect(
+            (await request('/topics/' + id, 'PATCH', { ...value, title: 'Updated' })).status,
+        ).toBe(200);
+        expect((await request('/topics/missing', 'PATCH', value)).status).toBe(404);
+        expect((await request('/topics/' + id + '/status', 'PATCH', {})).status).toBe(422);
+        expect(
+            (await request('/topics/' + id + '/status', 'PATCH', { status: 'archived' })).status,
+        ).toBe(200);
+        expect(
+            (await request('/topics/' + id + '/status', 'PATCH', { status: 'draft' })).status,
+        ).toBe(200);
+        expect((await request('/topics/binary-search', 'DELETE')).status).toBe(409);
+        expect((await request('/topics/' + id, 'DELETE')).status).toBe(204);
+        expect((await request('/topics/' + id, 'DELETE')).status).toBe(404);
+    });
 });

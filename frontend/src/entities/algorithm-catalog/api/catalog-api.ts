@@ -8,6 +8,8 @@ import {
     type AlgorithmCatalog,
     type Category,
     type CategoryWrite,
+    type Topic,
+    type TopicWrite,
     isCatalogId,
 } from '../model/catalog';
 
@@ -17,6 +19,36 @@ export class CatalogApi {
 
     list(): Observable<AlgorithmCatalog> {
         return this.api.request<AlgorithmCatalog>('GET', '/algorithms/catalog');
+    }
+
+    topic(id: string): Observable<Topic> {
+        if (!isCatalogId(id)) return throwError(() => new Error('Invalid topic identifier'));
+        return this.api.request<Topic>('GET', '/algorithms/topics/' + encodeURIComponent(id));
+    }
+
+    createTopic(value: TopicWrite): Observable<Topic> {
+        return this.api.request<Topic>('POST', '/algorithms/topics', { body: value });
+    }
+
+    updateTopic(id: string, value: TopicWrite): Observable<Topic> {
+        if (!isCatalogId(id)) return throwError(() => new Error('Invalid topic identifier'));
+        return this.api.request<Topic>('PATCH', '/algorithms/topics/' + encodeURIComponent(id), {
+            body: value,
+        });
+    }
+
+    changeTopicStatus(id: string, status: 'archived' | 'draft'): Observable<Topic> {
+        if (!isCatalogId(id)) return throwError(() => new Error('Invalid topic identifier'));
+        return this.api.request<Topic>(
+            'PATCH',
+            '/algorithms/topics/' + encodeURIComponent(id) + '/status',
+            { body: { status } },
+        );
+    }
+
+    deleteTopic(id: string): Observable<void> {
+        if (!isCatalogId(id)) return throwError(() => new Error('Invalid topic identifier'));
+        return this.api.request<void>('DELETE', '/algorithms/topics/' + encodeURIComponent(id));
     }
 
     createCategory(value: CategoryWrite): Observable<Category> {

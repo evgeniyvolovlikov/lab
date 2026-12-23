@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import type { AlgorithmTopic } from '@pages/algorithm-topic';
 import type { PostCompose } from '@pages/post-compose';
 
 import { pageRoutes } from '@shared/config';
@@ -54,6 +55,24 @@ export const routes: Routes = [
             {
                 ...pageRoutes.algorithmCategory,
                 loadComponent: () => import('@pages/algorithms').then((m) => m.Algorithms),
+            },
+            {
+                ...pageRoutes.algorithmTopicNew,
+                data: { mode: 'edit' },
+                loadComponent: () => import('@pages/algorithm-topic').then((m) => m.AlgorithmTopic),
+                canDeactivate: [(component: AlgorithmTopic) => component.canLeave()],
+            },
+            {
+                ...pageRoutes.algorithmTopicEdit,
+                data: { mode: 'edit' },
+                loadComponent: () => import('@pages/algorithm-topic').then((m) => m.AlgorithmTopic),
+                canDeactivate: [(component: AlgorithmTopic) => component.canLeave()],
+            },
+            {
+                ...pageRoutes.algorithmTopic,
+                data: { mode: 'view' },
+                loadComponent: () => import('@pages/algorithm-topic').then((m) => m.AlgorithmTopic),
+                canDeactivate: [(component: AlgorithmTopic) => component.canLeave()],
             },
             {
                 ...pageRoutes.pythonLab,

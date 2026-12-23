@@ -52,3 +52,31 @@ test('filters materials and blocks deletion of linked categories', async ({ page
     await page.getByRole('button', { name: 'Delete category' }).click();
     await expect(page.getByRole('alert')).toContainText('Move linked materials');
 });
+
+test('creates a topic in a category and persists its article and code', async ({ page }) => {
+    await page.goto('/algorithms/categories/arrays');
+    await page.getByRole('link', { name: 'New topic' }).click();
+    await expect(page.getByRole('checkbox', { name: 'Arrays', exact: true })).toBeChecked();
+    await page.locator('#topic-title').fill('Linear Search');
+    await page.locator('#topic-summary').fill('Search each item.');
+    await page.locator('#topic-theory').fill('## Steps\nInspect each element.');
+    await page.locator('#topic-implementation').fill('def search(items):\n    return items[0]');
+    await page.locator('#topic-status').selectOption('published');
+    await page.locator('#topic-time').fill('O(n)');
+    await page.locator('#topic-space').fill('O(1)');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Linear Search', exact: true })).toBeVisible();
+    await page.reload();
+    await expect(page.locator('pre code')).toContainText('def search');
+    await page.getByRole('link', { name: 'Edit topic' }).click();
+    await page.locator('#topic-title').fill('Linear scan');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Linear scan', exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Archive topic' }).click();
+    await page.getByRole('button', { name: 'Restore as draft', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Archive topic' })).toBeVisible();
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Delete topic' }).click();
+    await expect(page).toHaveURL(/\/algorithms\/categories\/arrays/);
+    await expect(page.getByRole('heading', { name: 'Linear scan', exact: true })).toHaveCount(0);
+});

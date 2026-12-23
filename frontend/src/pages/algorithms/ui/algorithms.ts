@@ -30,7 +30,13 @@ type LoadState =
     | { readonly kind: 'loading' | 'error' }
     | { readonly kind: 'ready'; readonly data: AlgorithmCatalog };
 const emptyCatalog: AlgorithmCatalog = { categories: [], topics: [], problems: [], solvedCount: 0 };
-const filters: readonly CatalogFilter[] = ['categories', 'algorithm', 'data-structure', 'problems'];
+const filters: readonly CatalogFilter[] = [
+    'categories',
+    'algorithm',
+    'data-structure',
+    'problems',
+    'archived',
+];
 const searchMatches = (q: string, ...values: string[]): boolean =>
     values.some((value) => value.toLowerCase().includes(q));
 
@@ -48,6 +54,7 @@ export class Algorithms {
     private readonly destroyRef = inject(DestroyRef);
     protected readonly i18n = inject(LanguageService);
     protected readonly catalogUrl = pageUrl(pageRoutes.algorithms);
+    protected readonly topicNewUrl = pageUrl(pageRoutes.algorithmTopicNew);
     protected readonly categoryId = toSignal(
         this.route.paramMap.pipe(map((params) => params.get('id'))),
         { requireSync: true },
@@ -87,11 +94,15 @@ export class Algorithms {
         ),
     );
     protected readonly topics = computed(() =>
-        this.catalog().topics.filter(
+        (this.filter() === 'archived' && !this.categoryId()
+            ? (this.catalog().archivedTopics ?? [])
+            : this.catalog().topics
+        ).filter(
             (item) =>
                 (!this.categoryId() || item.categoryIds.includes(this.categoryId()!)) &&
                 (this.categoryId() ||
                     this.filter() === 'categories' ||
+                    this.filter() === 'archived' ||
                     item.type === this.filter()) &&
                 searchMatches(this.query(), item.title, item.summary),
         ),

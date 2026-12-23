@@ -92,16 +92,17 @@ SolutionWrite — все поля, кроме id и дат. У одной зад
 ## Остальные типы
 
 - MaterialStatus, ProblemStatus, Difficulty, TopicType — строковые объединения со значениями выше.
-- CatalogFilter — categories, algorithm, data-structure, problems.
+- CatalogFilter — categories, algorithm, data-structure, problems, archived.
 - AlgorithmCatalog — categories: CategorySummary[], topics: TopicSummary[], problems:
-  ProblemSummary[], solvedCount: number. Полные Markdown-тексты и код не возвращаются каталогом.
+  ProblemSummary[], archivedTopics?: TopicSummary[], solvedCount: number. Полные Markdown-тексты и
+  код не возвращаются каталогом.
 - categoryLimits — name: 80, description: 500.
 - CatalogSnapshot — категории, полные Topic, Problem и Solution; внутренний тип только для мокового
   слоя.
 
 Полные типы TypeScript находятся в [catalog.ts](../src/entities/algorithm-catalog/model/catalog.ts).
 
-## API, реализованное в PR №26
+## API
 
 | Метод  | Путь                           | Вход          | Успех                |
 | ------ | ------------------------------ | ------------- | -------------------- |
@@ -109,6 +110,15 @@ SolutionWrite — все поля, кроме id и дат. У одной зад
 | POST   | /api/algorithms/categories     | CategoryWrite | 201 Category         |
 | PATCH  | /api/algorithms/categories/:id | CategoryWrite | 200 Category         |
 | DELETE | /api/algorithms/categories/:id | —             | 204                  |
+
+| GET | /api/algorithms/topics/:id | — | 200 Topic | | POST | /api/algorithms/topics | TopicWrite |
+201 Topic | | PATCH | /api/algorithms/topics/:id | TopicWrite | 200 Topic | | PATCH |
+/api/algorithms/topics/:id/status | {status: archived или draft} | 200 Topic | | DELETE |
+/api/algorithms/topics/:id | — | 204 |
+
+Черновику нужны название и хотя бы одна существующая категория; опубликованной теме также нужны
+описание и теория. Архивирование отдельно от редактирования, восстановление в черновик. Удаление
+блокируется при наличии связанных задач, включая архивные.
 
 Ошибки: 404 — неизвестный ID, 409 — дубликат имени или непустая категория, 422 — невалидные данные,
 503 — недоступно моковое хранилище. При ошибке изменения не показываются как сохранённые.
@@ -118,11 +128,11 @@ SolutionWrite — все поля, кроме id и дат. У одной зад
 
 ## Следующие этапы
 
-Карточки и создание Topic, Problem и Solution пока не реализованы. Их модели фиксируют структуру
-будущего API; контракты CRUD и правила валидации этих сущностей будут уточнены в соответствующих PR.
-Необходимы проверки существования всех связанных ID, ограничения размеров текстов, безопасный рендер
-Markdown, проверка HTTP(S) URL источника и запрет удаления связанной записи без явного переноса.
-Авторизация и доступ проверяются на будущем сервере.
+Карточки Topic и их CRUD доступны по /algorithms/topics/new, /algorithms/topics/:id и
+/algorithms/topics/:id/edit. Problem и Solution пока доступны в каталоге только на чтение; их CRUD —
+следующий этап. Необходимы проверки существования всех связанных ID, ограничения размеров текстов,
+безопасный рендер Markdown, проверка HTTP(S) URL источника и запрет удаления связанной записи без
+явного переноса. Авторизация и доступ проверяются на будущем сервере.
 
 ## Хранение
 
