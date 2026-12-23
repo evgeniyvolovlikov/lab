@@ -34,6 +34,13 @@
     </div>
     <div class="select-row">
         <app-select
+            inputId="blog-type"
+            [label]="i18n.translate('blog.type.label')"
+            [options]="typeOptions()"
+            [value]="query().type"
+            (valueChange)="updateFilters({ type: $event })"
+        />
+        <app-select
             inputId="blog-category"
             [label]="i18n.translate('blog.category')"
             [options]="categoryOptions()"

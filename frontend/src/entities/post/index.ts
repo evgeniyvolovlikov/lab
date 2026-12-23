@@ -1,5 +1,12 @@
 export { PostApi } from './api/post-api';
-export { POST_PAGE_SIZE, postSorts, postStatuses, postStatusFilters } from './model/post';
+export {
+    POST_PAGE_SIZE,
+    postSorts,
+    postStatuses,
+    postStatusFilters,
+    postTypes,
+    postTypeFilters,
+} from './model/post';
 export type {
     PostCategory,
     PostFilters,
@@ -9,5 +16,7 @@ export type {
     PostStatus,
     PostStatusFilter,
     PostSummary,
+    PostType,
+    PostTypeFilter,
 } from './model/post';
 export { parsePostQuery } from './model/post-query';

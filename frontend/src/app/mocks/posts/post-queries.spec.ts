@@ -27,6 +27,18 @@ describe('mock post queries', () => {
         expect(query('q=Pandas').items.map((post) => post.id)).toEqual(['3', '11']);
     });
 
+    it('filters book summaries across categories independently of status and tags', () => {
+        expect(query('type=book-summary').items.map((post) => post.id)).toEqual(['6', '10']);
+        expect(
+            query('type=book-summary&category=algorithms&tag=Graphs').items.map((post) => post.id),
+        ).toEqual(['6']);
+        expect(query('type=book-summary&category=finance').items.map((post) => post.id)).toEqual([
+            '10',
+        ]);
+        expect(query('type=book-summary&status=draft').total).toBe(0);
+        expect(query('type=invalid').total).toBe(query('').total);
+    });
+
     it('sorts by oldest or title with deterministic ties', () => {
         expect(query('sort=oldest').items[0]?.id).toBe('11');
         expect(query('sort=title').items[0]?.title).toBe('Analyzing historical prices');

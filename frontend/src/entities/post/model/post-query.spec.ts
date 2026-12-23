@@ -3,9 +3,12 @@ import { parsePostQuery } from './post-query';
 describe('parsePostQuery', () => {
     it('normalizes invalid URL parameters and empty values', () => {
         expect(
-            parsePostQuery(new URLSearchParams('status=unknown&sort=unknown&page=-2&q=%20')),
+            parsePostQuery(
+                new URLSearchParams('status=unknown&type=invalid&sort=unknown&page=-2&q=%20'),
+            ),
         ).toEqual({
             status: 'all',
+            type: 'all',
             sort: 'newest',
             page: 1,
             q: '',
@@ -20,11 +23,12 @@ describe('parsePostQuery', () => {
         expect(
             parsePostQuery(
                 new URLSearchParams(
-                    'status=draft&sort=title&page=2&q=%20Python%20&category=python&tag=Big+O',
+                    'status=draft&type=book-summary&sort=title&page=2&q=%20Python%20&category=python&tag=Big+O',
                 ),
             ),
         ).toEqual({
             status: 'draft',
+            type: 'book-summary',
             sort: 'title',
             page: 2,
             q: 'Python',

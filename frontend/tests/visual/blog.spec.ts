@@ -13,6 +13,11 @@ for (const theme of ['light', 'dark'] as const) {
         ).toBeVisible();
         await expect(page.getByLabel('Category', { exact: true })).toBeEnabled();
         await page.mouse.move(0, 0);
+        // Include the actual render in the report, including passing comparisons.
+        await test.info().attach('render', {
+            body: await page.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' }),
+            contentType: 'image/png',
+        });
         await expect(page).toHaveScreenshot(`blog-${theme}.png`);
     });
 }

@@ -10,6 +10,7 @@ import { Blog } from './blog';
 
 const post: PostSummary = {
     id: '1',
+    type: 'note',
     title: 'Python notes',
     excerpt: 'Example',
     category: { id: 'python', title: 'Python' },
@@ -68,7 +69,7 @@ describe('Blog page', () => {
     }
 
     it('loads the page and supports deep-linked pagination, tabs, filters and reset', async () => {
-        expect(harness.routeNativeElement?.textContent).toContain('Loading posts');
+        expect(harness.routeNativeElement?.textContent).toContain('Loading materials');
         http.expectOne('/api/posts/filters').flush(filters);
         expectList().flush(page);
         await render();
@@ -88,6 +89,14 @@ describe('Blog page', () => {
         await render();
         request = expectList();
         expect(request.request.params.get('status')).toBe('draft');
+        expect(request.request.params.get('page')).toBe('1');
+        request.flush(page);
+        await render();
+
+        choose('blog-type', 'note');
+        await render();
+        request = expectList();
+        expect(request.request.params.get('type')).toBe('note');
         expect(request.request.params.get('page')).toBe('1');
         request.flush(page);
         await render();
@@ -123,7 +132,7 @@ describe('Blog page', () => {
         expect(request.request.params.get('q')).toBe('no results');
         request.flush({ ...page, items: [], total: 0 });
         await render();
-        expect(harness.routeNativeElement?.textContent).toContain('No posts found.');
+        expect(harness.routeNativeElement?.textContent).toContain('No materials found.');
 
         button('Reset filters').click();
         await render();
@@ -131,13 +140,14 @@ describe('Blog page', () => {
         expectList().flush(page);
         await render();
         expect(field('blog-search').value).toBe('');
+        expect(field('blog-type').value).toBe('all');
     });
 
     it('recovers from independent list and metadata failures', async () => {
         http.expectOne('/api/posts/filters').flush({}, { status: 503, statusText: 'Unavailable' });
         expectList().flush({}, { status: 503, statusText: 'Unavailable' });
         await render();
-        expect(harness.routeNativeElement?.textContent).toContain('Could not load posts');
+        expect(harness.routeNativeElement?.textContent).toContain('Could not load materials');
         expect(harness.routeNativeElement?.textContent).toContain('Could not load filter options');
 
         for (const retry of harness.routeNativeElement!.querySelectorAll('button')) {
@@ -153,11 +163,12 @@ describe('Blog page', () => {
     it('cancels stale requests and restores URL-backed filters', async () => {
         http.expectOne('/api/posts/filters').flush(filters);
         const old = expectList();
-        await harness.navigateByUrl('/blog?status=archived&category=unknown&q=test');
+        await harness.navigateByUrl('/blog?status=archived&type=note&category=unknown&q=test');
         await render();
         expect(old.cancelled).toBe(true);
         const next = expectList();
         expect(next.request.params.get('status')).toBe('archived');
+        expect(next.request.params.get('type')).toBe('note');
         expect(next.request.params.get('category')).toBe('unknown');
         next.flush({ ...page, items: [], total: 0 });
         await render();

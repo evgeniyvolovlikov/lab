@@ -49,7 +49,7 @@ describe('Application routes', () => {
         ['portfolio', 'Portfolio'],
         ['algorithms', 'Algorithms'],
         ['python-lab', 'Python Lab'],
-        ['blog', 'Blog'],
+        ['blog', 'Knowledge Base'],
         ['jobs', 'Jobs'],
         ['settings', 'Settings'],
     ])('renders /%s inside the private layout', async (path, title) => {

@@ -18,9 +18,11 @@ import {
     type PostQuery,
     type PostSort,
     type PostStatusFilter,
+    type PostTypeFilter,
     parsePostQuery,
     postSorts,
     postStatusFilters,
+    postTypeFilters,
 } from '@entities/post';
 
 import { LanguageService } from '@shared/lib';
@@ -63,6 +65,12 @@ export class Blog {
         postStatusFilters.map((value) => ({
             value,
             label: this.i18n.translate(`blog.status.${value}`),
+        })),
+    );
+    protected readonly typeOptions = computed<readonly SelectOption<PostTypeFilter>[]>(() =>
+        postTypeFilters.map((value) => ({
+            value,
+            label: this.i18n.translate(`blog.type.${value}`),
         })),
     );
     protected readonly sortOptions = computed<readonly SelectOption<PostSort>[]>(() =>
@@ -127,6 +135,7 @@ export class Blog {
             relativeTo: this.route,
             queryParams: {
                 status: query.status === 'all' ? null : query.status,
+                type: query.type === 'all' ? null : query.type,
                 q: query.q || null,
                 category: query.category || null,
                 tag: query.tag || null,

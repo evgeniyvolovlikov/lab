@@ -80,17 +80,19 @@ Inspect the images under `tests/visual/baselines/`, review the diff, and commit 
 Linux (Ubuntu 24.04) is the CI baseline platform. On macOS, create local macOS references if running
 visual comparisons. Do not copy one platform's references to another.
 
-## Blog (mock API)
+## Knowledge Base (mock API)
 
 Use `pnpm start:mock` and open `/blog`. The list uses the same HTTP client as a future backend; the
 mock data only exists in the MSW configuration. The production build does not include the mock
 worker or fixtures.
 
-- `GET /api/posts`: query parameters `status` (all/draft/published/archived), `q`, `category`,
-  `tag`, `sort` (newest/oldest/title), `page` (one-based), and `pageSize` (currently fixed to 6 for
-  this view). Response: items, total, page, pageSize.
+- `GET /api/posts`: query parameters `status` (all/draft/published/archived), `type`
+  (all/article/note/book-summary/research/cheat-sheet/journal/tutorial), `q`, `category`, `tag`,
+  `sort` (newest/oldest/title), `page` (one-based), and `pageSize` (currently fixed to 6 for this
+  view). Response: items, total, page, pageSize.
 - `GET /api/posts/filters`: unique categories (id/title) and tags (strings).
-- The All view excludes archived posts. Published means ready; the application is still private.
+- Material type, category, tags and status are independent dimensions. The All view excludes
+  archived posts. Published means ready; the application is still private.
 - Filters and page are encoded in the URL. Changing a filter resets the page; requests are cancelled
   when the query changes. Search is submitted explicitly.
 - The UI is translated into English, Russian and Simplified Chinese. Mock post content and category

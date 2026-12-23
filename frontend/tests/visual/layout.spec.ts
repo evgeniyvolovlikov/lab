@@ -14,6 +14,11 @@ for (const theme of ['light', 'dark'] as const) {
         }
         await page.mouse.move(0, 0);
         await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible();
+        // Include the actual render in the report, including passing comparisons.
+        await test.info().attach('render', {
+            body: await page.screenshot({ animations: 'disabled', caret: 'hide', scale: 'css' }),
+            contentType: 'image/png',
+        });
         await expect(page).toHaveScreenshot(`market-${theme}.png`);
     });
 }
