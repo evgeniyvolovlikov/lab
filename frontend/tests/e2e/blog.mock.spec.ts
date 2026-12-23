@@ -78,3 +78,82 @@ test('book summaries can be filtered across subjects and deep-linked', async ({ 
     await expect(page.getByLabel('Category', { exact: true })).toHaveValue('finance');
     await expect(page.getByRole('article')).toHaveCount(1);
 });
+
+test('list manager remains readable at narrow, tablet and desktop widths in Russian', async ({
+    page,
+}) => {
+    await page.addInitScript(() => localStorage.setItem('lab.language', 'ru'));
+    await page.goto('/blog');
+    const trigger = page.getByRole('button', { name: 'Управление справочниками' });
+    await trigger.focus();
+    await trigger.click();
+    const modal = page.getByRole('dialog', { name: 'Управление справочниками' });
+    await expect(modal).toBeVisible();
+    const longName = 'ОченьДлинноеНазваниеБезПробелов'.repeat(2);
+    await modal.getByRole('button', { name: 'Новый тип материала', exact: true }).click();
+    await modal.getByLabel('Название', { exact: true }).fill(longName);
+    await modal
+        .locator('.classification-form')
+        .getByRole('button', { name: 'Новый тип материала' })
+        .click();
+    await expect(modal.getByText(longName, { exact: true })).toBeVisible();
+
+    for (const width of [320, 390, 768, 1280]) {
+        await page.setViewportSize({ width, height: 800 });
+        const row = modal.locator('.entry').filter({ hasText: longName });
+        await expect(row).toBeVisible();
+        const geometry = await modal.evaluate((dialog, name) => {
+            const row = Array.from(dialog.querySelectorAll('.entry')).find((item) =>
+                item.textContent?.includes(name),
+            )!;
+            const label = row.querySelector('.entry-name')!.getBoundingClientRect();
+            const buttons = Array.from(row.querySelectorAll('button'), (button) =>
+                button.getBoundingClientRect(),
+            );
+            const bounds = dialog.getBoundingClientRect();
+            return {
+                withinViewport:
+                    bounds.left >= 0 &&
+                    bounds.right <= innerWidth &&
+                    bounds.top >= 0 &&
+                    bounds.bottom <= innerHeight,
+                noHorizontalOverflow: dialog.scrollWidth <= dialog.clientWidth + 1,
+                separated: label.right <= buttons[0]!.left && buttons[0]!.right <= buttons[1]!.left,
+                readableWidth: label.width >= 80,
+                touchTargets: buttons.every((button) => button.width >= 44 && button.height >= 44),
+            };
+        }, longName);
+        expect(geometry, `viewport ${width}px`).toEqual({
+            withinViewport: true,
+            noHorizontalOverflow: true,
+            separated: true,
+            readableWidth: true,
+            touchTargets: true,
+        });
+    }
+
+    const search = modal.getByRole('searchbox', { name: 'Поиск по справочнику' });
+    await search.fill('нетсовпадений');
+    await expect(modal.getByText('Ничего не найдено.')).toBeVisible();
+    await search.fill('конспект');
+    await expect(modal.locator('.entry')).toHaveCount(1);
+    await modal.getByRole('tab', { name: 'Типы', exact: true }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(modal.getByRole('tab', { name: 'Категории', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+    );
+    await expect(search).toHaveValue('');
+    await page.keyboard.press('End');
+    await expect(modal.getByRole('tab', { name: 'Теги', exact: true })).toHaveAttribute(
+        'aria-selected',
+        'true',
+    );
+    const results = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+        .analyze();
+    expect(results.violations).toEqual([]);
+    await page.keyboard.press('Escape');
+    await expect(modal).not.toBeVisible();
+    await expect(trigger).toBeFocused();
+});

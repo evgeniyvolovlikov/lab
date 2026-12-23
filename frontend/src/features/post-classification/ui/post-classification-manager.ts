@@ -1,12 +1,17 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
+    ElementRef,
+    Injector,
+    afterNextRender,
     computed,
     inject,
     input,
     output,
     signal,
+    viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
@@ -23,7 +28,7 @@ import {
 
 import { ApiError } from '@shared/api';
 import { LanguageService, type TranslationKey } from '@shared/lib';
-import { Button } from '@shared/ui';
+import { Button, Dialog, Icon, type TabItem, Tabs } from '@shared/ui';
 
 export interface ClassificationCreated {
     readonly kind: ClassificationKind;
@@ -32,7 +37,7 @@ export interface ClassificationCreated {
 
 @Component({
     selector: 'app-post-classification-manager',
-    imports: [Button, FormField],
+    imports: [Button, Dialog, FormField, Icon, NgTemplateOutlet, Tabs],
     templateUrl: './post-classification-manager.html',
     styleUrl: './post-classification-manager.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -46,9 +51,13 @@ export class PostClassificationManager {
     readonly busy = output<boolean>();
     private readonly api = inject(PostApi);
     private readonly destroyRef = inject(DestroyRef);
+    private readonly injector = inject(Injector);
+    private readonly nameInput = viewChild<ElementRef<HTMLInputElement>>('nameInput');
     protected readonly i18n = inject(LanguageService);
     protected readonly kinds = classificationKinds;
     protected readonly open = signal(false);
+    protected readonly activeKind = signal<ClassificationKind>('types');
+    protected readonly search = signal('');
     protected readonly editing = signal<{ kind: ClassificationKind; id?: string } | null>(null);
     protected readonly name = signal({ title: '' });
     protected readonly fields = form(this.name, (path) => {
@@ -66,6 +75,41 @@ export class PostClassificationManager {
         }),
     );
 
+    protected readonly tabs = computed<readonly TabItem<ClassificationKind>[]>(() =>
+        this.kinds.map((value) => ({
+            value,
+            label: this.i18n.translate(
+                value === 'types'
+                    ? 'blog.classification.typesShort'
+                    : `blog.classification.${value}`,
+            ),
+            disabled: this.pending(),
+        })),
+    );
+    protected readonly visibleItems = computed(() => {
+        const query = this.search().trim().toLowerCase();
+        return this.groups()[this.activeKind()].filter((item) =>
+            this.label(item).toLowerCase().includes(query),
+        );
+    });
+
+    protected changeKind(kind: ClassificationKind): void {
+        if (this.pending()) return;
+        this.activeKind.set(kind);
+        this.search.set('');
+        this.cancel();
+    }
+
+    protected setSearch(event: Event): void {
+        this.search.set((event.target as HTMLInputElement).value);
+    }
+
+    protected changeOpen(open: boolean): void {
+        if (this.pending()) return;
+        this.open.set(open);
+        this.changeKind('types');
+    }
+
     protected label(item: PostClassification): string {
         return classificationLabel(item, this.i18n);
     }
@@ -74,16 +118,12 @@ export class PostClassificationManager {
         this.editing.set({ kind, id: item?.id });
         this.name.set({ title: item ? this.label(item) : '' });
         this.error.set(null);
+        afterNextRender(() => this.nameInput()?.nativeElement.focus(), { injector: this.injector });
     }
 
     protected cancel(): void {
         this.editing.set(null);
         this.error.set(null);
-    }
-
-    protected toggle(): void {
-        this.open.update((value) => !value);
-        this.cancel();
     }
 
     protected save(event: Event): void {
@@ -106,6 +146,7 @@ export class PostClassificationManager {
         request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
             next: (item) => {
                 if (!edit.id) this.created.emit({ kind: edit.kind, item });
+                this.search.set('');
                 this.changed.emit();
                 this.setPending(false);
                 this.cancel();
