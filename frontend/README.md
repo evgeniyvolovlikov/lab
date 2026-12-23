@@ -152,3 +152,15 @@ Official reference: https://angular.dev/best-practices/security
   origin/browser-profile specific, not encrypted or backed up. Clearing site data removes it; do not
   rely on it for confidential or irreplaceable records. Private production data requires an
   authenticated FastAPI backend. Storage failures return HTTP 503 rather than silently saving.
+
+### Algorithms catalog
+
+The algorithms catalog has independent domain models and mock storage. Create, rename and delete
+categories at /algorithms; deletion of a linked category is blocked. Topic and problem cards are
+read-only in this increment. See [Algorithms domain model](docs/algorithms-domain.md) for all
+fields, relationships and implemented vs planned API contracts.
+
+Blog categories can now be created inline while composing a material. The newly created category is
+automatically selected without resetting the form. POST /api/posts/categories accepts { title } and
+returns the existing PostCategory representation. Older IndexedDB arrays are migrated on write to a
+snapshot containing both materials and categories; the existing database and key are unchanged.

@@ -14,6 +14,7 @@ export const pageRoutes = {
     investments: { path: 'investments', title: 'page.investments' },
     portfolio: { path: 'portfolio', title: 'page.portfolio' },
     algorithms: { path: 'algorithms', title: 'page.algorithms' },
+    algorithmCategory: { path: 'algorithms/categories/:id', title: 'page.algorithms' },
     pythonLab: { path: 'python-lab', title: 'page.pythonLab' },
     blog: { path: 'blog', title: 'page.blog' },
     postNew: { path: 'blog/new', title: 'page.postNew' },

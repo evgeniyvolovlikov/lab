@@ -86,3 +86,27 @@ test('persists creation, archiving, restoring and deletion in the mock database'
     await page.goto(detailUrl);
     await expect(page.getByRole('heading', { name: 'Material not found' })).toBeVisible();
 });
+
+test('creates a blog category inline without losing draft content and persists it', async ({
+    page,
+}) => {
+    await page.goto('/blog/new');
+    await page.getByLabel('Title', { exact: true }).fill('Reading record');
+    await page.getByRole('button', { name: 'New category' }).click();
+    await page.getByLabel('Name', { exact: true }).fill('Reading journal');
+    await page.locator('.new-category').getByRole('button', { name: 'New category' }).click();
+    await expect(page.getByLabel('Category', { exact: true }).locator('option:checked')).toHaveText(
+        'Reading journal',
+    );
+    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Reading record');
+    await page.getByLabel('Summary', { exact: true }).fill('Summary');
+    await page.getByLabel('Markdown', { exact: true }).fill('# Notes');
+    await page.getByRole('button', { name: 'Save', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Reading record' })).toBeVisible();
+    await page.goto('/blog/new');
+    await expect(
+        page
+            .getByLabel('Category', { exact: true })
+            .locator('option', { hasText: 'Reading journal' }),
+    ).toHaveCount(1);
+});

@@ -1,1 +1,217 @@
-<h1>{{ i18n.translate("page.algorithms") }}</h1>
+<div class="heading">
+    <h1>{{ i18n.translate("page.algorithms") }}</h1>
+    <button
+        app-button
+        type="button"
+        [disabled]="pending() || editing() !== null"
+        (click)="begin('create')"
+    >
+        {{ i18n.translate("algorithms.newCategory") }}
+    </button>
+</div>
+@if (categoryId()) {
+    <a [routerLink]="catalogUrl">{{ i18n.translate("algorithms.allCategories") }}</a>
+}
+@if (error(); as message) {
+    <p role="alert">{{ i18n.translate(message) }}</p>
+}
+@if (editing()) {
+    <form
+        class="category-form"
+        novalidate
+        (submit)="save($event)"
+    >
+        <h2>{{ i18n.translate(editing() === "edit" ? "algorithms.editCategory" : "algorithms.newCategory") }}</h2>
+        <fieldset [disabled]="pending()">
+            <label for="category-name">{{ i18n.translate("algorithms.name") }}</label>
+            <input
+                id="category-name"
+                [formField]="fields.name"
+            />
+            <label for="category-description">{{ i18n.translate("algorithms.description") }}</label>
+            <textarea
+                id="category-description"
+                [formField]="fields.description"
+                rows="3"
+            ></textarea>
+            @if (submitted() && fields().invalid()) {
+                <p role="alert">{{ i18n.translate("algorithms.invalid") }}</p>
+            }
+            <div class="actions">
+                <button
+                    app-button
+                    type="button"
+                    (click)="cancel()"
+                >
+                    {{ i18n.translate("blog.editor.cancel") }}
+                </button>
+                <button
+                    app-button
+                    type="submit"
+                >
+                    {{ i18n.translate("blog.editor.save") }}
+                </button>
+            </div>
+        </fieldset>
+    </form>
+}
+@switch (state().kind) {
+    @case ("loading") {
+        <p role="status">{{ i18n.translate("blog.loading") }}</p>
+    }
+    @case ("error") {
+        <p role="alert">{{ i18n.translate("blog.error") }}</p>
+        <div>
+            <button
+                app-button
+                type="button"
+                (click)="reload()"
+            >
+                {{ i18n.translate("blog.retry") }}
+            </button>
+        </div>
+    }
+    @case ("ready") {
+        @if (category(); as selected) {
+            <div class="heading">
+                <h2>{{ selected.name }}</h2>
+                <div class="actions">
+                    <button
+                        app-button
+                        type="button"
+                        [disabled]="pending() || editing() !== null"
+                        (click)="begin('edit')"
+                    >
+                        {{ i18n.translate("algorithms.editCategory") }}
+                    </button>
+                    <button
+                        app-button
+                        type="button"
+                        [disabled]="pending() || editing() !== null"
+                        (click)="remove()"
+                    >
+                        {{ i18n.translate("algorithms.deleteCategory") }}
+                    </button>
+                </div>
+            </div>
+            @if (selected.description) {
+                <p>{{ selected.description }}</p>
+            }
+        } @else if (categoryId()) {
+            <p role="alert">{{ i18n.translate("algorithms.notFound") }}</p>
+        } @else {
+            <div class="cards stats">
+                <div>
+                    <span>{{ i18n.translate("algorithms.filter.algorithm") }}</span><strong>{{
+                        algorithmCount()
+                    }}</strong>
+                </div>
+                <div>
+                    <span>{{ i18n.translate("algorithms.filter.data-structure") }}</span><strong>{{
+                        structureCount()
+                    }}</strong>
+                </div>
+                <div>
+                    <span>{{ i18n.translate("algorithms.solved") }}</span><strong>{{ catalog().solvedCount }}</strong>
+                </div>
+            </div>
+            <app-tabs
+                idPrefix="catalog-tabs"
+                [ariaLabel]="i18n.translate('algorithms.filter.label')"
+                [items]="tabs()"
+                [value]="filter()"
+                (valueChange)="filter.set($event)"
+            />
+        }
+        @if (!categoryId() || category()) {
+            <div class="search">
+                <label for="catalog-search">{{ i18n.translate("algorithms.search") }}</label>
+                <input
+                    id="catalog-search"
+                    type="search"
+                    [value]="search()"
+                    (input)="setSearch($event)"
+                />
+            </div>
+            @if (categoryId()) {
+                <ng-container [ngTemplateOutlet]="catalogContent" />
+            } @else {
+                @for (tab of tabs(); track tab.value) {
+                    <section
+                        role="tabpanel"
+                        [id]="'catalog-tabs-panel-' + tab.value"
+                        [attr.aria-labelledby]="'catalog-tabs-tab-' + tab.value"
+                        [hidden]="filter() !== tab.value"
+                        tabindex="0"
+                    >
+                        @if (filter() === tab.value) {
+                            <ng-container [ngTemplateOutlet]="catalogContent" />
+                        }
+                    </section>
+                }
+            }
+        }
+    }
+}
+
+<ng-template #catalogContent>
+    @if (!categoryId() && filter() === "categories") {
+        <div class="cards">
+            @for (item of categories(); track item.id) {
+                <a
+                    class="category-card"
+                    [routerLink]="[catalogUrl, 'categories', item.id]"
+                >
+                    <strong>{{ item.name }}</strong>
+                    @if (item.description) {
+                        <span>{{ item.description }}</span>
+                    }
+                    <span
+                        >{{ i18n.translate("algorithms.topics") }}: {{ item.topicCount }} ·
+                        {{ i18n.translate("algorithms.filter.problems") }}: {{ item.problemCount }}</span
+                    >
+                </a>
+            } @empty {
+                <p>{{ i18n.translate("blog.empty") }}</p>
+            }
+        </div>
+    } @else {
+        @if (categoryId() || filter() !== "problems") {
+            <section>
+                <h3>{{ i18n.translate("algorithms.topics") }}</h3>
+                <div class="cards">
+                    @for (item of topics(); track item.id) {
+                        <article>
+                            <app-badge>{{
+                                i18n.translate(
+                                    item.type === "algorithm"
+                                        ? "algorithms.filter.algorithm"
+                                        : "algorithms.filter.data-structure"
+                                )
+                            }}</app-badge>
+                            <h4>{{ item.title }}</h4>
+                            <p>{{ item.summary }}</p>
+                        </article>
+                    } @empty {
+                        <p>{{ i18n.translate("blog.empty") }}</p>
+                    }
+                </div>
+            </section>
+        }
+        @if (categoryId() || filter() === "problems") {
+            <section>
+                <h3>{{ i18n.translate("algorithms.filter.problems") }}</h3>
+                <div class="cards">
+                    @for (item of problems(); track item.id) {
+                        <article>
+                            <app-badge>{{ item.difficulty }}</app-badge>
+                            <h4>{{ item.title }}</h4>
+                        </article>
+                    } @empty {
+                        <p>{{ i18n.translate("blog.empty") }}</p>
+                    }
+                </div>
+            </section>
+        }
+    }
+</ng-template>

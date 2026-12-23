@@ -1,0 +1,50 @@
+import { setupServer } from 'msw/node';
+
+import { createCatalogHandlers } from './catalog-handlers';
+import { CatalogStore } from './catalog-store';
+
+const base = new URL('/api/algorithms', location.href).href;
+
+describe('Algorithm catalog HTTP API', () => {
+    const storage = vi.fn<NonNullable<Parameters<typeof createCatalogHandlers>[0]>>();
+    const server = setupServer(...createCatalogHandlers(storage));
+
+    beforeAll(() => server.listen({ onUnhandledRequest: 'error' }));
+    afterAll(() => server.close());
+    beforeEach(() => {
+        const store = new CatalogStore();
+        storage.mockImplementation(async (_mode, operation) => operation(store));
+    });
+
+    function request(path: string, method: string, value?: unknown): Promise<Response> {
+        return fetch(base + path, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(value),
+        });
+    }
+
+    it('creates, updates, rejects duplicates, blocks linked deletion and deletes empties', async () => {
+        expect((await request('/catalog', 'GET')).status).toBe(200);
+        expect((await request('/categories', 'POST', {})).status).toBe(422);
+        expect(
+            (await request('/categories', 'POST', { name: 'Arrays', description: '' })).status,
+        ).toBe(409);
+        const create = await request('/categories', 'POST', { name: 'Trie', description: '' });
+        expect(create.status).toBe(201);
+        const { id } = (await create.json()) as { id: string };
+        expect(
+            (await request('/categories/' + id, 'PATCH', { name: 'Prefix Trees', description: '' }))
+                .status,
+        ).toBe(200);
+        expect(
+            (await request('/categories/unknown', 'PATCH', { name: 'New', description: '' }))
+                .status,
+        ).toBe(404);
+        expect((await request('/categories/arrays', 'DELETE')).status).toBe(409);
+        expect((await request('/categories/' + id, 'DELETE')).status).toBe(204);
+        expect((await request('/categories/' + id, 'DELETE')).status).toBe(404);
+        storage.mockRejectedValue(new Error('Unavailable'));
+        expect((await request('/catalog', 'GET')).status).toBe(503);
+    });
+});

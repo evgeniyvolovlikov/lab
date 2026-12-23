@@ -58,4 +58,21 @@ describe('Mock post store', () => {
         expect(next.delete(post.id)).toBe(false);
         expect(new MockPostStore(next.snapshot()).list()).toEqual([]);
     });
+    it('stores categories separately from posts and migrates older array snapshots', () => {
+        const legacy = new MockPostStore().snapshot();
+        const store = new MockPostStore(legacy);
+        expect(store.createCategory(null).kind).toBe('invalid');
+        expect(store.createCategory({ title: 1 }).kind).toBe('invalid');
+        expect(store.createCategory({ title: ' ' }).kind).toBe('invalid');
+        expect(store.createCategory({ title: 'x'.repeat(81) }).kind).toBe('invalid');
+        expect(store.createCategory({ title: ' Books ' }).kind).toBe('conflict');
+        const result = store.createCategory({ title: 'Investing notes' });
+        if (result.kind !== 'success') throw new Error('Expected category');
+        const next = new MockPostStore(store.storedSnapshot());
+        expect(next.filters().categories).toContainEqual(result.category);
+        expect(next.write({ ...payload, categoryId: result.category.id })?.category).toEqual(
+            result.category,
+        );
+        expect(next.list().length).toBe(legacy.length + 1);
+    });
 });

@@ -1,0 +1,61 @@
+import { CatalogStore } from './catalog-store';
+
+describe('Algorithm catalog store', () => {
+    it('filters archived materials, counts links and never returns theory or code', () => {
+        const first = new CatalogStore();
+        const snapshot = first.snapshot();
+        const store = new CatalogStore({
+            ...snapshot,
+            topics: snapshot.topics.map((topic, index) =>
+                index ? { ...topic, status: 'archived' } : topic,
+            ),
+            problems: snapshot.problems.map((problem) => ({ ...problem, status: 'solved' })),
+        });
+        expect(store.list().topics).toHaveLength(1);
+        expect(store.list().topics[0]).not.toHaveProperty('implementation');
+        expect(store.list().problems[0]).not.toHaveProperty('description');
+        expect(store.list().solvedCount).toBe(1);
+        expect(
+            store.list().categories.find((category) => category.id === 'arrays')?.topicCount,
+        ).toBe(1);
+        expect(store.delete('linked-lists')).toBe('conflict');
+        expect(store.delete('searching')).toBe('conflict');
+        expect(store.delete('unknown')).toBe('not-found');
+    });
+
+    it('creates, renames and deletes persistent categories without changing IDs', () => {
+        const store = new CatalogStore();
+        expect(store.write(null).kind).toBe('invalid');
+        expect(store.write({ name: ' ', description: '' }).kind).toBe('invalid');
+        expect(store.write({ name: 'A'.repeat(81), description: '' }).kind).toBe('invalid');
+        expect(store.write({ name: 'New', description: null }).kind).toBe('invalid');
+        expect(store.write({ name: 'New', description: 'A'.repeat(501) }).kind).toBe('invalid');
+        expect(store.write({ name: ' arrays ', description: '' }).kind).toBe('conflict');
+        expect(store.write({ name: 'New', description: '' }, 'missing').kind).toBe('not-found');
+        const result = store.write({ name: ' Trie ', description: ' Prefix tree ' });
+        if (result.kind !== 'success') throw new Error('Expected category');
+        const id = result.category.id;
+        const next = new CatalogStore(store.snapshot());
+        expect(next.list().categories.find((category) => category.id === id)?.name).toBe('Trie');
+        expect(next.write({ name: 'Prefix Trees', description: '' }, id)).toMatchObject({
+            kind: 'success',
+            category: { id, name: 'Prefix Trees', createdAt: result.category.createdAt },
+        });
+        expect(next.write({ name: 'Arrays', description: '' }, id).kind).toBe('conflict');
+        expect(next.delete(id)).toBe('success');
+        expect(
+            new CatalogStore(next.snapshot())
+                .list()
+                .categories.some((category) => category.id === id),
+        ).toBe(false);
+    });
+
+    it('renames a referenced category without changing its links', () => {
+        const store = new CatalogStore();
+        expect(store.write({ name: 'Search', description: '' }, 'searching').kind).toBe('success');
+        expect(store.list().topics[0]?.categoryIds).toContain('searching');
+        expect(store.list().categories.find((item) => item.id === 'searching')?.name).toBe(
+            'Search',
+        );
+    });
+});

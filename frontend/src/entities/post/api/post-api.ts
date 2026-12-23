@@ -6,6 +6,7 @@ import { ApiClient } from '@shared/api';
 
 import {
     POST_PAGE_SIZE,
+    type PostCategory,
     type PostDetail,
     type PostFilters,
     type PostPage,
@@ -55,6 +56,10 @@ export class PostApi {
     delete(id: string): Observable<void> {
         if (!isPostId(id)) return throwError(() => new Error('Invalid material identifier'));
         return this.api.request<void>('DELETE', '/posts/' + encodeURIComponent(id));
+    }
+
+    createCategory(title: string): Observable<PostCategory> {
+        return this.api.request<PostCategory>('POST', '/posts/categories', { body: { title } });
     }
 
     filters(): Observable<PostFilters> {
