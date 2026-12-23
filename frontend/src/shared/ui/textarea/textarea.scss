@@ -1,0 +1,6 @@
+@use 'mixins/field';
+@include field.layout;
+
+textarea {
+    @include field.control;
+}

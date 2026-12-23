@@ -1,7 +1,17 @@
+export { Badge } from './badge/badge';
 export { Button } from './button/button';
+export { Dialog } from './dialog/dialog';
+export { Dropdown } from './dropdown/dropdown';
+export type { DropdownItem } from './dropdown/dropdown';
 export { Icon } from './icon/icon';
 export type { IconName } from './icon/icon-name';
 export { Image } from './image/image';
 export { Input } from './input/input';
 export { Link } from './link/link';
 export { Logo } from './logo/logo';
+export { Pagination } from './pagination/pagination';
+export { Select } from './select/select';
+export type { SelectOption } from './select/select';
+export { Tabs } from './tabs/tabs';
+export type { TabItem } from './tabs/tabs';
+export { Textarea } from './textarea/textarea';

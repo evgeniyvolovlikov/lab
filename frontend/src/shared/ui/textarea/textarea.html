@@ -1,0 +1,15 @@
+<label [for]="inputId()">{{ label() }}</label>
+<textarea
+    #field
+    [id]="inputId()"
+    [name]="name()"
+    [value]="value()"
+    [placeholder]="placeholder()"
+    [rows]="rows()"
+    [disabled]="disabled()"
+    [required]="required()"
+    [attr.aria-invalid]="invalid() ? true : null"
+    (blur)="touch.emit()"
+    [readOnly]="readonly()"
+    (input)="change($event)"
+></textarea>

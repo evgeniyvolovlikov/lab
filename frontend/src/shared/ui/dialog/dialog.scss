@@ -1,0 +1,24 @@
+dialog {
+    inline-size: min(100% - 2 * var(--space-4), 32rem);
+    max-block-size: calc(100% - 2 * var(--space-4));
+    margin: auto;
+    padding: var(--space-6);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-text);
+    overflow: auto;
+}
+
+dialog::backdrop {
+    background: var(--color-background);
+    opacity: 0.8;
+}
+
+header {
+    margin-block-end: var(--space-4);
+}
+
+h2 {
+    font-size: var(--font-size-xl);
+}
