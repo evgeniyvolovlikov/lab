@@ -2,20 +2,35 @@ import {
     ChangeDetectionStrategy,
     Component,
     ViewEncapsulation,
-    computed,
     input,
+    resource,
 } from '@angular/core';
-
-import { renderMarkdown } from './render-markdown';
 
 @Component({
     selector: 'app-markdown-viewer',
-    template: '<div class="markdown-content" [innerHTML]="html()"></div>',
+    template: `
+        <div [attr.aria-busy]="html.isLoading()">
+            @if (html.hasValue()) {
+                <div
+                    class="markdown-content"
+                    [innerHTML]="html.value()"
+                ></div>
+            } @else if (html.error()) {
+                <pre class="markdown-content">{{ source() }}</pre>
+            }
+        </div>
+    `,
     styleUrl: './markdown-viewer.scss',
     encapsulation: ViewEncapsulation.None,
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class MarkdownViewer {
     readonly source = input.required<string>();
-    protected readonly html = computed(() => renderMarkdown(this.source()));
+    protected readonly html = resource({
+        params: () => this.source(),
+        loader: async ({ params }) => {
+            const { renderMarkdown } = await import('./render-markdown');
+            return renderMarkdown(params);
+        },
+    });
 }

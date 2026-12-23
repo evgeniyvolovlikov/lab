@@ -3,15 +3,17 @@ import { TestBed } from '@angular/core/testing';
 import { MarkdownViewer } from './markdown-viewer';
 
 describe('MarkdownViewer', () => {
-    function render(source: string): HTMLElement {
+    async function render(source: string): Promise<HTMLElement> {
         const fixture = TestBed.createComponent(MarkdownViewer);
         fixture.componentRef.setInput('source', source);
+        fixture.detectChanges();
+        await fixture.whenStable();
         fixture.detectChanges();
         return fixture.nativeElement as HTMLElement;
     }
 
-    it('renders headings, tables, lists, quotations, links and highlighted code', () => {
-        const root = render(
+    it('renders headings, tables, lists, quotations, links and highlighted code', async () => {
+        const root = await render(
             [
                 '# Section',
                 '',
@@ -42,8 +44,8 @@ describe('MarkdownViewer', () => {
         expect(root.querySelector('pre code .hljs-keyword')?.textContent).toBe('def');
     });
 
-    it('does not execute markup, allow active URL schemes or fetch remote images', () => {
-        const root = render(
+    it('does not execute markup, allow active URL schemes or fetch remote images', async () => {
+        const root = await render(
             [
                 '<script>alert(1)</script>',
                 '',
@@ -67,8 +69,8 @@ describe('MarkdownViewer', () => {
         expect(root.textContent).toContain('tracker');
     });
 
-    it('shows HTML-looking code as inert text for unsupported languages', () => {
-        const root = render('```unknown\n<img src=x onerror=alert(1)>\n```');
+    it('shows HTML-looking code as inert text for unsupported languages', async () => {
+        const root = await render('```unknown\n<img src=x onerror=alert(1)>\n```');
         expect(root.querySelector('img')).toBeNull();
         expect(root.querySelector('code')?.textContent).toContain('<img src=x onerror=alert(1)>');
     });
