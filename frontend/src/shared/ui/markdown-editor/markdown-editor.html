@@ -1,0 +1,65 @@
+<div
+    class="modes"
+    role="group"
+    [attr.aria-label]="i18n.translate('editor.mode')"
+>
+    @for (item of modes; track item) {
+        <button
+            type="button"
+            class="mode"
+            [attr.aria-pressed]="mode() === item"
+            (click)="mode.set(item)"
+        >
+            {{ modeLabel(item) }}
+        </button>
+    }
+</div>
+<div
+    class="panes"
+    [class.split]="mode() === 'split'"
+>
+    <div
+        class="editor"
+        [hidden]="mode() === 'preview'"
+    >
+        <label [for]="inputId()">{{ label() }}</label>
+        <div
+            class="toolbar"
+            role="group"
+            [attr.aria-label]="i18n.translate('editor.toolbar')"
+        >
+            @for (action of actions; track action.label) {
+                <button
+                    type="button"
+                    class="tool"
+                    [disabled]="disabled()"
+                    [attr.aria-label]="i18n.translate(action.label)"
+                    [attr.title]="i18n.translate(action.label)"
+                    (click)="format(action)"
+                >
+                    {{ action.text }}
+                </button>
+            }
+        </div>
+        <textarea
+            #field
+            [id]="inputId()"
+            [value]="value()"
+            [disabled]="disabled()"
+            [required]="required()"
+            [attr.aria-invalid]="invalid() ? true : null"
+            (input)="setValue($event)"
+            (blur)="touch.emit()"
+            rows="14"
+            spellcheck="false"
+        ></textarea>
+    </div>
+    @if (mode() !== "editor") {
+        <section
+            class="preview"
+            [attr.aria-label]="i18n.translate('editor.mode.preview')"
+        >
+            <app-markdown-viewer [source]="value()" />
+        </section>
+    }
+</div>

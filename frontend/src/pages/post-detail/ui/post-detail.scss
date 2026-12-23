@@ -5,6 +5,14 @@
     max-inline-size: var(--layout-reading-max);
 }
 
+.navigation {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+}
+
 .back {
     justify-self: start;
     font-size: var(--font-size-sm);

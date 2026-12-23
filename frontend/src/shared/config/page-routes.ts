@@ -16,6 +16,8 @@ export const pageRoutes = {
     algorithms: { path: 'algorithms', title: 'page.algorithms' },
     pythonLab: { path: 'python-lab', title: 'page.pythonLab' },
     blog: { path: 'blog', title: 'page.blog' },
+    postNew: { path: 'blog/new', title: 'page.postNew' },
+    postEdit: { path: 'blog/:id/edit', title: 'page.postEdit' },
     postDetail: { path: 'blog/:id', title: 'page.postDetail' },
     jobs: { path: 'jobs', title: 'page.jobs' },
     settings: { path: 'settings', title: 'page.settings' },

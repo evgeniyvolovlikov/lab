@@ -7,7 +7,7 @@ import {
     signal,
 } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { map, switchMap } from 'rxjs';
 
@@ -25,6 +25,7 @@ import {
     postTypeFilters,
 } from '@entities/post';
 
+import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService } from '@shared/lib';
 import { Button, Pagination, Select, type SelectOption, type TabItem, Tabs } from '@shared/ui';
 
@@ -32,7 +33,7 @@ import { loadState } from '../model/blog-state';
 
 @Component({
     selector: 'app-blog',
-    imports: [Button, Pagination, PostList, Select, Tabs],
+    imports: [Button, Pagination, PostList, RouterLink, Select, Tabs],
     templateUrl: './blog.html',
     styleUrl: './blog.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -42,6 +43,7 @@ export class Blog {
     private readonly router = inject(Router);
     private readonly api = inject(PostApi);
 
+    protected readonly newUrl = pageUrl(pageRoutes.postNew);
     protected readonly i18n = inject(LanguageService);
     protected readonly query = toSignal(this.route.queryParamMap.pipe(map(parsePostQuery)), {
         requireSync: true,

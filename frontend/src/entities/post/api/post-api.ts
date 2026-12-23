@@ -11,6 +11,7 @@ import {
     type PostPage,
     type PostQuery,
 } from '../model/post';
+import { type PostWrite, isPostId } from '../model/post-write';
 
 @Injectable({ providedIn: 'root' })
 export class PostApi {
@@ -23,10 +24,21 @@ export class PostApi {
     }
 
     detail(id: string): Observable<PostDetail> {
-        if (!/^[a-zA-Z0-9_-]{1,128}$/.test(id) || id === 'filters' || id === 'new') {
+        if (!isPostId(id)) {
             return throwError(() => new Error('Invalid material identifier'));
         }
         return this.api.request<PostDetail>('GET', '/posts/' + encodeURIComponent(id));
+    }
+
+    create(value: PostWrite): Observable<PostDetail> {
+        return this.api.request<PostDetail>('POST', '/posts', { body: value });
+    }
+
+    update(id: string, value: PostWrite): Observable<PostDetail> {
+        if (!isPostId(id)) return throwError(() => new Error('Invalid material identifier'));
+        return this.api.request<PostDetail>('PATCH', '/posts/' + encodeURIComponent(id), {
+            body: value,
+        });
     }
 
     filters(): Observable<PostFilters> {

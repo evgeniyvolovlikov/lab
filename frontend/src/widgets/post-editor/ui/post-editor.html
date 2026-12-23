@@ -1,0 +1,66 @@
+<form
+    novalidate
+    (submit)="submit($event)"
+>
+    <fieldset [disabled]="pending()">
+        <div class="field">
+            <label for="post-title">{{ i18n.translate("blog.editor.title") }}</label>
+            <input
+                id="post-title"
+                [formField]="fields.title"
+                autocomplete="off"
+            />
+        </div>
+        <app-textarea
+            inputId="post-excerpt"
+            [label]="i18n.translate('blog.editor.excerpt')"
+            [formField]="fields.excerpt"
+            [rows]="2"
+        />
+        <div class="metadata">
+            <app-select
+                inputId="post-type"
+                [label]="i18n.translate('blog.type.label')"
+                [options]="types()"
+                [formField]="fields.type"
+            />
+            <app-select
+                inputId="post-category"
+                [label]="i18n.translate('blog.category')"
+                [options]="categoryOptions()"
+                [formField]="fields.categoryId"
+            />
+            <app-select
+                inputId="post-status"
+                [label]="i18n.translate('blog.status.label')"
+                [options]="statuses()"
+                [formField]="fields.status"
+            />
+        </div>
+        <div class="field">
+            <label for="post-tags">{{ i18n.translate("blog.editor.tags") }}</label>
+            <input
+                id="post-tags"
+                [formField]="fields.tags"
+                autocomplete="off"
+            />
+        </div>
+        <app-markdown-editor
+            inputId="post-content"
+            [label]="i18n.translate('blog.editor.content')"
+            [formField]="fields.content"
+        />
+    </fieldset>
+    @if (submitted() && fields().invalid()) {
+        <p role="alert">{{ i18n.translate("blog.editor.invalid") }}</p>
+    }
+    <div class="actions">
+        <button
+            app-button
+            type="submit"
+            [disabled]="pending()"
+        >
+            {{ i18n.translate(pending() ? "blog.editor.saving" : "blog.editor.save") }}
+        </button>
+    </div>
+</form>
