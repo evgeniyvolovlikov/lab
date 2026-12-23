@@ -1,0 +1,41 @@
+@use 'mixins/control-focus' as focus;
+
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+[role='tablist'] {
+    display: flex;
+    gap: var(--space-2);
+    border-block-end: var(--border);
+    overflow-x: auto;
+}
+
+button {
+    flex-shrink: 0;
+    min-block-size: var(--size-control-min);
+    padding: var(--space-2) var(--space-3);
+    border: 0;
+    border-block-end: var(--border-width-strong) solid transparent;
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+button[aria-selected='true'] {
+    border-block-end-color: var(--color-border);
+    font-weight: var(--font-weight-semibold);
+}
+
+button:not(:disabled):hover {
+    text-decoration: underline;
+}
+
+button:focus-visible {
+    @include focus.bordered;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

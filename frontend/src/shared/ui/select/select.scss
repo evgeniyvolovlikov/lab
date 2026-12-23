@@ -1,0 +1,6 @@
+@use 'mixins/field';
+@include field.layout;
+
+select {
+    @include field.control;
+}

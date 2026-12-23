@@ -1,0 +1,17 @@
+<nav [attr.aria-label]="ariaLabel()">
+    <button
+        type="button"
+        [disabled]="current() <= 1"
+        (click)="move(-1)"
+    >
+        {{ previousLabel() }}
+    </button>
+    <span aria-live="polite">{{ current() }} / {{ pageCount() }}</span>
+    <button
+        type="button"
+        [disabled]="current() >= pageCount()"
+        (click)="move(1)"
+    >
+        {{ nextLabel() }}
+    </button>
+</nav>

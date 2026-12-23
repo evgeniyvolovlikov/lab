@@ -1,0 +1,21 @@
+<label [for]="inputId()">{{ label() }}</label>
+<select
+    #field
+    [id]="inputId()"
+    [name]="name()"
+    [disabled]="disabled()"
+    [required]="required()"
+    [attr.aria-invalid]="invalid() ? true : null"
+    (blur)="touch.emit()"
+    (change)="change($event)"
+>
+    @for (option of options(); track option.value) {
+        <option
+            [value]="option.value"
+            [selected]="option.value === value()"
+            [disabled]="option.disabled ?? false"
+        >
+            {{ option.label }}
+        </option>
+    }
+</select>

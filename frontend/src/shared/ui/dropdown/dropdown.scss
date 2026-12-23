@@ -1,0 +1,48 @@
+@use 'mixins/control-focus' as focus;
+
+:host {
+    position: relative;
+    display: inline-block;
+}
+
+button {
+    min-block-size: var(--size-control-min);
+    padding: var(--space-2) var(--space-3);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+button:not(:disabled):hover {
+    background: var(--color-surface-inverse);
+    color: var(--color-text-inverse);
+}
+
+button:focus-visible {
+    @include focus.bordered;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.panel {
+    position: absolute;
+    inset-block-start: calc(100% + var(--space-1));
+    inset-inline-end: 0;
+    z-index: var(--z-dropdown);
+    display: grid;
+    gap: var(--space-1);
+    min-inline-size: max-content;
+    padding: var(--space-1);
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--color-surface);
+}
+
+.panel button {
+    border-color: transparent;
+    text-align: start;
+}
