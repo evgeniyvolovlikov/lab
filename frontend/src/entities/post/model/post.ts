@@ -39,6 +39,10 @@ export interface PostSummary {
     readonly updatedAt: string;
 }
 
+export interface PostDetail extends PostSummary {
+    readonly content: string;
+}
+
 export interface PostFilters {
     readonly categories: readonly PostCategory[];
     readonly tags: readonly string[];

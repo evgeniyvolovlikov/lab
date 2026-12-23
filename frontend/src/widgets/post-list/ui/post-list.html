@@ -3,7 +3,13 @@
         <li>
             <article>
                 <div class="post-heading">
-                    <h2>{{ post.title }}</h2>
+                    <h2>
+                        <a
+                            [routerLink]="[post.id]"
+                            queryParamsHandling="preserve"
+                            >{{ post.title }}</a
+                        >
+                    </h2>
                     <app-badge [variant]="post.status === 'published' ? 'filled' : 'outline'">
                         {{ statusLabel(post.status) }}
                     </app-badge>

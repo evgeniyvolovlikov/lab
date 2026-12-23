@@ -100,3 +100,40 @@ worker or fixtures.
 
 Post creation, editing, deletion, archiving mutations and persistence are intentionally deferred to
 the editor/CRUD stages. No fake action buttons are displayed.
+
+### Material detail and Markdown
+
+- `/blog/:id` loads `GET /api/posts/:id`; list filters are preserved when navigating back.
+- Material content is Markdown, not trusted HTML. The shared viewer renders GFM, tables and code.
+  Raw HTML is escaped, links are restricted to HTTP(S) or fragments, remote images are blocked, and
+  only raster images under `/images/` are accepted. Angular applies its HTML sanitizer on the
+  ordinary template binding; do not use `bypassSecurityTrustHtml` for material content.
+- Syntax highlighting is local, with an explicit language set and no CDN. Formula rendering and
+  authenticated media uploads are separate tasks.
+
+### Production deployment security gate
+
+This frontend is still a prototype without authentication. A private layout and the "Ready" material
+status are not access-control mechanisms. Do not deploy personal diaries, credentials or other
+sensitive materials with the mock data or in the public repository.
+
+Before exposing private data:
+
+- Build with `pnpm build`, never `start:mock` or `build:mock`. Only serve the production browser
+  directory; do not serve the source repository, development server or mock worker.
+- Require HTTPS. Serve the API on the same origin; enforce authentication and ownership checks on
+  **every** backend endpoint, including detail, search, archive and media endpoints. Return 401/403
+  or 404 as appropriate, and ensure responses containing personal content use
+  `Cache-Control: no-store`. Keep secrets and broker credentials on the backend, never in Angular
+  environment files.
+- If using cookie sessions, use Secure, HttpOnly and appropriate SameSite settings, plus CSRF
+  protection on writes. Validate inputs and enforce request/content-size limits server-side.
+- Configure CSP and Trusted Types according to Angular's deployment guidance (including a
+  per-response nonce for framework-generated styles or the supported automatic CSP setup). Verify
+  the policy against the final served build; avoid unsafe-eval and broad source allowlists.
+  Configure frame-ancestors, object-src, base-uri, X-Content-Type-Options, Referrer-Policy and HSTS
+  after HTTPS is established. Use a restrictive image and connection allowlist.
+- Plan dependency vulnerability scanning, security headers checks, abuse limits, backups and
+  authenticated integration tests before public release.
+
+Official reference: https://angular.dev/best-practices/security

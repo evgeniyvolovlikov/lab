@@ -1,0 +1,40 @@
+:host {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    max-inline-size: var(--layout-reading-max);
+}
+
+.back {
+    justify-self: start;
+    font-size: var(--font-size-sm);
+}
+
+article {
+    display: grid;
+    gap: var(--space-6);
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+}
+
+header {
+    display: grid;
+    gap: var(--space-3);
+    padding-block-end: var(--space-4);
+    border-block-end: var(--border);
+}
+
+.metadata,
+.tags {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--font-size-sm);
+}
+
+.tags {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

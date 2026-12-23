@@ -58,6 +58,10 @@ export const routes: Routes = [
                 loadComponent: () => import('@pages/blog').then((m) => m.Blog),
             },
             {
+                ...pageRoutes.postDetail,
+                loadComponent: () => import('@pages/post-detail').then((m) => m.PostDetail),
+            },
+            {
                 ...pageRoutes.jobs,
                 loadComponent: () => import('@pages/jobs').then((m) => m.Jobs),
             },
