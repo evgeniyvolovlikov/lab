@@ -32,7 +32,7 @@ describe('Application routes', () => {
         await harness.navigateByUrl('/', PublicLayout);
 
         expect(TestBed.inject(Router).url).toBe('/login');
-        expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Login');
+        expect(harness.routeNativeElement?.querySelector('h1')?.textContent?.trim()).toBe('Login');
         expect(harness.routeNativeElement?.querySelector('app-sidebar')).toBeNull();
         expect(TestBed.inject(Title).getTitle()).toBe('Login | Lab');
     });
@@ -61,6 +61,19 @@ describe('Application routes', () => {
                 ?.getAttribute('aria-label'),
         ).toBe(title);
         expect(TestBed.inject(Title).getTitle()).toBe(title + ' | Lab');
+    });
+
+    it('renders the demo form without submitting credentials or changing route', async () => {
+        const harness = await RouterTestingHarness.create('/login');
+        const root = harness.routeNativeElement;
+        const form = root?.querySelector('form');
+        expect(form?.querySelector('input[name="username"]')).not.toBeNull();
+        expect(form?.querySelector('input[type="password"]')).not.toBeNull();
+        expect(root?.querySelector('app-image app-icon')).not.toBeNull();
+        expect(form?.querySelector('button[type="submit"]')?.textContent?.trim()).toBe('Sign in');
+        expect(form?.dispatchEvent(new Event('submit', { cancelable: true }))).toBe(false);
+        await harness.fixture.whenStable();
+        expect(TestBed.inject(Router).url).toBe('/login');
     });
 
     it('navigates through the login preview link', async () => {

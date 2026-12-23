@@ -1,0 +1,19 @@
+:host {
+    display: grid;
+    place-items: center;
+    min-block-size: 100vh;
+    min-block-size: 100dvh;
+    padding: var(--layout-gutter);
+}
+
+.login-content {
+    display: grid;
+    gap: var(--space-4);
+    inline-size: min(100%, 24rem);
+}
+
+.login-preview {
+    justify-self: center;
+    font-size: var(--font-size-sm);
+    text-align: center;
+}

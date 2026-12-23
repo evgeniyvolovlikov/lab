@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('root opens login and preview opens dashboard', async ({ page }) => {
     await page.goto('/');
     await expect(page).toHaveURL(/\/login$/);
-    await expect(page.getByRole('heading', { name: 'Login' })).toBeVisible();
+    await expect(page.getByRole('form', { name: 'Login' })).toBeVisible();
     await page.getByRole('link', { name: 'Open dashboard (preview)' }).click();
     await expect(page).toHaveURL(/\/dashboard$/);
     await expect(page.getByRole('heading', { name: 'Dashboard' })).toBeVisible();
