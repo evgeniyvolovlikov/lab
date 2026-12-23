@@ -10,6 +10,7 @@ const categories = {
 export const posts: readonly PostSummary[] = [
     {
         id: '1',
+        type: 'article',
         title: 'How the stock exchange works',
         excerpt: 'Notes on orders, exchanges and market participants.',
         category: categories.finance,
@@ -19,6 +20,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '2',
+        type: 'tutorial',
         title: 'Binary search in Python',
         excerpt: 'Search an ordered sequence and reason about logarithmic complexity.',
         category: categories.algorithms,
@@ -28,6 +30,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '3',
+        type: 'research',
         title: 'Analyzing historical prices',
         excerpt: 'An experiment with pandas and historical market data.',
         category: categories.python,
@@ -37,6 +40,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '4',
+        type: 'article',
         title: 'Angular application architecture',
         excerpt: 'Boundaries between pages, widgets, features and entities.',
         category: categories.frontend,
@@ -46,6 +50,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '5',
+        type: 'note',
         title: 'Understanding portfolio risk',
         excerpt: 'Definitions of volatility, diversification and drawdown.',
         category: categories.finance,
@@ -55,15 +60,17 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '6',
-        title: 'Hash tables and collisions',
-        excerpt: 'A comparison of collision resolution strategies.',
+        type: 'book-summary',
+        title: 'Grokking Algorithms — reading notes',
+        excerpt: 'Personal notes on search, sorting and graphs.',
         category: categories.algorithms,
-        tags: ['Big O'],
+        tags: ['Big O', 'Graphs', 'Python'],
         status: 'published',
         updatedAt: '2026-12-18T10:00:00Z',
     },
     {
         id: '7',
+        type: 'journal',
         title: 'Python HTTP client experiments',
         excerpt: 'Timeouts, retries and response parsing.',
         category: categories.python,
@@ -73,6 +80,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '8',
+        type: 'cheat-sheet',
         title: 'Signal Forms notes',
         excerpt: 'A small experiment with signal-based form controls.',
         category: categories.frontend,
@@ -82,6 +90,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '9',
+        type: 'tutorial',
         title: 'Stack and queue exercises',
         excerpt: 'Practice implementing linear data structures.',
         category: categories.algorithms,
@@ -91,8 +100,9 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '10',
-        title: 'Reading an annual report',
-        excerpt: 'A glossary of financial statements and reporting terms.',
+        type: 'book-summary',
+        title: 'The Intelligent Investor — reading notes',
+        excerpt: 'Personal notes on the concepts discussed in the book.',
         category: categories.finance,
         tags: ['Stocks'],
         status: 'published',
@@ -100,6 +110,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '11',
+        type: 'tutorial',
         title: 'Pandas time series basics',
         excerpt: 'Date indexes, missing values and resampling.',
         category: categories.python,
@@ -109,6 +120,7 @@ export const posts: readonly PostSummary[] = [
     },
     {
         id: '12',
+        type: 'note',
         title: 'Early frontend design notes',
         excerpt: 'Archived experiments with the application layout.',
         category: categories.frontend,

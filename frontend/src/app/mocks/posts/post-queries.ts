@@ -20,6 +20,7 @@ export function queryPosts(posts: readonly PostSummary[], query: PostQuery): Pos
     const matches = posts.filter(
         (post) =>
             (query.status === 'all' ? post.status !== 'archived' : post.status === query.status) &&
+            (query.type === 'all' || post.type === query.type) &&
             (!query.category || post.category.id === query.category) &&
             (!query.tag || post.tags.includes(query.tag)) &&
             (!q ||

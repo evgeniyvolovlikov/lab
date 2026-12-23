@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 
-import type { PostStatus, PostSummary } from '@entities/post';
+import type { PostStatus, PostSummary, PostType } from '@entities/post';
 
 import { LanguageService } from '@shared/lib';
 import { Badge } from '@shared/ui';
@@ -16,6 +16,10 @@ import { Badge } from '@shared/ui';
 export class PostList {
     readonly posts = input.required<readonly PostSummary[]>();
     private readonly i18n = inject(LanguageService);
+
+    protected typeLabel(type: PostType): string {
+        return this.i18n.translate(`blog.type.${type}`);
+    }
 
     protected statusLabel(status: PostStatus): string {
         return this.i18n.translate(`blog.status.${status}`);
