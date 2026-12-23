@@ -99,7 +99,7 @@ test('sidebar behavior matches the tablet breakpoint when resizing', async ({ pa
     await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
 });
 
-test('scrollbars follow the theme and preserve scrolling', async ({ page, browserName }) => {
+test('sidebar scrollbar is hidden and content is themed', async ({ page, browserName }) => {
     await page.setViewportSize({ width: 1280, height: 480 });
     await page.goto('/market');
 
@@ -119,6 +119,16 @@ test('scrollbars follow the theme and preserve scrolling', async ({ page, browse
         await expect.poll(() => area.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
     }
 
+    await expect
+        .poll(() =>
+            sidebar.evaluate(
+                (element) =>
+                    Math.round(element.getBoundingClientRect().width) - element.clientWidth,
+            ),
+        )
+        .toBe(0);
+    await expect(sidebar).toHaveCSS('scrollbar-width', 'none');
+
     for (const theme of ['light', 'dark'] as const) {
         if (theme === 'dark') {
             await page.getByRole('button', { name: 'Switch to dark theme' }).click();
@@ -127,62 +137,58 @@ test('scrollbars follow the theme and preserve scrolling', async ({ page, browse
         const foreground = theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)';
         const background = theme === 'dark' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)';
 
-        for (const area of [sidebar, main]) {
-            if (browserName === 'chromium') {
-                expect(
-                    await area.evaluate((element) => {
-                        const thumb = getComputedStyle(element, '::-webkit-scrollbar-thumb');
-                        return {
-                            trackWidth: getComputedStyle(element, '::-webkit-scrollbar').width,
-                            thumbColor: thumb.backgroundColor,
-                            borderWidth: thumb.borderLeftWidth,
-                            borderColor: thumb.borderLeftColor,
-                        };
-                    }),
-                ).toEqual({
-                    trackWidth: '4px',
-                    thumbColor: foreground,
-                    borderWidth: '1px',
-                    borderColor: background,
-                });
-            } else if (browserName === 'firefox') {
-                // Playwright's patched Firefox applies hidden-scrollbars.css at browser level.
-                // Verify the active author rule instead of the overridden computed width.
-                expect(
-                    await area.evaluate((element) => {
-                        function hasThinRule(rules: CSSRuleList): boolean {
-                            return Array.from(rules).some((rule) => {
-                                if (rule instanceof CSSStyleRule) {
-                                    return (
-                                        rule.style.getPropertyValue('scrollbar-width') === 'thin' &&
-                                        element.matches(rule.selectorText)
-                                    );
-                                }
-                                if (
-                                    rule instanceof CSSMediaRule &&
-                                    !matchMedia(rule.conditionText).matches
-                                ) {
-                                    return false;
-                                }
-                                if (
-                                    rule instanceof CSSSupportsRule &&
-                                    !CSS.supports(rule.conditionText)
-                                ) {
-                                    return false;
-                                }
+        if (browserName === 'chromium') {
+            expect(
+                await main.evaluate((element) => {
+                    const thumb = getComputedStyle(element, '::-webkit-scrollbar-thumb');
+                    return {
+                        trackWidth: getComputedStyle(element, '::-webkit-scrollbar').width,
+                        thumbColor: thumb.backgroundColor,
+                        borderWidth: thumb.borderLeftWidth,
+                        borderColor: thumb.borderLeftColor,
+                    };
+                }),
+            ).toEqual({
+                trackWidth: '4px',
+                thumbColor: foreground,
+                borderWidth: '1px',
+                borderColor: background,
+            });
+        } else if (browserName === 'firefox') {
+            // Playwright's patched Firefox applies hidden-scrollbars.css at browser level.
+            // Verify the active author rule instead of the overridden computed width.
+            expect(
+                await main.evaluate((element) => {
+                    function hasThinRule(rules: CSSRuleList): boolean {
+                        return Array.from(rules).some((rule) => {
+                            if (rule instanceof CSSStyleRule) {
                                 return (
-                                    rule instanceof CSSGroupingRule && hasThinRule(rule.cssRules)
+                                    rule.style.getPropertyValue('scrollbar-width') === 'thin' &&
+                                    element.matches(rule.selectorText)
                                 );
-                            });
-                        }
+                            }
+                            if (
+                                rule instanceof CSSMediaRule &&
+                                !matchMedia(rule.conditionText).matches
+                            ) {
+                                return false;
+                            }
+                            if (
+                                rule instanceof CSSSupportsRule &&
+                                !CSS.supports(rule.conditionText)
+                            ) {
+                                return false;
+                            }
+                            return rule instanceof CSSGroupingRule && hasThinRule(rule.cssRules);
+                        });
+                    }
 
-                        return Array.from(document.styleSheets).some((sheet) =>
-                            hasThinRule(sheet.cssRules),
-                        );
-                    }),
-                ).toBe(true);
-                await expect(area).toHaveCSS('scrollbar-color', foreground + ' ' + background);
-            }
+                    return Array.from(document.styleSheets).some((sheet) =>
+                        hasThinRule(sheet.cssRules),
+                    );
+                }),
+            ).toBe(true);
+            await expect(main).toHaveCSS('scrollbar-color', foreground + ' ' + background);
         }
     }
 });
