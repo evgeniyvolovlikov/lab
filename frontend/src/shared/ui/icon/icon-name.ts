@@ -10,8 +10,11 @@ export type IconName =
     | 'moon'
     | 'panel-left-close'
     | 'panel-left-open'
+    | 'pencil'
     | 'settings'
     | 'sun'
     | 'trend-up'
+    | 'trash-2'
     | 'user'
-    | 'wallet';
+    | 'wallet'
+    | 'x';

@@ -153,7 +153,7 @@ test('creates a custom material type and tag, links multiple categories and mana
         .selectOption({ label: 'Reading diary' });
     await page.getByLabel('Category', { exact: true }).selectOption('personal');
     await expect(page.getByRole('article')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Manage classifications' }).click();
+    await page.getByRole('button', { name: 'Manage lists' }).click();
     await page.getByRole('button', { name: 'Edit: Reading diary', exact: true }).click();
     await page.getByLabel('Name', { exact: true }).fill('Book journal');
     await page

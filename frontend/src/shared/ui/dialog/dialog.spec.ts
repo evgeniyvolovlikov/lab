@@ -34,4 +34,31 @@ describe('Dialog', () => {
         element.dispatchEvent(new Event('close'));
         expect(fixture.componentInstance.open()).toBe(false);
     });
+    it('blocks dismissal while pending and exposes a labeled close button', () => {
+        const fixture = TestBed.createComponent(Dialog);
+        fixture.componentRef.setInput('titleId', 'title');
+        fixture.componentRef.setInput('title', 'Lists');
+        fixture.componentRef.setInput('closeLabel', 'Close');
+        fixture.detectChanges();
+        const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+        dialog.showModal = vi.fn(() => {
+            dialog.open = true;
+        });
+        dialog.close = vi.fn(() => {
+            dialog.open = false;
+        });
+        fixture.componentRef.setInput('open', true);
+        fixture.componentRef.setInput('dismissible', false);
+        fixture.detectChanges();
+        const close = dialog.querySelector<HTMLButtonElement>('button[aria-label="Close"]')!;
+        expect(close.disabled).toBe(true);
+        dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+        fixture.detectChanges();
+        expect(fixture.componentInstance.open()).toBe(true);
+        fixture.componentRef.setInput('dismissible', true);
+        fixture.detectChanges();
+        close.click();
+        fixture.detectChanges();
+        expect(dialog.open).toBe(false);
+    });
 });

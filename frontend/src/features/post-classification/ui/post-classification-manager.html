@@ -1,59 +1,129 @@
-@if (!createOnly()) {
+@if (createOnly()) {
+    <div class="classification">
+        @for (kind of kinds; track kind) {
+            <button
+                app-button
+                type="button"
+                [disabled]="pending() || disabled()"
+                (click)="begin(kind)"
+            >
+                {{ i18n.translate(`blog.classification.new.${kind}`) }}
+            </button>
+        }
+    </div>
+    <ng-container [ngTemplateOutlet]="editForm" />
+} @else {
     <button
         app-button
         type="button"
+        aria-haspopup="dialog"
         [disabled]="pending()"
         [attr.aria-expanded]="open()"
-        (click)="toggle()"
+        (click)="changeOpen(true)"
     >
         {{ i18n.translate("blog.classification.manage") }}
     </button>
-}
-@if (createOnly() || open()) {
-    <div class="classification">
-        @for (kind of kinds; track kind) {
-            <section>
-                @if (!createOnly()) {
-                    <h2>{{ i18n.translate(`blog.classification.${kind}`) }}</h2>
-                    <ul>
-                        @for (item of groups()[kind]; track item.id) {
-                            <li>
-                                <span>{{ label(item) }}</span>
+    <app-dialog
+        titleId="blog-classifications-title"
+        [title]="i18n.translate('blog.classification.manage')"
+        [open]="open()"
+        (openChange)="changeOpen($event)"
+        [dismissible]="!pending()"
+        [closeLabel]="i18n.translate('blog.classification.close')"
+    >
+        @if (open()) {
+            <div class="manager">
+                <app-tabs
+                    idPrefix="blog-classifications"
+                    [ariaLabel]="i18n.translate('blog.classification.manage')"
+                    [items]="tabs()"
+                    [value]="activeKind()"
+                    (valueChange)="changeKind($event)"
+                />
+                @for (kind of kinds; track kind) {
+                    <section
+                        role="tabpanel"
+                        [id]="'blog-classifications-panel-' + kind"
+                        [attr.aria-labelledby]="'blog-classifications-tab-' + kind"
+                        [hidden]="activeKind() !== kind"
+                        tabindex="0"
+                    >
+                        @if (activeKind() === kind) {
+                            <div class="toolbar">
+                                <input
+                                    type="search"
+                                    [attr.aria-label]="i18n.translate('blog.classification.search')"
+                                    [placeholder]="i18n.translate('blog.classification.search')"
+                                    [value]="search()"
+                                    [disabled]="pending()"
+                                    (input)="setSearch($event)"
+                                />
                                 <button
                                     app-button
                                     type="button"
                                     [disabled]="pending()"
-                                    [attr.aria-label]="i18n.translate('blog.classification.edit') + ': ' + label(item)"
-                                    (click)="begin(kind, item)"
+                                    (click)="begin(kind)"
                                 >
-                                    {{ i18n.translate("blog.classification.edit") }}
+                                    {{ i18n.translate(`blog.classification.new.${kind}`) }}
                                 </button>
-                                <button
-                                    app-button
-                                    type="button"
-                                    [disabled]="pending()"
-                                    [attr.aria-label]="
-                                        i18n.translate('blog.classification.delete') + ': ' + label(item)
-                                    "
-                                    (click)="remove(kind, item)"
-                                >
-                                    {{ i18n.translate("blog.classification.delete") }}
-                                </button>
-                            </li>
+                            </div>
+                            <ng-container [ngTemplateOutlet]="editForm" />
+                            <ul class="entries">
+                                @for (item of visibleItems(); track item.id) {
+                                    <li class="entry">
+                                        <span class="entry-name">{{ label(item) }}</span>
+                                        <button
+                                            app-button
+                                            class="icon-action"
+                                            type="button"
+                                            [disabled]="pending()"
+                                            [attr.aria-label]="
+                                                i18n.translate('blog.classification.edit') + ': ' + label(item)
+                                            "
+                                            [attr.title]="
+                                                i18n.translate('blog.classification.edit') + ': ' + label(item)
+                                            "
+                                            (click)="begin(kind, item)"
+                                        >
+                                            <app-icon
+                                                name="pencil"
+                                                [size]="20"
+                                            />
+                                        </button>
+                                        <button
+                                            app-button
+                                            class="icon-action"
+                                            type="button"
+                                            [disabled]="pending()"
+                                            [attr.aria-label]="
+                                                i18n.translate('blog.classification.delete') + ': ' + label(item)
+                                            "
+                                            [attr.title]="
+                                                i18n.translate('blog.classification.delete') + ': ' + label(item)
+                                            "
+                                            (click)="remove(kind, item)"
+                                        >
+                                            <app-icon
+                                                name="trash-2"
+                                                [size]="20"
+                                            />
+                                        </button>
+                                    </li>
+                                } @empty {
+                                    <li class="empty">
+                                        <p role="status">{{ i18n.translate("blog.classification.empty") }}</p>
+                                    </li>
+                                }
+                            </ul>
                         }
-                    </ul>
+                    </section>
                 }
-                <button
-                    app-button
-                    type="button"
-                    [disabled]="pending() || disabled()"
-                    (click)="begin(kind)"
-                >
-                    {{ i18n.translate(`blog.classification.new.${kind}`) }}
-                </button>
-            </section>
+            </div>
         }
-    </div>
+    </app-dialog>
+}
+
+<ng-template #editForm>
     @if (editing(); as edit) {
         <form
             class="classification-form"
@@ -64,6 +134,7 @@
                 <label for="blog-classification-name">{{ i18n.translate("blog.classification.name") }}</label>
                 <input
                     id="blog-classification-name"
+                    #nameInput
                     [formField]="fields.title"
                     autocomplete="off"
                 />
@@ -88,4 +159,4 @@
     @if (error(); as message) {
         <p role="alert">{{ i18n.translate(message) }}</p>
     }
-}
+</ng-template>
