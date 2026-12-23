@@ -1,10 +1,3 @@
-import hljs from 'highlight.js/lib/core';
-import bash from 'highlight.js/lib/languages/bash';
-import javascript from 'highlight.js/lib/languages/javascript';
-import json from 'highlight.js/lib/languages/json';
-import python from 'highlight.js/lib/languages/python';
-import sql from 'highlight.js/lib/languages/sql';
-import typescript from 'highlight.js/lib/languages/typescript';
 import { Marked, Renderer, type Tokens } from 'marked';
 
 function escapeHtml(text: string): string {
@@ -27,13 +20,8 @@ class MarkdownRenderer extends Renderer {
         return '<h' + level + '>' + this.parser.parseInline(tokens) + '</h' + level + '>';
     }
 
-    override code({ text, lang }: Tokens.Code): string {
-        const language = lang?.trim().split(/\s+/)[0]?.toLowerCase();
-        const code =
-            language && hljs.getLanguage(language)
-                ? hljs.highlight(text, { language, ignoreIllegals: true }).value
-                : escapeHtml(text);
-        return '<pre><code>' + code + '</code></pre>';
+    override code({ text }: Tokens.Code): string {
+        return '<pre><code>' + escapeHtml(text) + '</code></pre>';
     }
 
     override link(token: Tokens.Link): string {
@@ -57,25 +45,9 @@ class MarkdownRenderer extends Renderer {
     }
 }
 
-let markdown: Marked | undefined;
-
-function createMarkdown(): Marked {
-    for (const [name, language] of Object.entries({
-        bash,
-        javascript,
-        json,
-        python,
-        sql,
-        typescript,
-    })) {
-        hljs.registerLanguage(name, language);
-    }
-
-    return new Marked({ gfm: true, async: false });
-}
+const markdown = new Marked({ gfm: true, async: false });
 
 /** Returns untrusted HTML. Consumers must use Angular's normal HTML sanitization. */
 export function renderMarkdown(source: string): string {
-    markdown ??= createMarkdown();
     return markdown.parse(source, { renderer: new MarkdownRenderer(), async: false });
 }

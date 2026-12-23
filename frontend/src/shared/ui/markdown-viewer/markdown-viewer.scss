@@ -70,12 +70,4 @@ app-markdown-viewer {
         border: 0;
         border-block-start: var(--border);
     }
-
-    :where(.hljs-keyword, [class~='hljs-built_in'], .hljs-type, .hljs-title) {
-        font-weight: var(--font-weight-bold);
-    }
-
-    :where(.hljs-comment, .hljs-string, .hljs-quote) {
-        font-style: italic;
-    }
 }
