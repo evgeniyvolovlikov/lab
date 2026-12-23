@@ -21,3 +21,5 @@ export type {
     PostTypeFilter,
 } from './model/post';
 export { parsePostQuery } from './model/post-query';
+export { isPostId, isPostWrite, parseTags, postLimits } from './model/post-write';
+export type { PostWrite } from './model/post-write';

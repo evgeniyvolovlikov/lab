@@ -1,0 +1,38 @@
+@use 'mixins/field';
+
+:host,
+form,
+fieldset,
+.field {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+}
+
+fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+label {
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+input {
+    @include field.control;
+}
+
+.metadata {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3);
+}
+
+.actions {
+    display: flex;
+    justify-content: end;
+    padding-block-start: var(--space-3);
+    border-block-start: var(--border);
+}

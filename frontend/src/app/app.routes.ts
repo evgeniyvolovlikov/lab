@@ -1,5 +1,7 @@
 import { Routes } from '@angular/router';
 
+import type { PostCompose } from '@pages/post-compose';
+
 import { pageRoutes } from '@shared/config';
 
 import { PrivateLayout } from './layouts/private/private-layout';
@@ -56,6 +58,16 @@ export const routes: Routes = [
             {
                 ...pageRoutes.blog,
                 loadComponent: () => import('@pages/blog').then((m) => m.Blog),
+            },
+            {
+                ...pageRoutes.postNew,
+                loadComponent: () => import('@pages/post-compose').then((m) => m.PostCompose),
+                canDeactivate: [(component: PostCompose) => component.canLeave()],
+            },
+            {
+                ...pageRoutes.postEdit,
+                loadComponent: () => import('@pages/post-compose').then((m) => m.PostCompose),
+                canDeactivate: [(component: PostCompose) => component.canLeave()],
             },
             {
                 ...pageRoutes.postDetail,

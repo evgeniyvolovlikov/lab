@@ -1,4 +1,11 @@
-<h1>{{ i18n.translate("page.blog") }}</h1>
+<div class="heading">
+    <h1>{{ i18n.translate("page.blog") }}</h1>
+    <a
+        [routerLink]="newUrl"
+        queryParamsHandling="preserve"
+        >{{ i18n.translate("page.postNew") }}</a
+    >
+</div>
 
 <app-tabs
     idPrefix="blog-status"

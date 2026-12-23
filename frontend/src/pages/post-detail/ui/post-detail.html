@@ -1,9 +1,18 @@
-<a
-    class="back"
-    [routerLink]="listUrl"
-    queryParamsHandling="preserve"
-    >{{ i18n.translate("blog.detail.back") }}</a
->
+<div class="navigation">
+    <a
+        class="back"
+        [routerLink]="listUrl"
+        queryParamsHandling="preserve"
+        >{{ i18n.translate("blog.detail.back") }}</a
+    >
+    @if (result().status === "success") {
+        <a
+            [routerLink]="['edit']"
+            queryParamsHandling="preserve"
+            >{{ i18n.translate("page.postEdit") }}</a
+        >
+    }
+</div>
 @let state = result();
 @switch (state.status) {
     @case ("success") {

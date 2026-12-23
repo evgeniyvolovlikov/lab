@@ -1,0 +1,38 @@
+<a
+    [routerLink]="backUrl()"
+    queryParamsHandling="preserve"
+    >{{ i18n.translate("blog.editor.cancel") }}</a
+>
+<h1>{{ i18n.translate(id() ? "page.postEdit" : "page.postNew") }}</h1>
+@let result = state();
+@switch (result.status) {
+    @case ("ready") {
+        @if (failed()) {
+            <p role="alert">{{ i18n.translate("blog.editor.saveError") }}</p>
+        }
+        <app-post-editor
+            [(value)]="value"
+            [categories]="result.filters.categories"
+            [pending]="pending()"
+            (saved)="save($event)"
+        />
+    }
+    @case ("loading") {
+        <p role="status">{{ i18n.translate("blog.detail.loading") }}</p>
+    }
+    @case ("not-found") {
+        <p role="alert">{{ i18n.translate("blog.detail.notFound") }}</p>
+    }
+    @case ("error") {
+        <p role="alert">{{ i18n.translate("blog.detail.error") }}</p>
+        <div>
+            <button
+                app-button
+                type="button"
+                (click)="retry()"
+            >
+                {{ i18n.translate("blog.retry") }}
+            </button>
+        </div>
+    }
+}

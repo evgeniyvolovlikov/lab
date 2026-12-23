@@ -1,0 +1,11 @@
+:host {
+    display: grid;
+    gap: var(--space-4);
+    min-inline-size: 0;
+    max-inline-size: var(--layout-content-max);
+}
+
+a {
+    justify-self: start;
+    font-size: var(--font-size-sm);
+}
