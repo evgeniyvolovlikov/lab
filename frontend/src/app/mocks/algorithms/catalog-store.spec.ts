@@ -59,3 +59,68 @@ describe('Algorithm catalog store', () => {
         );
     });
 });
+
+describe('Topic lifecycle', () => {
+    it('validates, persists, edits, archives, restores and deletes topics', () => {
+        const store = new CatalogStore();
+        const value = {
+            title: 'Search',
+            type: 'algorithm',
+            status: 'draft',
+            categoryIds: ['arrays', 'searching', 'arrays'],
+            summary: '',
+            theory: '',
+            implementation: '',
+            timeComplexity: '',
+            spaceComplexity: '',
+        };
+        for (const invalid of [
+            null,
+            { ...value, type: 'problem' },
+            { ...value, status: null },
+            { ...value, status: 'unknown' },
+            { ...value, title: ' ' },
+            { ...value, title: 'a'.repeat(161) },
+            { ...value, summary: null },
+            { ...value, status: 'published' },
+            { ...value, status: 'published', summary: 'Overview' },
+            { ...value, categoryIds: [] },
+            { ...value, categoryIds: null },
+            { ...value, categoryIds: Array(31).fill('arrays') },
+            { ...value, categoryIds: [null] },
+            { ...value, categoryIds: ['?'] },
+            { ...value, categoryIds: ['missing'] },
+            { ...value, status: 'archived' },
+        ]) {
+            expect(store.writeTopic(invalid).kind).toBe('invalid');
+        }
+        expect(store.writeTopic(value, 'missing').kind).toBe('not-found');
+        const result = store.writeTopic(value);
+        if (result.kind !== 'success') throw new Error('Expected topic');
+        const id = result.topic.id;
+        const restoredStore = new CatalogStore(store.snapshot());
+        expect(restoredStore.topic(id)?.categoryIds).toEqual(['arrays', 'searching']);
+        const updated = {
+            ...value,
+            status: 'published',
+            summary: 'Overview',
+            theory: '## Theory',
+            implementation: 'print(1)',
+        };
+        expect(restoredStore.writeTopic(updated, id)).toMatchObject({
+            kind: 'success',
+            topic: { id, createdAt: result.topic.createdAt },
+        });
+        expect(restoredStore.changeTopicStatus('missing', 'draft').kind).toBe('not-found');
+        expect(restoredStore.changeTopicStatus(id, 'published').kind).toBe('invalid');
+        expect(restoredStore.changeTopicStatus(id, 'draft').kind).toBe('invalid');
+        expect(restoredStore.changeTopicStatus(id, 'archived').kind).toBe('success');
+        expect(restoredStore.list().archivedTopics?.some((t) => t.id === id)).toBe(true);
+        expect(restoredStore.list().topics.some((t) => t.id === id)).toBe(false);
+        expect(restoredStore.writeTopic(updated, id).kind).toBe('invalid');
+        expect(restoredStore.changeTopicStatus(id, 'draft').kind).toBe('success');
+        expect(restoredStore.deleteTopic('binary-search')).toBe('conflict');
+        expect(restoredStore.deleteTopic(id)).toBe('success');
+        expect(restoredStore.deleteTopic(id)).toBe('not-found');
+    });
+});

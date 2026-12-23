@@ -43,9 +43,55 @@ export function createCatalogHandlers(storage = withCatalog): ReturnType<typeof 
         });
     }
 
+    async function writeTopic(request: Request, id?: string): Promise<Response> {
+        const value = await request.json().catch(() => undefined);
+        return respond('readwrite', (store) => {
+            const result = store.writeTopic(value, id);
+            return result.kind === 'success'
+                ? HttpResponse.json(result.topic, { status: id ? 200 : 201 })
+                : HttpResponse.json({ detail: result.kind }, { status: statusCodes[result.kind] });
+        });
+    }
+
     return [
         http.get('/api/algorithms/catalog', () =>
             respond('readonly', (store) => HttpResponse.json(store.list())),
+        ),
+        http.get('/api/algorithms/topics/:id', ({ params }) =>
+            respond('readonly', (store) => {
+                const topic = store.topic(String(params['id']));
+                return topic
+                    ? HttpResponse.json(topic)
+                    : HttpResponse.json({ detail: 'not-found' }, { status: 404 });
+            }),
+        ),
+        http.post('/api/algorithms/topics', ({ request }) => writeTopic(request)),
+        http.patch('/api/algorithms/topics/:id/status', async ({ request, params }) => {
+            const value = await request.json().catch(() => undefined);
+            const status =
+                value && typeof value === 'object' && 'status' in value
+                    ? value['status']
+                    : undefined;
+            return respond('readwrite', (store) => {
+                const result = store.changeTopicStatus(String(params['id']), status);
+                return result.kind === 'success'
+                    ? HttpResponse.json(result.topic)
+                    : HttpResponse.json(
+                          { detail: result.kind },
+                          { status: statusCodes[result.kind] },
+                      );
+            });
+        }),
+        http.patch('/api/algorithms/topics/:id', ({ request, params }) =>
+            writeTopic(request, String(params['id'])),
+        ),
+        http.delete('/api/algorithms/topics/:id', ({ params }) =>
+            respond('readwrite', (store) => {
+                const result = store.deleteTopic(String(params['id']));
+                return result === 'success'
+                    ? new HttpResponse(null, { status: 204 })
+                    : HttpResponse.json({ detail: result }, { status: statusCodes[result] });
+            }),
         ),
         http.post('/api/algorithms/categories', ({ request }) => write(request)),
         http.patch('/api/algorithms/categories/:id', ({ request, params }) =>

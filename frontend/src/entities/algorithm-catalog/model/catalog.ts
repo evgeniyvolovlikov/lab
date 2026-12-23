@@ -84,10 +84,11 @@ export interface AlgorithmCatalog {
     readonly categories: readonly CategorySummary[];
     readonly topics: readonly TopicSummary[];
     readonly problems: readonly ProblemSummary[];
+    readonly archivedTopics?: readonly TopicSummary[];
     readonly solvedCount: number;
 }
 
-export type CatalogFilter = 'categories' | 'algorithm' | 'data-structure' | 'problems';
+export type CatalogFilter = 'categories' | 'algorithm' | 'data-structure' | 'problems' | 'archived';
 export const categoryLimits = { name: 80, description: 500 } as const;
 
 export function isCategoryWrite(value: unknown): value is CategoryWrite {
@@ -104,4 +105,37 @@ export function isCategoryWrite(value: unknown): value is CategoryWrite {
 
 export function isCatalogId(id: string): boolean {
     return /^[a-zA-Z0-9_-]{1,128}$/.test(id);
+}
+
+export const topicLimits = {
+    title: 160,
+    summary: 500,
+    theory: 100_000,
+    implementation: 100_000,
+    complexity: 120,
+    categories: 30,
+} as const;
+
+export function isTopicWrite(value: unknown): value is TopicWrite {
+    if (!value || typeof value !== 'object') return false;
+    const topic = value as Record<string, unknown>;
+    const text = (key: string, limit: number, required = false): boolean => {
+        const field = topic[key];
+        return typeof field === 'string' && field.length <= limit && (!required || !!field.trim());
+    };
+    return (
+        topicTypes.some((type) => type === topic['type']) &&
+        typeof topic['status'] === 'string' &&
+        ['draft', 'published', 'archived'].includes(topic['status']) &&
+        text('title', topicLimits.title, true) &&
+        text('summary', topicLimits.summary, topic['status'] === 'published') &&
+        text('theory', topicLimits.theory, topic['status'] === 'published') &&
+        text('implementation', topicLimits.implementation) &&
+        text('timeComplexity', topicLimits.complexity) &&
+        text('spaceComplexity', topicLimits.complexity) &&
+        Array.isArray(topic['categoryIds']) &&
+        topic['categoryIds'].length > 0 &&
+        topic['categoryIds'].length <= topicLimits.categories &&
+        topic['categoryIds'].every((id: unknown) => typeof id === 'string' && isCatalogId(id))
+    );
 }

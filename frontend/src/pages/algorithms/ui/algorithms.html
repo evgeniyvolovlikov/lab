@@ -1,13 +1,20 @@
 <div class="heading">
     <h1>{{ i18n.translate("page.algorithms") }}</h1>
-    <button
-        app-button
-        type="button"
-        [disabled]="pending() || editing() !== null"
-        (click)="begin('create')"
-    >
-        {{ i18n.translate("algorithms.newCategory") }}
-    </button>
+    <div class="actions">
+        <a
+            [routerLink]="topicNewUrl"
+            [queryParams]="categoryId() ? { category: categoryId() } : {}"
+            >{{ i18n.translate("algorithms.topic.new") }}</a
+        >
+        <button
+            app-button
+            type="button"
+            [disabled]="pending() || editing() !== null"
+            (click)="begin('create')"
+        >
+            {{ i18n.translate("algorithms.newCategory") }}
+        </button>
+    </div>
 </div>
 @if (categoryId()) {
     <a [routerLink]="catalogUrl">{{ i18n.translate("algorithms.allCategories") }}</a>
@@ -189,7 +196,13 @@
                                         : "algorithms.filter.data-structure"
                                 )
                             }}</app-badge>
-                            <h4>{{ item.title }}</h4>
+                            <h4>
+                                <a
+                                    [routerLink]="[catalogUrl, 'topics', item.id]"
+                                    [queryParams]="categoryId() ? { category: categoryId() } : {}"
+                                    >{{ item.title }}</a
+                                >
+                            </h4>
                             <p>{{ item.summary }}</p>
                         </article>
                     } @empty {
