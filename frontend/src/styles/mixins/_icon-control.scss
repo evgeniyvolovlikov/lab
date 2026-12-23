@@ -1,3 +1,5 @@
+@use './control-focus' as focus;
+
 @mixin icon-control {
     display: inline-flex;
     justify-content: center;
@@ -16,6 +18,10 @@
     &:not(:disabled):hover {
         background-color: var(--color-surface-inverse);
         color: var(--color-text-inverse);
+    }
+
+    &:not(:disabled):focus-visible {
+        @include focus.bordered;
     }
 
     &:disabled {

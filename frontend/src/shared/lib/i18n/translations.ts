@@ -29,7 +29,9 @@ const en = {
     'theme.light': 'Switch to light theme',
     'theme.dark': 'Switch to dark theme',
     'language.select': 'Choose language',
-    'login.placeholder': 'Authentication will be connected later.',
+    'login.identifier': 'Login or email',
+    'login.password': 'Password',
+    'login.submit': 'Sign in',
     'login.preview': 'Open dashboard (preview)',
     'notFound.back': 'Back to login',
 } as const;
@@ -59,7 +61,9 @@ const ru: Record<TranslationKey, string> = {
     'theme.light': 'Переключить на светлую тему',
     'theme.dark': 'Переключить на тёмную тему',
     'language.select': 'Выбрать язык',
-    'login.placeholder': 'Авторизация будет подключена позже.',
+    'login.identifier': 'Логин или почта',
+    'login.password': 'Пароль',
+    'login.submit': 'Войти',
     'login.preview': 'Открыть обзор (предпросмотр)',
     'notFound.back': 'Вернуться ко входу',
 };
@@ -87,7 +91,9 @@ const zh: Record<TranslationKey, string> = {
     'theme.light': '切换到浅色主题',
     'theme.dark': '切换到深色主题',
     'language.select': '选择语言',
-    'login.placeholder': '身份验证功能稍后接入。',
+    'login.identifier': '用户名或电子邮箱',
+    'login.password': '密码',
+    'login.submit': '登录',
     'login.preview': '打开概览（预览）',
     'notFound.back': '返回登录',
 };

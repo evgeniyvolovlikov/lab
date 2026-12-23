@@ -1,0 +1,10 @@
+@if (src(); as source) {
+    <img
+        [src]="source"
+        [alt]="alt()"
+        [width]="size()"
+        [height]="size()"
+    />
+} @else {
+    <ng-content />
+}

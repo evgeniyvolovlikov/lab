@@ -13,4 +13,5 @@ export type IconName =
     | 'settings'
     | 'sun'
     | 'trend-up'
+    | 'user'
     | 'wallet';

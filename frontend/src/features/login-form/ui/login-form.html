@@ -1,0 +1,40 @@
+<h1
+    id="login-title"
+    class="visually-hidden"
+>
+    {{ i18n.translate("page.login") }}
+</h1>
+<form
+    aria-labelledby="login-title"
+    (submit)="$event.preventDefault()"
+>
+    <app-image
+        class="login-avatar"
+        [size]="96"
+        [rounded]="true"
+    >
+        <app-icon
+            name="user"
+            [size]="48"
+        />
+    </app-image>
+    <app-input
+        inputId="login-identifier"
+        name="username"
+        autocomplete="username"
+        [label]="i18n.translate('login.identifier')"
+    />
+    <app-input
+        inputId="login-password"
+        name="password"
+        type="password"
+        autocomplete="current-password"
+        [label]="i18n.translate('login.password')"
+    />
+    <button
+        app-button
+        type="submit"
+    >
+        {{ i18n.translate("login.submit") }}
+    </button>
+</form>

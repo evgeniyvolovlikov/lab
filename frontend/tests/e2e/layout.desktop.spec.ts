@@ -70,13 +70,35 @@ test('hovered compact links remain distinct from the active link', async ({ page
     await expect(investments).toHaveCSS('width', '40px');
 });
 
-test('language control preserves keyboard focus indication', async ({ page }) => {
-    await page.goto('/dashboard');
-    await page.getByRole('button', { name: 'Collapse sidebar' }).focus();
-    await page.keyboard.press('Tab');
-    await expect(page.getByRole('combobox', { name: 'Choose language' })).toBeFocused();
-    await expect(page.locator('.language-control')).not.toHaveCSS('outline-style', 'none');
-});
+for (const theme of ['light', 'dark'] as const) {
+    test(`header controls have one visible focus border in ${theme} theme`, async ({ page }) => {
+        await page.addInitScript((selectedTheme) => {
+            localStorage.setItem('lab.theme', selectedTheme);
+        }, theme);
+        await page.goto('/dashboard');
+        const sidebarToggle = page.getByRole('button', { name: 'Collapse sidebar' });
+        const language = page.getByRole('combobox', { name: 'Choose language' });
+        const languageControl = page.locator('.language-control');
+        const themeToggle = page.locator('app-switch-theme button');
+
+        await sidebarToggle.focus();
+        await expect(sidebarToggle).toHaveCSS('outline-offset', '-2px');
+        await page.keyboard.press('Tab');
+        await expect(language).toBeFocused();
+        await expect(languageControl).toHaveCSS('outline-offset', '-2px');
+        await language.selectOption('ru');
+        await expect(page.locator('html')).toHaveAttribute('lang', 'ru');
+        await expect(languageControl).toHaveCSS('outline-offset', '-2px');
+        await themeToggle.focus();
+        await expect(themeToggle).toBeFocused();
+
+        const color = theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)';
+        await expect(themeToggle).toHaveCSS('outline-style', 'solid');
+        await expect(themeToggle).toHaveCSS('outline-width', '2px');
+        await expect(themeToggle).toHaveCSS('outline-offset', '-2px');
+        await expect(themeToggle).toHaveCSS('outline-color', color);
+    });
+}
 
 test('sidebar behavior matches the tablet breakpoint when resizing', async ({ page }) => {
     await page.setViewportSize({ width: 768, height: 900 });

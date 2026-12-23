@@ -17,3 +17,17 @@ for (const theme of ['light', 'dark'] as const) {
         expect(result.violations).toEqual([]);
     });
 }
+
+for (const theme of ['light', 'dark'] as const) {
+    test(`login accessibility in ${theme} theme`, async ({ page }) => {
+        await page.addInitScript((selectedTheme) => {
+            localStorage.setItem('lab.theme', selectedTheme);
+        }, theme);
+        await page.goto('/login');
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        const result = await new AxeBuilder({ page })
+            .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+            .analyze();
+        expect(result.violations).toEqual([]);
+    });
+}

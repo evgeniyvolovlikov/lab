@@ -1,3 +1,9 @@
-<h1>{{ i18n.translate("page.login") }}</h1>
-<p>{{ i18n.translate("login.placeholder") }}</p>
-<a [routerLink]="dashboardUrl">{{ i18n.translate("login.preview") }}</a>
+<div class="login-content">
+    <app-login-form />
+    <a
+        class="login-preview"
+        [routerLink]="dashboardUrl"
+    >
+        {{ i18n.translate("login.preview") }}
+    </a>
+</div>
