@@ -1,0 +1,76 @@
+@use 'mixins/field';
+
+:host,
+form,
+fieldset,
+section,
+article,
+.field {
+    display: grid;
+    gap: var(--space-3);
+    min-inline-size: 0;
+}
+
+:host {
+    max-inline-size: var(--layout-content-max);
+    overflow-wrap: anywhere;
+}
+
+:host > a {
+    justify-self: start;
+}
+
+.heading,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+.heading {
+    justify-content: space-between;
+}
+
+.metadata,
+.choices {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+    gap: var(--space-3);
+}
+
+fieldset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.choices,
+article {
+    padding: var(--space-3);
+    border: var(--border);
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+
+input:not([type='checkbox']),
+textarea {
+    @include field.control;
+}
+
+.code,
+pre {
+    font-family: var(--font-family-mono);
+}
+
+pre {
+    min-inline-size: 0;
+    margin: 0;
+    padding: var(--space-3);
+    border: var(--border);
+    overflow-x: auto;
+}

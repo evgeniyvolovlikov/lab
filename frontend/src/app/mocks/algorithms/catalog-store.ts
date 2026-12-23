@@ -1,9 +1,15 @@
 import {
     type AlgorithmCatalog,
     type Category,
+    type Problem,
+    type ProblemDetail,
+    type ProblemSummary,
+    type Solution,
     type Topic,
     type TopicSummary,
     isCategoryWrite,
+    isProblemWrite,
+    isSolutionWrite,
     isTopicWrite,
 } from '@entities/algorithm-catalog';
 
@@ -21,6 +27,18 @@ function summarizeTopic({ id, title, summary, categoryIds, type, status }: Topic
     return { id, title, summary, categoryIds, type, status };
 }
 
+type Mutation<T> =
+    { readonly kind: 'success'; readonly value: T } | { readonly kind: 'invalid' | 'not-found' };
+function summarizeProblem({
+    id,
+    title,
+    difficulty,
+    categoryIds,
+    topicIds,
+    status,
+}: Problem): ProblemSummary {
+    return { id, title, difficulty, categoryIds, topicIds, status };
+}
 export class CatalogStore {
     private state: CatalogSnapshot;
 
@@ -52,16 +70,8 @@ export class CatalogStore {
             archivedTopics: topics
                 .filter((topic) => topic.status === 'archived')
                 .map(summarizeTopic),
-            problems: visibleProblems.map(
-                ({ id, title, difficulty, categoryIds, topicIds, status }) => ({
-                    id,
-                    title,
-                    difficulty,
-                    categoryIds,
-                    topicIds,
-                    status,
-                }),
-            ),
+            problems: visibleProblems.map(summarizeProblem),
+            archivedProblems: problems.filter((p) => p.status === 'archived').map(summarizeProblem),
             solvedCount: visibleProblems.filter((problem) => problem.status === 'solved').length,
         };
     }
@@ -132,6 +142,84 @@ export class CatalogStore {
                 ? topics.map((item) => (item.id === topic.id ? topic : item))
                 : [...topics, topic],
         };
+    }
+
+    problemDetail(id: string): ProblemDetail | undefined {
+        const problem = this.state.problems.find((p) => p.id === id);
+        return problem
+            ? { problem, solutions: this.state.solutions.filter((s) => s.problemId === id) }
+            : undefined;
+    }
+
+    writeProblem(value: unknown, id?: string): Mutation<Problem> {
+        if (!isProblemWrite(value)) return { kind: 'invalid' };
+        const previous = id ? this.problemDetail(id)?.problem : undefined;
+        if (id && !previous) return { kind: 'not-found' };
+        if (
+            value.categoryIds.some((id) => !this.state.categories.some((c) => c.id === id)) ||
+            value.topicIds.some((id) => !this.state.topics.some((t) => t.id === id)) ||
+            (!previous && value.topicIds.some((id) => this.topic(id)?.status === 'archived'))
+        )
+            return { kind: 'invalid' };
+        const now = new Date().toISOString();
+        const problem: Problem = {
+            id: previous?.id ?? crypto.randomUUID(),
+            createdAt: previous?.createdAt ?? now,
+            updatedAt: now,
+            title: value.title.trim(),
+            description: value.description,
+            difficulty: value.difficulty,
+            sourceUrl: value.sourceUrl.trim(),
+            categoryIds: [...new Set(value.categoryIds)],
+            topicIds: [...new Set(value.topicIds)],
+            status: value.status,
+        };
+        this.state = {
+            ...this.state,
+            problems: [...this.state.problems.filter((p) => p.id !== problem.id), problem],
+        };
+        return { kind: 'success', value: problem };
+    }
+
+    deleteProblem(id: string): 'success' | 'not-found' | 'conflict' {
+        const detail = this.problemDetail(id);
+        if (!detail) return 'not-found';
+        if (detail.solutions.length) return 'conflict';
+        this.state = { ...this.state, problems: this.state.problems.filter((p) => p.id !== id) };
+        return 'success';
+    }
+
+    writeSolution(problemId: string, value: unknown, id?: string): Mutation<Solution> {
+        const detail = this.problemDetail(problemId);
+        if (!detail) return { kind: 'not-found' };
+        if (!isSolutionWrite(value) || value.problemId !== problemId) return { kind: 'invalid' };
+        const previous = id ? detail.solutions.find((s) => s.id === id) : undefined;
+        if (id && !previous) return { kind: 'not-found' };
+        const now = new Date().toISOString();
+        const solution: Solution = {
+            id: previous?.id ?? crypto.randomUUID(),
+            createdAt: previous?.createdAt ?? now,
+            updatedAt: now,
+            problemId,
+            title: value.title.trim(),
+            explanation: value.explanation,
+            code: value.code,
+            timeComplexity: value.timeComplexity.trim(),
+            spaceComplexity: value.spaceComplexity.trim(),
+            notes: value.notes,
+            status: value.status,
+        };
+        this.state = {
+            ...this.state,
+            solutions: [...this.state.solutions.filter((s) => s.id !== solution.id), solution],
+        };
+        return { kind: 'success', value: solution };
+    }
+
+    deleteSolution(problemId: string, id: string): 'success' | 'not-found' {
+        if (!this.problemDetail(problemId)?.solutions.some((s) => s.id === id)) return 'not-found';
+        this.state = { ...this.state, solutions: this.state.solutions.filter((s) => s.id !== id) };
+        return 'success';
     }
 
     write(value: unknown, id?: string): WriteResult {

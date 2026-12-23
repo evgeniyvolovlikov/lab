@@ -18,6 +18,14 @@ export const pageRoutes = {
     algorithmTopicNew: { path: 'algorithms/topics/new', title: 'algorithms.topic.new' },
     algorithmTopicEdit: { path: 'algorithms/topics/:id/edit', title: 'algorithms.topic.edit' },
     algorithmTopic: { path: 'algorithms/topics/:id', title: 'algorithms.topics' },
+    algorithmProblemNew: {
+        path: 'algorithms/topics/:topicId/problems/new',
+        title: 'algorithms.problem.new',
+    },
+    algorithmProblem: {
+        path: 'algorithms/topics/:topicId/problems/:id',
+        title: 'algorithms.filter.problems',
+    },
     pythonLab: { path: 'python-lab', title: 'page.pythonLab' },
     blog: { path: 'blog', title: 'page.blog' },
     postNew: { path: 'blog/new', title: 'page.postNew' },

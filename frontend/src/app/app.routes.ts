@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 
+import type { AlgorithmProblem } from '@pages/algorithm-problem';
 import type { AlgorithmTopic } from '@pages/algorithm-topic';
 import type { PostCompose } from '@pages/post-compose';
 
@@ -67,6 +68,18 @@ export const routes: Routes = [
                 data: { mode: 'edit' },
                 loadComponent: () => import('@pages/algorithm-topic').then((m) => m.AlgorithmTopic),
                 canDeactivate: [(component: AlgorithmTopic) => component.canLeave()],
+            },
+            {
+                ...pageRoutes.algorithmProblemNew,
+                loadComponent: () =>
+                    import('@pages/algorithm-problem').then((m) => m.AlgorithmProblem),
+                canDeactivate: [(component: AlgorithmProblem) => component.canLeave()],
+            },
+            {
+                ...pageRoutes.algorithmProblem,
+                loadComponent: () =>
+                    import('@pages/algorithm-problem').then((m) => m.AlgorithmProblem),
+                canDeactivate: [(component: AlgorithmProblem) => component.canLeave()],
             },
             {
                 ...pageRoutes.algorithmTopic,

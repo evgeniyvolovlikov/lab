@@ -124,3 +124,79 @@ describe('Topic lifecycle', () => {
         expect(restoredStore.deleteTopic(id)).toBe('not-found');
     });
 });
+
+describe('Problem and solution lifecycle', () => {
+    const problem = {
+        title: 'Practice search',
+        description: 'Find a target',
+        difficulty: 'easy',
+        sourceUrl: 'https://example.com/problem',
+        categoryIds: ['arrays'],
+        topicIds: ['binary-search'],
+        status: 'draft',
+    } as const;
+    const solution = {
+        title: 'Iterative',
+        explanation: 'Search',
+        code: 'return -1',
+        timeComplexity: 'O(log n)',
+        spaceComplexity: 'O(1)',
+        notes: '',
+        status: 'published',
+    } as const;
+    it('validates, persists and protects linked problems and solutions', () => {
+        const store = new CatalogStore();
+        for (const v of [
+            null,
+            { ...problem, title: ' ' },
+            { ...problem, description: '' },
+            { ...problem, difficulty: 'unknown' },
+            { ...problem, status: 'invalid' },
+            { ...problem, sourceUrl: 'javascript:alert(1)' },
+            { ...problem, sourceUrl: 'bad' },
+            { ...problem, sourceUrl: 'https://user:pass@example.com' },
+            { ...problem, sourceUrl: null },
+            { ...problem, categoryIds: [] },
+            { ...problem, categoryIds: ['missing'] },
+            { ...problem, topicIds: [] },
+            { ...problem, topicIds: ['bad?'] },
+            { ...problem, topicIds: ['missing'] },
+        ])
+            expect(store.writeProblem(v).kind).toBe('invalid');
+        expect(store.writeProblem(problem, 'missing').kind).toBe('not-found');
+        const result = store.writeProblem(problem);
+        if (result.kind !== 'success') throw new Error('Expected problem');
+        const id = result.value.id;
+        const next = new CatalogStore(store.snapshot());
+        expect(next.problemDetail(id)?.problem.title).toBe(problem.title);
+        expect(next.writeProblem({ ...problem, status: 'solved' }, id).kind).toBe('success');
+        expect(next.list().solvedCount).toBe(1);
+        expect(next.writeProblem({ ...problem, status: 'archived' }, id).kind).toBe('success');
+        expect(next.list().archivedProblems?.map((p) => p.id)).toContain(id);
+        const value = { ...solution, problemId: id };
+        for (const v of [
+            null,
+            { ...value, problemId: 'bad?' },
+            { ...value, problemId: 'find-target' },
+            { ...value, title: '' },
+            { ...value, code: '' },
+            { ...value, status: 'invalid' },
+            { ...value, notes: null },
+        ])
+            expect(next.writeSolution(id, v).kind).toBe('invalid');
+        expect(next.writeSolution('missing', value).kind).toBe('not-found');
+        expect(next.writeSolution(id, value, 'missing').kind).toBe('not-found');
+        const saved = next.writeSolution(id, value);
+        if (saved.kind !== 'success') throw new Error('Expected solution');
+        expect(next.writeSolution(id, { ...value, title: 'Recursive' }, saved.value.id).kind).toBe(
+            'success',
+        );
+        expect(next.deleteProblem(id)).toBe('conflict');
+        expect(next.deleteSolution('find-target', saved.value.id)).toBe('not-found');
+        expect(next.deleteSolution(id, saved.value.id)).toBe('success');
+        expect(next.deleteProblem(id)).toBe('success');
+        expect(next.deleteProblem(id)).toBe('not-found');
+        expect(next.changeTopicStatus('binary-search', 'archived').kind).toBe('success');
+        expect(next.writeProblem(problem).kind).toBe('invalid');
+    });
+});

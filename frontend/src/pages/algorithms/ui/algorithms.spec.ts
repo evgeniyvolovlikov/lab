@@ -117,8 +117,7 @@ describe('Algorithms catalog page', () => {
         expect(harness.routeNativeElement?.textContent).toContain('Prefix search');
         click('Data Structures');
         expect(harness.routeNativeElement?.textContent).not.toContain('Prefix search');
-        click('Problems');
-        expect(harness.routeNativeElement?.textContent).toContain('Implement trie');
+        expect(harness.routeNativeElement?.textContent).not.toContain('Implement trie');
     });
 
     it('creates a category, preserves an invalid draft and handles duplicate names', async () => {
@@ -153,7 +152,7 @@ describe('Algorithms catalog page', () => {
 
     it('renames a category and handles conflicts when deleting', async () => {
         await open('/algorithms/categories/trie');
-        expect(harness.routeNativeElement?.textContent).toContain('Implement trie');
+        expect(harness.routeNativeElement?.textContent).toContain('Related problems: 1');
         click('Edit category');
         fill('category-name', 'Prefix Trees');
         submit();

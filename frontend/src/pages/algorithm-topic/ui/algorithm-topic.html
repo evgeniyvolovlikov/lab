@@ -195,10 +195,30 @@
                 </section>
             }
             <section>
-                <h2>{{ i18n.translate("algorithms.topic.relatedProblems") }}</h2>
+                <div class="heading">
+                    <h2>{{ i18n.translate("algorithms.topic.relatedProblems") }}</h2>
+                    @if (topic.status !== "archived") {
+                        <a
+                            [routerLink]="['problems', 'new']"
+                            queryParamsHandling="preserve"
+                            >{{ i18n.translate("algorithms.problem.new") }}</a
+                        >
+                    }
+                </div>
                 @for (problem of relatedProblems(); track problem.id) {
                     <div class="problem">
-                        <strong>{{ problem.title }}</strong><app-badge>{{ problem.difficulty }}</app-badge>
+                        <a
+                            [routerLink]="['problems', problem.id]"
+                            queryParamsHandling="preserve"
+                            >{{ problem.title }}</a
+                        >
+                        <div class="actions">
+                            <app-badge>{{
+                                i18n.translate(`algorithms.difficulty.${problem.difficulty}`)
+                            }}</app-badge><app-badge>{{
+                                i18n.translate(`algorithms.problem.status.${problem.status}`)
+                            }}</app-badge>
+                        </div>
                     </div>
                 } @empty {
                     <p>{{ i18n.translate("blog.empty") }}</p>

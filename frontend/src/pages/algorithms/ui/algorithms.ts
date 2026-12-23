@@ -30,13 +30,7 @@ type LoadState =
     | { readonly kind: 'loading' | 'error' }
     | { readonly kind: 'ready'; readonly data: AlgorithmCatalog };
 const emptyCatalog: AlgorithmCatalog = { categories: [], topics: [], problems: [], solvedCount: 0 };
-const filters: readonly CatalogFilter[] = [
-    'categories',
-    'algorithm',
-    'data-structure',
-    'problems',
-    'archived',
-];
+const filters: readonly CatalogFilter[] = ['categories', 'algorithm', 'data-structure', 'archived'];
 const searchMatches = (q: string, ...values: string[]): boolean =>
     values.some((value) => value.toLowerCase().includes(q));
 
@@ -107,13 +101,13 @@ export class Algorithms {
                 searchMatches(this.query(), item.title, item.summary),
         ),
     );
-    protected readonly problems = computed(() =>
-        this.catalog().problems.filter(
-            (item) =>
-                (!this.categoryId() || item.categoryIds.includes(this.categoryId()!)) &&
-                searchMatches(this.query(), item.title),
-        ),
-    );
+    protected readonly problemCounts = computed(() => {
+        const counts = new Map<string, number>();
+        for (const problem of this.catalog().problems) {
+            for (const id of problem.topicIds) counts.set(id, (counts.get(id) ?? 0) + 1);
+        }
+        return counts;
+    });
     protected readonly algorithmCount = computed(
         () => this.catalog().topics.filter((item) => item.type === 'algorithm').length,
     );
