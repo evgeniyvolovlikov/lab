@@ -36,3 +36,18 @@ input {
     padding-block-start: var(--space-3);
     border-block-start: var(--border);
 }
+
+select {
+    @include field.control;
+}
+
+.choice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding-block: var(--space-1);
+}
+
+.choice input {
+    inline-size: auto;
+}

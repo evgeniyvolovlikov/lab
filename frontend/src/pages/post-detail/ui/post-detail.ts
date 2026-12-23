@@ -16,7 +16,8 @@ import {
     type PostDetail as Material,
     PostApi,
     type PostStatus,
-    type PostType,
+    type PostSummary,
+    postTypeLabel,
 } from '@entities/post';
 
 import { ApiError } from '@shared/api';
@@ -71,8 +72,8 @@ export class PostDetail {
         { initialValue: { status: 'loading' } as DetailState },
     );
 
-    protected typeLabel(type: PostType): string {
-        return this.i18n.translate(`blog.type.${type}`);
+    protected typeLabel(post: PostSummary): string {
+        return postTypeLabel(post, this.i18n);
     }
 
     protected statusLabel(status: PostStatus): string {

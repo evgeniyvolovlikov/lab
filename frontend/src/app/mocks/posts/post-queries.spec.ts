@@ -36,7 +36,8 @@ describe('mock post queries', () => {
             '10',
         ]);
         expect(query('type=book-summary&status=draft').total).toBe(0);
-        expect(query('type=invalid').total).toBe(query('').total);
+        expect(query('type=invalid').total).toBe(0);
+        expect(query('type=../invalid').total).toBe(query('').total);
     });
 
     it('sorts by oldest or title with deterministic ties', () => {

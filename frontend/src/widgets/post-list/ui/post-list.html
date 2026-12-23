@@ -15,9 +15,14 @@
                     </app-badge>
                 </div>
                 <p class="metadata">
-                    {{ typeLabel(post.type) }}
+                    {{ typeLabel(post) }}
                     <span aria-hidden="true">·</span>
-                    {{ post.category.title }}
+                    @for (category of post.categories ?? [post.category]; track category.id; let last = $last) {
+                        {{ category.title }}
+                        @if (!last) {
+                            ,
+                        }
+                    }
                     <span aria-hidden="true">·</span>
                     <time [attr.datetime]="post.updatedAt">{{ post.updatedAt | date: "yyyy-MM-dd" : "UTC" }}</time>
                 </p>

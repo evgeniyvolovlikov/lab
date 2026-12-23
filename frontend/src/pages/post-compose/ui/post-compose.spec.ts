@@ -194,17 +194,17 @@ describe('Post compose page', () => {
             )!;
         button('New category').click();
         harness.detectChanges();
-        const categoryForm = harness.routeNativeElement!.querySelector('.new-category')!;
+        const categoryForm = harness.routeNativeElement!.querySelector('.classification-form')!;
         categoryForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         harness.detectChanges();
         http.expectNone('/api/posts/categories');
-        fill('blog-category-name', 'Reading');
+        fill('blog-classification-name', 'Reading');
         categoryForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         harness.detectChanges();
         http.expectOne('/api/posts/categories').flush({}, { status: 409, statusText: 'Conflict' });
         await render();
         expect(harness.routeNativeElement?.textContent).toContain(
-            'A category with this name exists',
+            'A classification with this name exists',
         );
         categoryForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
         http.expectOne('/api/posts/categories').flush({ id: 'reading', title: 'Reading' });
@@ -219,10 +219,10 @@ describe('Post compose page', () => {
         harness.detectChanges();
         harness
             .routeNativeElement!.querySelector<HTMLButtonElement>(
-                '.new-category button[type="button"]',
+                '.classification-form button[type="button"]',
             )!
             .click();
         harness.detectChanges();
-        expect(harness.routeNativeElement?.querySelector('.new-category')).toBeNull();
+        expect(harness.routeNativeElement?.querySelector('.classification-form')).toBeNull();
     });
 });

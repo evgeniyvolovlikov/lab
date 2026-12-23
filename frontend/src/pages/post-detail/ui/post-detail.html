@@ -41,9 +41,20 @@
         <article>
             <header>
                 <div class="metadata">
-                    <span>{{ typeLabel(state.data.type) }}</span>
+                    <span>{{ typeLabel(state.data) }}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{{ state.data.category.title }}</span>
+                    <span>
+                        @for (
+                            category of state.data.categories ?? [state.data.category];
+                            track category.id;
+                            let last = $last
+                        ) {
+                            {{ category.title }}
+                            @if (!last) {
+                                ,
+                            }
+                        }
+                    </span>
                     <span aria-hidden="true">·</span>
                     <time [attr.datetime]="state.data.updatedAt">{{
                         state.data.updatedAt | date: "yyyy-MM-dd" : "UTC"

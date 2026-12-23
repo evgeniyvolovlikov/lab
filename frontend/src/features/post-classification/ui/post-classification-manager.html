@@ -1,0 +1,91 @@
+@if (!createOnly()) {
+    <button
+        app-button
+        type="button"
+        [disabled]="pending()"
+        [attr.aria-expanded]="open()"
+        (click)="toggle()"
+    >
+        {{ i18n.translate("blog.classification.manage") }}
+    </button>
+}
+@if (createOnly() || open()) {
+    <div class="classification">
+        @for (kind of kinds; track kind) {
+            <section>
+                @if (!createOnly()) {
+                    <h2>{{ i18n.translate(`blog.classification.${kind}`) }}</h2>
+                    <ul>
+                        @for (item of groups()[kind]; track item.id) {
+                            <li>
+                                <span>{{ label(item) }}</span>
+                                <button
+                                    app-button
+                                    type="button"
+                                    [disabled]="pending()"
+                                    [attr.aria-label]="i18n.translate('blog.classification.edit') + ': ' + label(item)"
+                                    (click)="begin(kind, item)"
+                                >
+                                    {{ i18n.translate("blog.classification.edit") }}
+                                </button>
+                                <button
+                                    app-button
+                                    type="button"
+                                    [disabled]="pending()"
+                                    [attr.aria-label]="
+                                        i18n.translate('blog.classification.delete') + ': ' + label(item)
+                                    "
+                                    (click)="remove(kind, item)"
+                                >
+                                    {{ i18n.translate("blog.classification.delete") }}
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+                <button
+                    app-button
+                    type="button"
+                    [disabled]="pending() || disabled()"
+                    (click)="begin(kind)"
+                >
+                    {{ i18n.translate(`blog.classification.new.${kind}`) }}
+                </button>
+            </section>
+        }
+    </div>
+    @if (editing(); as edit) {
+        <form
+            class="classification-form"
+            novalidate
+            (submit)="save($event)"
+        >
+            <fieldset [disabled]="pending() || disabled()">
+                <label for="blog-classification-name">{{ i18n.translate("blog.classification.name") }}</label>
+                <input
+                    id="blog-classification-name"
+                    [formField]="fields.title"
+                    autocomplete="off"
+                />
+                <div class="actions">
+                    <button
+                        app-button
+                        type="button"
+                        (click)="cancel()"
+                    >
+                        {{ i18n.translate("blog.editor.cancel") }}
+                    </button>
+                    <button
+                        app-button
+                        type="submit"
+                    >
+                        {{ i18n.translate(edit.id ? "blog.editor.save" : `blog.classification.new.${edit.kind}`) }}
+                    </button>
+                </div>
+            </fieldset>
+        </form>
+    }
+    @if (error(); as message) {
+        <p role="alert">{{ i18n.translate(message) }}</p>
+    }
+}

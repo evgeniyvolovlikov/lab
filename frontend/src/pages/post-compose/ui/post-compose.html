@@ -10,55 +10,19 @@
         @if (failed()) {
             <p role="alert">{{ i18n.translate("blog.editor.saveError") }}</p>
         }
-        <div>
-            <button
-                app-button
-                type="button"
-                [disabled]="pending() || creatingCategory()"
-                (click)="beginCategory()"
-            >
-                {{ i18n.translate("algorithms.newCategory") }}
-            </button>
-        </div>
-        @if (creatingCategory()) {
-            <form
-                class="new-category"
-                novalidate
-                (submit)="saveCategory($event)"
-            >
-                <fieldset [disabled]="pending()">
-                    <label for="blog-category-name">{{ i18n.translate("algorithms.name") }}</label>
-                    <input
-                        id="blog-category-name"
-                        [formField]="categoryFields.title"
-                    />
-                    @if (categoryError(); as message) {
-                        <p role="alert">{{ i18n.translate(message) }}</p>
-                    }
-                    <div class="category-actions">
-                        <button
-                            app-button
-                            type="button"
-                            [disabled]="pending()"
-                            (click)="cancelCategory()"
-                        >
-                            {{ i18n.translate("blog.editor.cancel") }}
-                        </button>
-                        <button
-                            app-button
-                            type="submit"
-                            [disabled]="pending()"
-                        >
-                            {{ i18n.translate("algorithms.newCategory") }}
-                        </button>
-                    </div>
-                </fieldset>
-            </form>
-        }
+        <app-post-classification-manager
+            [filters]="classifications()"
+            [createOnly]="true"
+            [disabled]="pending()"
+            (created)="addClassification($event)"
+            (busy)="classificationBusy.set($event)"
+        />
         <app-post-editor
             [(value)]="value"
-            [categories]="categories()"
-            [pending]="pending()"
+            [categories]="classifications().categories"
+            [materialTypes]="types()"
+            [tags]="classifications().tags"
+            [pending]="saving()"
             (saved)="save($event)"
         />
     }

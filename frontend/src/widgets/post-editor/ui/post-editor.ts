@@ -12,13 +12,15 @@ import { FormField, form, maxLength, required, validate } from '@angular/forms/s
 
 import {
     type PostCategory,
+    type PostClassification,
     type PostStatus,
     type PostType,
     type PostWrite,
+    classificationLabel,
+    defaultPostTypes,
     isPostWrite,
     parseTags,
     postLimits,
-    postTypes,
 } from '@entities/post';
 
 import { LanguageService } from '@shared/lib';
@@ -30,6 +32,7 @@ export interface PostEditorValue {
     content: string;
     type: PostType;
     categoryId: string;
+    additionalCategoryIds: readonly string[];
     tags: string;
     status: PostStatus;
 }
@@ -45,6 +48,8 @@ export class PostEditor {
     readonly value = model.required<PostEditorValue>();
     readonly categories = input.required<readonly PostCategory[]>();
     readonly pending = input(false);
+    readonly materialTypes = input<readonly PostClassification[]>(defaultPostTypes());
+    readonly tags = input<readonly string[]>([]);
     readonly saved = output<PostWrite>();
     protected readonly i18n = inject(LanguageService);
     protected readonly limits = postLimits;
@@ -60,6 +65,7 @@ export class PostEditor {
         maxLength(path.content, postLimits.content);
         validate(path.content, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
         required(path.categoryId);
+        required(path.type);
         maxLength(path.tags, postLimits.tagInput);
         validate(path.tags, ({ value }) => {
             const tags = parseTags(value());
@@ -70,12 +76,38 @@ export class PostEditor {
     });
 
     protected readonly types = computed<readonly SelectOption<PostType>[]>(() =>
-        postTypes.map((value) => ({ value, label: this.i18n.translate(`blog.type.${value}`) })),
+        this.materialTypes().map((item) => ({
+            value: item.id,
+            label: classificationLabel(item, this.i18n),
+        })),
     );
     protected readonly categoryOptions = computed<readonly SelectOption[]>(() => [
         { value: '', label: this.i18n.translate('blog.editor.chooseCategory'), disabled: true },
         ...this.categories().map(({ id, title }) => ({ value: id, label: title })),
     ]);
+    protected readonly otherCategories = computed(() =>
+        this.categories().filter((category) => category.id !== this.value().categoryId),
+    );
+
+    protected toggleCategory(id: string, checked: boolean): void {
+        this.value.update((value) => ({
+            ...value,
+            additionalCategoryIds: checked
+                ? [...new Set([...value.additionalCategoryIds, id])]
+                : value.additionalCategoryIds.filter((item) => item !== id),
+        }));
+    }
+
+    protected addTag(event: Event): void {
+        const select = event.target as HTMLSelectElement;
+        if (select.value)
+            this.value.update((value) => ({
+                ...value,
+                tags: [...new Set([...parseTags(value.tags), select.value])].join(', '),
+            }));
+        select.value = '';
+    }
+
     protected readonly statuses = computed<readonly SelectOption<PostStatus>[]>(() =>
         (this.value().status === 'archived'
             ? (['archived'] as const)
@@ -88,8 +120,11 @@ export class PostEditor {
         if (this.pending()) return;
         this.submitted.set(true);
         const value = this.value();
+        const { additionalCategoryIds, ...fields } = value;
+        const categoryIds = [...new Set([value.categoryId, ...additionalCategoryIds])];
         const payload: PostWrite = {
-            ...value,
+            ...fields,
+            ...(categoryIds.length > 1 ? { categoryIds } : {}),
             title: value.title.trim(),
             excerpt: value.excerpt.trim(),
             tags: parseTags(value.tags),
@@ -97,6 +132,7 @@ export class PostEditor {
         if (
             this.fields().invalid() ||
             !isPostWrite(payload) ||
+            !this.materialTypes().some((item) => item.id === payload.type) ||
             !this.categories().some(({ id }) => id === payload.categoryId)
         )
             return;

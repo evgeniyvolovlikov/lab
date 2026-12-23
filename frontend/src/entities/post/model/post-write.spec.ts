@@ -22,7 +22,7 @@ describe('Post write contract', () => {
             { ...valid, content: 'a'.repeat(postLimits.content + 1) },
             { ...valid, title: 'a'.repeat(postLimits.title + 1) },
             { ...valid, categoryId: '' },
-            { ...valid, type: 'unknown' },
+            { ...valid, type: '../unknown' },
             { ...valid, status: 'unknown' },
             { ...valid, tags: [1] },
             { ...valid, tags: [' '] },
