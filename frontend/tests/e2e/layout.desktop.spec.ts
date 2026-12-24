@@ -40,6 +40,31 @@ test('content scroll leaves the header and sidebar stationary', async ({ page })
     expect(await page.evaluate(() => window.scrollY)).toBe(0);
 });
 
+test('switching pages resets content scroll without moving header or sidebar', async ({ page }) => {
+    await page.goto('/portfolio');
+    const header = page.locator('app-header');
+    const sidebar = page.locator('#lab-sidebar');
+    const main = page.getByRole('main');
+    const headerBefore = await header.boundingBox();
+    const sidebarBefore = await sidebar.boundingBox();
+
+    // Keep a tall container through both route activations to prevent scroll clamping
+    // from masking a missing reset.
+    await main.evaluate((element) => {
+        const spacer = document.createElement('div');
+        spacer.style.height = '2000px';
+        element.append(spacer);
+        element.scrollTop = 500;
+    });
+    await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
+
+    await sidebar.getByRole('link', { name: 'Market', exact: true }).click();
+    await expect(page.getByRole('heading', { name: 'Market' })).toBeVisible();
+    await expect.poll(() => main.evaluate((element) => element.scrollTop)).toBe(0);
+    expect(await header.boundingBox()).toEqual(headerBefore);
+    expect(await sidebar.boundingBox()).toEqual(sidebarBefore);
+});
+
 test('hovered compact links remain distinct from the active link', async ({ page }) => {
     await page.goto('/portfolio');
     await page.getByRole('button', { name: 'Collapse sidebar' }).click();
@@ -121,7 +146,9 @@ test('sidebar behavior matches the tablet breakpoint when resizing', async ({ pa
     await expect(page.getByRole('button', { name: 'Collapse sidebar' })).toBeVisible();
 });
 
-test('sidebar scrollbar is hidden and content is themed', async ({ page, browserName }) => {
+test('scrollbars are hidden while vertical and horizontal scrolling still work', async ({
+    page,
+}) => {
     await page.setViewportSize({ width: 1280, height: 480 });
     await page.goto('/market');
 
@@ -131,86 +158,58 @@ test('sidebar scrollbar is hidden and content is themed', async ({ page, browser
         const spacer = document.createElement('div');
         spacer.style.height = '1600px';
         element.append(spacer);
+
+        const nested = document.createElement('div');
+        nested.id = 'scroll-test';
+        nested.style.cssText = 'width: 200px; height: 80px; overflow: auto;';
+        const content = document.createElement('div');
+        content.style.cssText = 'width: 600px; height: 240px;';
+        nested.append(content);
+        element.prepend(nested);
     });
-
-    for (const area of [sidebar, main]) {
-        await expect
-            .poll(() => area.evaluate((element) => element.scrollHeight > element.clientHeight))
-            .toBe(true);
-        await area.evaluate((element) => (element.scrollTop = 100));
-        await expect.poll(() => area.evaluate((element) => element.scrollTop)).toBeGreaterThan(0);
-    }
-
-    await expect
-        .poll(() =>
-            sidebar.evaluate(
-                (element) =>
-                    Math.round(element.getBoundingClientRect().width) - element.clientWidth,
-            ),
-        )
-        .toBe(0);
-    await expect(sidebar).toHaveCSS('scrollbar-width', 'none');
+    const nested = page.locator('#scroll-test');
 
     for (const theme of ['light', 'dark'] as const) {
         if (theme === 'dark') {
             await page.getByRole('button', { name: 'Switch to dark theme' }).click();
         }
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        const foreground = theme === 'dark' ? 'rgb(255, 255, 255)' : 'rgb(0, 0, 0)';
-        const background = theme === 'dark' ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)';
 
-        if (browserName === 'chromium') {
+        for (const area of [sidebar, main, nested]) {
+            await expect
+                .poll(() => area.evaluate((element) => element.scrollHeight > element.clientHeight))
+                .toBe(true);
             expect(
-                await main.evaluate((element) => {
-                    const thumb = getComputedStyle(element, '::-webkit-scrollbar-thumb');
-                    return {
-                        trackWidth: getComputedStyle(element, '::-webkit-scrollbar').width,
-                        thumbColor: thumb.backgroundColor,
-                        borderWidth: thumb.borderLeftWidth,
-                        borderColor: thumb.borderLeftColor,
-                    };
-                }),
-            ).toEqual({
-                trackWidth: '4px',
-                thumbColor: foreground,
-                borderWidth: '1px',
-                borderColor: background,
-            });
-        } else if (browserName === 'firefox') {
-            // Playwright's patched Firefox applies hidden-scrollbars.css at browser level.
-            // Verify the active author rule instead of the overridden computed width.
-            expect(
-                await main.evaluate((element) => {
-                    function hasThinRule(rules: CSSRuleList): boolean {
-                        return Array.from(rules).some((rule) => {
-                            if (rule instanceof CSSStyleRule) {
-                                return (
-                                    rule.style.getPropertyValue('scrollbar-width') === 'thin' &&
-                                    element.matches(rule.selectorText)
-                                );
-                            }
-                            if (
-                                rule instanceof CSSMediaRule &&
-                                !matchMedia(rule.conditionText).matches
-                            ) {
-                                return false;
-                            }
-                            if (
-                                rule instanceof CSSSupportsRule &&
-                                !CSS.supports(rule.conditionText)
-                            ) {
-                                return false;
-                            }
-                            return rule instanceof CSSGroupingRule && hasThinRule(rule.cssRules);
-                        });
-                    }
+                await area.evaluate((element) => ({
+                    width: Math.round(element.getBoundingClientRect().width) - element.clientWidth,
+                    height:
+                        Math.round(element.getBoundingClientRect().height) - element.clientHeight,
+                    hidden: CSS.supports('scrollbar-width', 'none')
+                        ? getComputedStyle(element).scrollbarWidth === 'none'
+                        : getComputedStyle(element, '::-webkit-scrollbar').display === 'none',
+                })),
+            ).toEqual({ width: 0, height: 0, hidden: true });
 
-                    return Array.from(document.styleSheets).some((sheet) =>
-                        hasThinRule(sheet.cssRules),
-                    );
-                }),
-            ).toBe(true);
-            await expect(main).toHaveCSS('scrollbar-color', foreground + ' ' + background);
+            await area.evaluate((element) => (element.scrollTop = 100));
+            await expect
+                .poll(() => area.evaluate((element) => element.scrollTop))
+                .toBeGreaterThan(0);
+            await area.evaluate((element) => (element.scrollTop = 0));
         }
+
+        // Real wheel input, not only programmatic scrolling.
+        await sidebar.hover();
+        await page.mouse.wheel(0, 120);
+        await expect
+            .poll(() => sidebar.evaluate((element) => element.scrollTop))
+            .toBeGreaterThan(0);
+
+        await nested.hover();
+        await page.mouse.wheel(120, 0);
+        await expect
+            .poll(() => nested.evaluate((element) => element.scrollLeft))
+            .toBeGreaterThan(0);
+        await nested.evaluate((element) => (element.scrollLeft = 0));
+        await sidebar.evaluate((element) => (element.scrollTop = 0));
     }
 });
