@@ -3,12 +3,16 @@ import {
     ChangeDetectionStrategy,
     Component,
     DestroyRef,
+    ElementRef,
     computed,
     inject,
     signal,
     viewChild,
 } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+
+import { filter } from 'rxjs';
 
 import { Header } from '@widgets/header';
 import { Sidebar } from '@widgets/sidebar';
@@ -32,6 +36,7 @@ export class PrivateLayout {
     protected readonly mobile = signal(this.media?.matches ?? false);
     protected readonly i18n = inject(LanguageService);
     private readonly header = viewChild.required(Header);
+    private readonly content = viewChild<ElementRef<HTMLElement>>('content');
     private readonly desktopExpanded = signal(true);
     private readonly mobileExpanded = signal(false);
 
@@ -42,6 +47,29 @@ export class PrivateLayout {
     protected readonly sidebarCompact = computed(() => !this.mobile() && !this.desktopExpanded());
 
     constructor() {
+        const router = inject(Router);
+        const pagePath = (url: string): string => url.split(/[?#]/, 1)[0] ?? '';
+        let previousPath = pagePath(router.url);
+
+        // Only a successful navigation to a different page resets the inner scroll.
+        // Query-only changes (filters, sorting, tabs) keep the current position.
+        router.events
+            .pipe(
+                filter((event) => event instanceof NavigationEnd),
+                takeUntilDestroyed(),
+            )
+            .subscribe((event) => {
+                const nextPath = pagePath(event.urlAfterRedirects);
+                if (nextPath === previousPath) return;
+                previousPath = nextPath;
+
+                const content = this.content()?.nativeElement;
+                if (content) {
+                    content.scrollTop = 0;
+                    content.scrollLeft = 0;
+                }
+            });
+
         const media = this.media;
         if (media) {
             const onChange = (event: MediaQueryListEvent): void => {
