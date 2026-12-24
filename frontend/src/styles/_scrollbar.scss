@@ -1,31 +1,11 @@
-// Preserve native touch and high-contrast scrollbars.
-@media (pointer: fine) and (forced-colors: none) {
+// Hide scrollbar chrome without changing native scrolling or overflow.
+// Keep browser scrollbars available in forced-colors accessibility mode.
+@media (forced-colors: none) {
     :where(*) {
-        scrollbar-width: thin;
-        scrollbar-color: var(--color-text) var(--color-background);
+        scrollbar-width: none;
     }
 
-    // Reset the standard properties where pixel-level scrollbar styling is supported.
-    @supports selector(::-webkit-scrollbar) {
-        :where(*) {
-            scrollbar-width: auto;
-            scrollbar-color: auto;
-        }
-
-        ::-webkit-scrollbar {
-            width: calc(var(--scrollbar-thumb-size) + 2 * var(--border-width));
-            height: calc(var(--scrollbar-thumb-size) + 2 * var(--border-width));
-        }
-
-        ::-webkit-scrollbar-track,
-        ::-webkit-scrollbar-corner {
-            background-color: var(--color-background);
-        }
-
-        ::-webkit-scrollbar-thumb {
-            border: var(--border-width) solid var(--color-background);
-            background-color: var(--color-text);
-            background-clip: padding-box;
-        }
+    ::-webkit-scrollbar {
+        display: none;
     }
 }
