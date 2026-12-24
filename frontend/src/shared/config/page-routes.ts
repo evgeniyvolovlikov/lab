@@ -32,6 +32,7 @@ export const pageRoutes = {
     postEdit: { path: 'blog/:id/edit', title: 'page.postEdit' },
     postDetail: { path: 'blog/:id', title: 'page.postDetail' },
     jobs: { path: 'jobs', title: 'page.jobs' },
+    jobDetail: { path: 'jobs/:id', title: 'jobs.details' },
     settings: { path: 'settings', title: 'page.settings' },
     notFound: { path: '**', title: 'page.notFound' },
 } as const satisfies Record<string, PageRoute>;

@@ -114,6 +114,10 @@ export const routes: Routes = [
                 loadComponent: () => import('@pages/jobs').then((m) => m.Jobs),
             },
             {
+                ...pageRoutes.jobDetail,
+                loadComponent: () => import('@pages/job-detail').then((m) => m.JobDetail),
+            },
+            {
                 ...pageRoutes.settings,
                 loadComponent: () => import('@pages/settings').then((m) => m.Settings),
             },
