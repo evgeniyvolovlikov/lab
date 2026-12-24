@@ -1,9 +1,13 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { ThemeService } from '@shared/lib/theme';
 
 import { PrivateLayout } from './private-layout';
+
+@Component({ template: '' })
+class TestPage {}
 
 describe('PrivateLayout', () => {
     const storage = document.defaultView!.localStorage;
@@ -17,7 +21,13 @@ describe('PrivateLayout', () => {
         );
         TestBed.configureTestingModule({
             imports: [PrivateLayout],
-            providers: [provideRouter([])],
+            providers: [
+                provideRouter([
+                    { path: 'market', component: TestPage },
+                    { path: 'trading', component: TestPage },
+                    { path: 'blocked', component: TestPage, canActivate: [() => false] },
+                ]),
+            ],
         });
 
         fixture = TestBed.createComponent(PrivateLayout);
@@ -47,6 +57,28 @@ describe('PrivateLayout', () => {
         document.documentElement.lang = 'en';
         document.documentElement.removeAttribute('data-theme');
         vi.unstubAllGlobals();
+    });
+
+    it('resets the content scroll only after successful page navigation', async () => {
+        createLayout(false);
+        const router = TestBed.inject(Router);
+        const root = fixture.nativeElement as HTMLElement;
+        const main = root.querySelector('main')!;
+        await router.navigateByUrl('/market');
+        fixture.detectChanges();
+
+        main.scrollTop = 400;
+        main.scrollLeft = 40;
+        await router.navigateByUrl('/market?filter=active');
+        expect(main.scrollTop).toBe(400);
+        expect(main.scrollLeft).toBe(40);
+
+        expect(await router.navigateByUrl('/blocked')).toBe(false);
+        expect(main.scrollTop).toBe(400);
+
+        await router.navigateByUrl('/trading');
+        expect(main.scrollTop).toBe(0);
+        expect(main.scrollLeft).toBe(0);
     });
 
     it('collapses and expands the desktop sidebar using the header button', () => {
