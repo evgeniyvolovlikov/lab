@@ -5,7 +5,7 @@ test('creates, renames and deletes categories with persistent mock storage', asy
     await page.goto('/algorithms');
     await expect(page.getByRole('link', { name: /Searching/ })).toBeVisible();
     await page.getByRole('button', { name: 'New category' }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Trie');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Trie');
     await page.getByLabel('Description', { exact: true }).fill('Prefix trees');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Trie' })).toBeVisible();
@@ -13,7 +13,7 @@ test('creates, renames and deletes categories with persistent mock storage', asy
     await page.reload();
     await expect(page.getByRole('heading', { name: 'Trie' })).toBeVisible();
     await page.getByRole('button', { name: 'Edit category' }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Prefix Trees');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Prefix Trees');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Prefix Trees' })).toBeVisible();
     expect(page.url()).toBe(detailUrl);

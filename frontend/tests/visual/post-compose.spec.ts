@@ -8,7 +8,7 @@ for (const theme of ['light', 'dark'] as const) {
         }, theme);
         await page.goto('/blog/2/edit');
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await expect(page.getByLabel('Title', { exact: true })).toHaveValue(
+        await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
             'Binary search in Python',
         );
         await expect(page.locator('app-markdown-viewer pre code')).toContainText(

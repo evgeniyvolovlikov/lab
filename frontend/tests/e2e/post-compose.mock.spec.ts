@@ -9,13 +9,22 @@ test('creates a draft, previews Markdown, edits and finds the material through M
     await expect(page).toHaveURL(/\/blog\/new$/);
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('alert')).toContainText('Required fields');
+    await expect(page.locator('#post-title-error')).toHaveText('Required field.');
+    await expect(
+        page.locator('app-field-feedback').filter({ has: page.locator('#post-title') }),
+    ).toHaveAttribute('data-field-invalid', 'true');
 
-    await page.getByLabel('Title', { exact: true }).fill('My first material');
-    await page.getByLabel('Summary', { exact: true }).fill('Created in the mock editor');
-    await page.getByLabel('Category', { exact: true }).selectOption('python');
-    await page.getByLabel('Material type', { exact: true }).selectOption('note');
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('My first material');
+    await expect(page.locator('#post-title-error')).toHaveText('');
+    await page
+        .getByRole('textbox', { name: 'Summary', exact: true })
+        .fill('Created in the mock editor');
+    await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('python');
+    await page.getByRole('combobox', { name: 'Material type', exact: true }).selectOption('note');
     await page.getByLabel('Tags (comma-separated)', { exact: true }).fill('Python, Example');
-    await page.getByLabel('Markdown', { exact: true }).fill('# Example\n\n**Content**');
+    await page
+        .getByRole('textbox', { name: 'Markdown', exact: true })
+        .fill('# Example\n\n**Content**');
     await page.getByRole('button', { name: 'Preview', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Example', exact: true })).toBeVisible();
     await expect(page.locator('app-markdown-viewer strong')).toHaveText('Content');
@@ -29,9 +38,13 @@ test('creates a draft, previews Markdown, edits and finds the material through M
         page.getByRole('heading', { name: 'My first material', exact: true }),
     ).toBeVisible();
     await page.getByRole('link', { name: 'Edit material' }).click();
-    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('My first material');
-    await page.getByLabel('Title', { exact: true }).fill('Edited material');
-    await page.getByLabel('Material status', { exact: true }).selectOption('published');
+    await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
+        'My first material',
+    );
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Edited material');
+    await page
+        .getByRole('combobox', { name: 'Material status', exact: true })
+        .selectOption('published');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Edited material', exact: true })).toBeVisible();
     await page
@@ -45,11 +58,11 @@ test('creates a draft, previews Markdown, edits and finds the material through M
 
 test('warns before discarding unsaved changes in route navigation', async ({ page }) => {
     await page.goto('/blog/new');
-    await page.getByLabel('Title', { exact: true }).fill('Unsaved');
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Unsaved');
     page.once('dialog', (dialog) => dialog.dismiss());
     await page.getByRole('link', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(/\/blog\/new$/);
-    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Unsaved');
+    await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue('Unsaved');
     page.once('dialog', (dialog) => dialog.accept());
     await page.getByRole('link', { name: 'Cancel' }).click();
     await expect(page).toHaveURL(/\/blog$/);
@@ -59,10 +72,12 @@ test('persists creation, archiving, restoring and deletion in the mock database'
     page,
 }) => {
     await page.goto('/blog/new');
-    await page.getByLabel('Title', { exact: true }).fill('Persistent reading note');
-    await page.getByLabel('Summary', { exact: true }).fill('Example of a reading note');
-    await page.getByLabel('Category', { exact: true }).selectOption('books');
-    await page.getByLabel('Markdown', { exact: true }).fill('# Reading notes');
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Persistent reading note');
+    await page
+        .getByRole('textbox', { name: 'Summary', exact: true })
+        .fill('Example of a reading note');
+    await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('books');
+    await page.getByRole('textbox', { name: 'Markdown', exact: true }).fill('# Reading notes');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Persistent reading note' })).toBeVisible();
     const detailUrl = page.url();
@@ -97,25 +112,27 @@ test('creates a blog category inline without losing draft content and persists i
     page,
 }) => {
     await page.goto('/blog/new');
-    await page.getByLabel('Title', { exact: true }).fill('Reading record');
+    await page.getByRole('textbox', { name: 'Title', exact: true }).fill('Reading record');
     await page.getByRole('button', { name: 'New category' }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Reading journal');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Reading journal');
     await page
         .locator('.classification-form')
         .getByRole('button', { name: 'New category' })
         .click();
-    await expect(page.getByLabel('Category', { exact: true }).locator('option:checked')).toHaveText(
-        'Reading journal',
+    await expect(
+        page.getByRole('combobox', { name: 'Category', exact: true }).locator('option:checked'),
+    ).toHaveText('Reading journal');
+    await expect(page.getByRole('textbox', { name: 'Title', exact: true })).toHaveValue(
+        'Reading record',
     );
-    await expect(page.getByLabel('Title', { exact: true })).toHaveValue('Reading record');
-    await page.getByLabel('Summary', { exact: true }).fill('Summary');
-    await page.getByLabel('Markdown', { exact: true }).fill('# Notes');
+    await page.getByRole('textbox', { name: 'Summary', exact: true }).fill('Summary');
+    await page.getByRole('textbox', { name: 'Markdown', exact: true }).fill('# Notes');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Reading record' })).toBeVisible();
     await page.goto('/blog/new');
     await expect(
         page
-            .getByLabel('Category', { exact: true })
+            .getByRole('combobox', { name: 'Category', exact: true })
             .locator('option', { hasText: 'Reading journal' }),
     ).toHaveCount(1);
 });
@@ -124,9 +141,11 @@ test('creates a custom material type and tag, links multiple categories and mana
     page,
 }) => {
     await page.goto('/blog/new');
-    await page.getByLabel('Title', { exact: true }).fill('Personal reading journal');
-    await page.getByLabel('Summary', { exact: true }).fill('My reading notes');
-    await page.getByLabel('Category', { exact: true }).selectOption('books');
+    await page
+        .getByRole('textbox', { name: 'Title', exact: true })
+        .fill('Personal reading journal');
+    await page.getByRole('textbox', { name: 'Summary', exact: true }).fill('My reading notes');
+    await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('books');
     await page.getByText('Additional categories', { exact: true }).click();
     await page.getByRole('checkbox', { name: 'Personal', exact: true }).check();
 
@@ -135,7 +154,7 @@ test('creates a custom material type and tag, links multiple categories and mana
         ['New tag', 'Reading practice'],
     ] as const) {
         await page.getByRole('button', { name: button, exact: true }).click();
-        await page.getByLabel('Name', { exact: true }).fill(name);
+        await page.getByRole('textbox', { name: 'Name', exact: true }).fill(name);
         await page
             .locator('.classification-form')
             .getByRole('button', { name: button, exact: true })
@@ -143,12 +162,14 @@ test('creates a custom material type and tag, links multiple categories and mana
         await expect(page.locator('.classification-form')).toHaveCount(0);
     }
     await expect(
-        page.getByLabel('Material type', { exact: true }).locator('option:checked'),
+        page
+            .getByRole('combobox', { name: 'Material type', exact: true })
+            .locator('option:checked'),
     ).toHaveText('Reading diary');
     await expect(page.getByLabel('Tags (comma-separated)', { exact: true })).toHaveValue(
         'Reading practice',
     );
-    await page.getByLabel('Markdown', { exact: true }).fill('# Notes');
+    await page.getByRole('textbox', { name: 'Markdown', exact: true }).fill('# Notes');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Personal reading journal' })).toBeVisible();
     await page.reload();
@@ -158,13 +179,13 @@ test('creates a custom material type and tag, links multiple categories and mana
         .getByRole('link', { name: 'Knowledge Base' })
         .click();
     await page
-        .getByLabel('Material type', { exact: true })
+        .getByRole('combobox', { name: 'Material type', exact: true })
         .selectOption({ label: 'Reading diary' });
-    await page.getByLabel('Category', { exact: true }).selectOption('personal');
+    await page.getByRole('combobox', { name: 'Category', exact: true }).selectOption('personal');
     await expect(page.getByRole('article')).toHaveCount(1);
     await page.getByRole('button', { name: 'Manage lists' }).click();
     await page.getByRole('button', { name: 'Edit: Reading diary', exact: true }).click();
-    await page.getByLabel('Name', { exact: true }).fill('Book journal');
+    await page.getByRole('textbox', { name: 'Name', exact: true }).fill('Book journal');
     await page
         .locator('.classification-form')
         .getByRole('button', { name: 'Save', exact: true })
