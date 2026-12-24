@@ -1,3 +1,5 @@
+import { safeHttpUrl } from '@shared/lib/http-url';
+
 export const topicTypes = ['algorithm', 'data-structure'] as const;
 export type TopicType = (typeof topicTypes)[number];
 export type MaterialStatus = 'draft' | 'published' | 'archived';
@@ -164,16 +166,7 @@ function ids(value: unknown, mandatory: boolean): boolean {
 export function isSourceUrl(value: unknown): boolean {
     if (!boundedText(value, 2048)) return false;
     if (!value.trim()) return true;
-    try {
-        const url = new URL(value);
-        return (
-            (url.protocol === 'https:' || url.protocol === 'http:') &&
-            !url.username &&
-            !url.password
-        );
-    } catch {
-        return false;
-    }
+    return safeHttpUrl(value) !== null;
 }
 export function isProblemWrite(value: unknown): value is ProblemWrite {
     if (!value || typeof value !== 'object') return false;

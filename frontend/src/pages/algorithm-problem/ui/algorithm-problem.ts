@@ -11,16 +11,13 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router } from '@angular/router';
 
-import { type Observable, catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { type Observable, forkJoin, of, switchMap } from 'rxjs';
 
 import {
-    type AlgorithmCatalog,
     CatalogApi,
-    type ProblemDetail,
     type ProblemWrite,
     type Solution,
     type SolutionWrite,
-    type Topic,
     difficulties,
     isProblemWrite,
     isSolutionWrite,
@@ -29,27 +26,17 @@ import {
     problemStatuses,
 } from '@entities/algorithm-catalog';
 
-import { ApiError } from '@shared/api';
+import { ApiError, loadState, loadingState } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService, type TranslationKey } from '@shared/lib';
-import {
-    Badge,
-    type BreadcrumbItem,
-    Breadcrumbs,
-    Button,
-    FieldFeedback,
-    MarkdownEditor,
-    MarkdownViewer,
-    Select,
-} from '@shared/ui';
-
-interface Ready {
-    readonly kind: 'ready';
-    readonly topic: Topic;
-    readonly catalog: AlgorithmCatalog;
-    readonly detail: ProblemDetail | null;
-}
-type State = Ready | { readonly kind: 'loading' | 'error' | 'not-found' };
+import { safeHttpUrl } from '@shared/lib/http-url';
+import { LanguageService, type TranslationKey } from '@shared/lib/i18n';
+import { Badge } from '@shared/ui/badge';
+import { type BreadcrumbItem, Breadcrumbs } from '@shared/ui/breadcrumbs';
+import { Button } from '@shared/ui/button';
+import { FieldFeedback } from '@shared/ui/field-feedback';
+import { MarkdownEditor } from '@shared/ui/markdown-editor';
+import { MarkdownViewer } from '@shared/ui/markdown-viewer';
+import { Select } from '@shared/ui/select';
 
 function blankProblem(): ProblemWrite {
     return {
@@ -100,6 +87,12 @@ export class AlgorithmProblem {
     private readonly params = toSignal(this.route.paramMap, { requireSync: true });
     protected readonly topicId = computed(() => this.params().get('topicId') ?? '');
     protected readonly id = computed(() => this.params().get('id'));
+    protected readonly sourceUrl = computed(() => {
+        const state = this.state();
+        return state.kind === 'ready'
+            ? safeHttpUrl(state.data.detail?.problem.sourceUrl ?? '')
+            : null;
+    });
     protected readonly topicUrl = computed(() => [
         pageUrl(pageRoutes.algorithms),
         'topics',
@@ -114,35 +107,29 @@ export class AlgorithmProblem {
     protected readonly state = toSignal(
         toObservable(this.request).pipe(
             switchMap(({ topicId, id }) =>
-                forkJoin({
-                    topic: this.api.topic(topicId),
-                    catalog: this.api.list(),
-                    detail: id ? this.api.problem(id) : of(null),
-                }).pipe(
-                    map(({ topic, catalog, detail }): State =>
-                        (detail && !detail.problem.topicIds.includes(topicId)) ||
-                        (!detail && topic.status === 'archived')
-                            ? { kind: 'not-found' }
-                            : { kind: 'ready', topic, catalog, detail },
-                    ),
-                    catchError((error: unknown) =>
-                        of<State>({
-                            kind:
-                                error instanceof ApiError && error.status === 404
-                                    ? 'not-found'
-                                    : 'error',
+                loadState(
+                    () =>
+                        forkJoin({
+                            topic: this.api.topic(topicId),
+                            catalog: this.api.list(),
+                            detail: id ? this.api.problem(id) : of(null),
                         }),
-                    ),
-                    startWith<State>({ kind: 'loading' }),
+                    {
+                        distinguishNotFound: true,
+                        isAvailable: ({ topic, detail }) =>
+                            detail
+                                ? detail.problem.topicIds.includes(topicId)
+                                : topic.status !== 'archived',
+                    },
                 ),
             ),
         ),
-        { initialValue: { kind: 'loading' } as State },
+        { initialValue: loadingState },
     );
     private readonly initial = computed((): ProblemWrite => {
         const s = this.state();
         if (s.kind !== 'ready') return blankProblem();
-        const p = s.detail?.problem;
+        const p = s.data.detail?.problem;
         return p
             ? {
                   title: p.title,
@@ -153,7 +140,11 @@ export class AlgorithmProblem {
                   topicIds: p.topicIds,
                   status: p.status,
               }
-            : { ...blankProblem(), topicIds: [s.topic.id], categoryIds: s.topic.categoryIds };
+            : {
+                  ...blankProblem(),
+                  topicIds: [s.data.topic.id],
+                  categoryIds: s.data.topic.categoryIds,
+              };
     });
     protected readonly value = linkedSignal(() => this.initial());
     protected readonly editing = linkedSignal(() => !this.id());
@@ -192,8 +183,8 @@ export class AlgorithmProblem {
         const s = this.state();
         return s.kind === 'ready'
             ? [
-                  ...s.catalog.topics,
-                  ...(s.catalog.archivedTopics ?? []).filter((t) =>
+                  ...s.data.catalog.topics,
+                  ...(s.data.catalog.archivedTopics ?? []).filter((t) =>
                       this.value().topicIds.includes(t.id),
                   ),
               ]
@@ -229,18 +220,18 @@ export class AlgorithmProblem {
         ];
         if (state.kind === 'ready') {
             const selected = this.route.snapshot.queryParamMap.get('category');
-            const categories = state.catalog.categories.filter((item) =>
-                state.topic.categoryIds.includes(item.id),
+            const categories = state.data.catalog.categories.filter((item) =>
+                state.data.topic.categoryIds.includes(item.id),
             );
             const category = categories.find((item) => item.id === selected) ?? categories[0];
             if (category)
                 items.push({ label: category.name, link: [root, 'categories', category.id] });
-            items.push({ label: state.topic.title, link: this.topicUrl() });
+            items.push({ label: state.data.topic.title, link: this.topicUrl() });
         }
         items.push({
             label:
-                state.kind === 'ready' && state.detail
-                    ? state.detail.problem.title
+                state.kind === 'ready' && state.data.detail
+                    ? state.data.detail.problem.title
                     : this.i18n.translate(
                           this.id() ? 'algorithms.problem.notFound' : 'algorithms.problem.new',
                       ),

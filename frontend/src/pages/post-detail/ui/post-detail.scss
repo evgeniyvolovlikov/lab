@@ -1,16 +1,13 @@
+@use 'mixins/layout';
+
 :host {
-    display: grid;
-    gap: var(--space-4);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-4));
+
     max-inline-size: var(--layout-reading-max);
 }
 
 .navigation {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-3);
+    @include layout.row(var(--space-3), space-between);
 }
 
 .back {
@@ -19,9 +16,8 @@
 }
 
 article {
-    display: grid;
-    gap: var(--space-6);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-6));
+
     overflow-wrap: anywhere;
 }
 
@@ -34,10 +30,8 @@ header {
 
 .metadata,
 .tags {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    @include layout.row(var(--space-2));
+
     font-size: var(--font-size-sm);
 }
 
@@ -48,8 +42,5 @@ header {
 }
 
 .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    @include layout.row(var(--space-2));
 }

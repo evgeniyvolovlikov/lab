@@ -15,8 +15,9 @@ pnpm install --frozen-lockfile
 pnpm start:mock
 ```
 
-Open http://localhost:4200. Mock mode intercepts the infrastructure health endpoint; `pnpm start`
-uses the development API proxy to the future Python server at port 8000.
+Open http://localhost:4200. Mock mode supplies the knowledge base, algorithms and vacancies through
+MSW with local IndexedDB persistence; `pnpm start` uses the development API proxy to the future
+Python server at port 8000.
 
 ## Configuration
 
@@ -59,8 +60,8 @@ artifacts.
 
 `src/shared/config/` contains typed environment values, while `config/proxy.conf.json` forwards real
 development requests. `ApiClient` uses Angular HttpClient and normalizes API transport errors. The
-only preliminary MSW route is `GET /api/health`; feature handlers will be introduced with their
-contracts.
+mock handlers include health, knowledge base, algorithm catalog and jobs. See the
+[architecture guide](../docs/architecture/README.md) and domain contracts in `docs/`.
 
 ## Cross-browser and visual tests
 
@@ -92,7 +93,8 @@ worker or fixtures.
   view). Response: items, total, page, pageSize.
 - `GET /api/posts/filters`: unique categories (id/title) and tags (strings).
 - Material type, category, tags and status are independent dimensions. The All view excludes
-  archived posts. Published means ready; the application is still private.
+  archived posts. Published means ready; the demo does not publish to the internet. Real
+  authentication is not yet implemented.
 - Filters and page are encoded in the URL. Changing a filter resets the page; requests are cancelled
   when the query changes. Search is submitted explicitly.
 - The UI is translated into English, Russian and Simplified Chinese. Mock post content and category

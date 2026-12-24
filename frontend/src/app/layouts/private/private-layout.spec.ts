@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 
-import { ThemeService } from '@shared/lib';
+import { ThemeService } from '@shared/lib/theme';
 
 import { PrivateLayout } from './private-layout';
 
@@ -105,6 +105,28 @@ describe('PrivateLayout', () => {
         media.dispatchEvent(Object.assign(new Event('change'), { matches: true }));
         fixture.detectChanges();
         expect(root.classList.contains('sidebar-expanded')).toBe(false);
+    });
+
+    it('dismisses the mobile overlay and restores the sidebar toggle focus', () => {
+        createLayout(true);
+        const root = fixture.nativeElement as HTMLElement;
+        toggle().click();
+        fixture.detectChanges();
+        expect(root.querySelector('main')?.hasAttribute('inert')).toBe(true);
+        root.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+        fixture.detectChanges();
+        expect(root.querySelector('main')?.hasAttribute('inert')).toBe(false);
+        expect(toggle().getAttribute('aria-expanded')).toBe('false');
+        expect(document.activeElement).toBe(toggle());
+
+        toggle().click();
+        fixture.detectChanges();
+        const dismiss = root.querySelector<HTMLButtonElement>('.sidebar-dismiss');
+        expect(dismiss).not.toBeNull();
+        dismiss?.click();
+        fixture.detectChanges();
+        expect(root.querySelector('.sidebar-dismiss')).toBeNull();
+        expect(toggle().getAttribute('aria-expanded')).toBe('false');
     });
 
     it('restores the saved language in the selector and switches on change', () => {

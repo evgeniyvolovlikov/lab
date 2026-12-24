@@ -10,7 +10,7 @@
     <p role="alert">{{ i18n.translate(message) }}</p>
 }
 @let result = state();
-@switch (result.status) {
+@switch (result.kind) {
     @case ("loading") {
         <p role="status">{{ i18n.translate("blog.loading") }}</p>
     }
@@ -181,7 +181,7 @@
                     </button>
                 </div>
             </form>
-        } @else if (result.topic; as topic) {
+        } @else if (result.data.topic; as topic) {
             <div class="heading">
                 <h1>{{ topic.title }}</h1>
                 <div class="actions">

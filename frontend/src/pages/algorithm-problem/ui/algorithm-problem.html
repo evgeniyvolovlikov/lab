@@ -120,7 +120,7 @@
                     </button>
                 </div>
             </form>
-        } @else if (result.detail; as detail) {
+        } @else if (result.data.detail; as detail) {
             <div class="heading">
                 <h1>{{ detail.problem.title }}</h1>
                 <div class="actions">
@@ -151,10 +151,10 @@
                 <h2>{{ i18n.translate("algorithms.problem.description") }}</h2>
                 <app-markdown-viewer [source]="detail.problem.description" />
             </section>
-            @if (detail.problem.sourceUrl) {
+            @if (sourceUrl(); as url) {
                 <p>
                     <a
-                        [href]="detail.problem.sourceUrl"
+                        [href]="url"
                         target="_blank"
                         rel="noopener noreferrer"
                         >{{ i18n.translate("algorithms.problem.source") }}</a

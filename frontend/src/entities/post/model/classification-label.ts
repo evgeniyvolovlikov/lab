@@ -1,4 +1,4 @@
-import type { LanguageService } from '@shared/lib';
+import type { LanguageService } from '@shared/lib/i18n';
 
 import { type PostClassification, type PostSummary, postTypes } from './post';
 

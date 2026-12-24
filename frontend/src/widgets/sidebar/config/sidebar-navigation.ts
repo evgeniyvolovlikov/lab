@@ -1,6 +1,6 @@
 import { pageRoutes, pageUrl } from '@shared/config';
-import type { TranslationKey } from '@shared/lib';
-import type { IconName } from '@shared/ui';
+import type { TranslationKey } from '@shared/lib/i18n';
+import type { IconName } from '@shared/ui/icon';
 
 interface SidebarItem {
     readonly path: string;

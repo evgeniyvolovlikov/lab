@@ -2,7 +2,7 @@ import { Injectable, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
-import { LanguageService, type TranslationKey, isTranslationKey } from '@shared/lib';
+import { LanguageService, type TranslationKey, isTranslationKey } from '@shared/lib/i18n';
 
 @Injectable()
 export class LabTitleStrategy extends TitleStrategy {

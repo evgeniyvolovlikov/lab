@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
-import { LanguageService } from '@shared/lib';
-import { Link } from '@shared/ui';
+import { LanguageService } from '@shared/lib/i18n';
+import { Link } from '@shared/ui/link';
 
 import { sidebarNavigation } from '../config/sidebar-navigation';
 

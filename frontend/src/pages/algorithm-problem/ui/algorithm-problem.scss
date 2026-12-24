@@ -1,3 +1,4 @@
+@use 'mixins/layout';
 @use 'mixins/field';
 
 :host,
@@ -6,9 +7,7 @@ fieldset,
 section,
 article,
 .field {
-    display: grid;
-    gap: var(--space-3);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-3));
 }
 
 :host {
@@ -22,10 +21,7 @@ article,
 
 .heading,
 .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    @include layout.row(var(--space-2));
 }
 
 .heading {
@@ -34,15 +30,11 @@ article,
 
 .metadata,
 .choices {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
-    gap: var(--space-3);
+    @include layout.responsive-grid(12rem, var(--space-3));
 }
 
 fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
+    @include layout.fieldset-reset;
 }
 
 .choices,

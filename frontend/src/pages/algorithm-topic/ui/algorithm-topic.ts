@@ -11,10 +11,9 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import {
-    type AlgorithmCatalog,
     CatalogApi,
     type Topic,
     type TopicWrite,
@@ -23,28 +22,17 @@ import {
     topicTypes,
 } from '@entities/algorithm-catalog';
 
-import { ApiError } from '@shared/api';
+import { ApiError, loadState, loadingState } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService, type TranslationKey } from '@shared/lib';
-import {
-    Badge,
-    type BreadcrumbItem,
-    Breadcrumbs,
-    Button,
-    FieldFeedback,
-    MarkdownEditor,
-    MarkdownViewer,
-    Select,
-    Textarea,
-} from '@shared/ui';
-
-type TopicState =
-    | { readonly status: 'loading' | 'not-found' | 'error' }
-    | {
-          readonly status: 'ready';
-          readonly catalog: AlgorithmCatalog;
-          readonly topic: Topic | null;
-      };
+import { LanguageService, type TranslationKey } from '@shared/lib/i18n';
+import { Badge } from '@shared/ui/badge';
+import { type BreadcrumbItem, Breadcrumbs } from '@shared/ui/breadcrumbs';
+import { Button } from '@shared/ui/button';
+import { FieldFeedback } from '@shared/ui/field-feedback';
+import { MarkdownEditor } from '@shared/ui/markdown-editor';
+import { MarkdownViewer } from '@shared/ui/markdown-viewer';
+import { Select } from '@shared/ui/select';
+import { Textarea } from '@shared/ui/textarea';
 
 function formValue(topic: Topic | null, categoryIds: readonly string[] = []): TopicWrite {
     return {
@@ -96,36 +84,29 @@ export class AlgorithmTopic {
     protected readonly state = toSignal(
         toObservable(this.request).pipe(
             switchMap(({ id }) =>
-                forkJoin({
-                    catalog: this.api.list(),
-                    topic: id ? this.api.topic(id) : of(null),
-                }).pipe(
-                    map(({ catalog, topic }): TopicState => ({ status: 'ready', catalog, topic })),
-                    catchError((error: unknown) =>
-                        of<TopicState>({
-                            status:
-                                error instanceof ApiError && error.kind === 'not-found'
-                                    ? 'not-found'
-                                    : 'error',
+                loadState(
+                    () =>
+                        forkJoin({
+                            catalog: this.api.list(),
+                            topic: id ? this.api.topic(id) : of(null),
                         }),
-                    ),
-                    startWith<TopicState>({ status: 'loading' }),
+                    { distinguishNotFound: true },
                 ),
             ),
         ),
-        { initialValue: { status: 'loading' } as TopicState },
+        { initialValue: loadingState },
     );
 
     protected readonly categories = computed(() => {
         const state = this.state();
-        return state.status === 'ready' ? state.catalog.categories : [];
+        return state.kind === 'ready' ? state.data.catalog.categories : [];
     });
     private readonly initial = computed(() => {
         const state = this.state();
-        return state.status === 'ready'
+        return state.kind === 'ready'
             ? formValue(
-                  state.topic,
-                  state.catalog.categories
+                  state.data.topic,
+                  state.data.catalog.categories
                       .filter((c) => c.id === this.selectedCategory)
                       .map((c) => c.id),
               )
@@ -178,17 +159,20 @@ export class AlgorithmTopic {
     );
     protected readonly relatedCategories = computed(() => {
         const state = this.state();
-        return state.status === 'ready'
-            ? state.catalog.categories.filter((category) =>
-                  state.topic?.categoryIds.includes(category.id),
+        return state.kind === 'ready'
+            ? state.data.catalog.categories.filter((category) =>
+                  state.data.topic?.categoryIds.includes(category.id),
               )
             : [];
     });
     protected readonly relatedProblems = computed(() => {
         const state = this.state();
-        return state.status === 'ready'
-            ? [...state.catalog.problems, ...(state.catalog.archivedProblems ?? [])].filter(
-                  (problem) => !!state.topic && problem.topicIds.includes(state.topic.id),
+        return state.kind === 'ready'
+            ? [
+                  ...state.data.catalog.problems,
+                  ...(state.data.catalog.archivedProblems ?? []),
+              ].filter(
+                  (problem) => !!state.data.topic && problem.topicIds.includes(state.data.topic.id),
               )
             : [];
     });
@@ -201,7 +185,7 @@ export class AlgorithmTopic {
     );
     protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => {
         const state = this.state();
-        const topic = state.status === 'ready' ? state.topic : null;
+        const topic = state.kind === 'ready' ? state.data.topic : null;
         const category =
             this.categories().find(
                 (item) =>

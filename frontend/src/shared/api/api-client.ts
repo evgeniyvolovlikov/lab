@@ -25,10 +25,8 @@ export class ApiClient {
     private readonly baseUrl = inject(API_BASE_URL);
 
     request<T>(method: ApiMethod, path: string, options: ApiOptions = {}): Observable<T> {
-        // Only API-relative paths are accepted; external URLs belong to a separate client.
-        if (!path.startsWith('/') || path.startsWith('//') || path.includes('\\')) {
-            throw new Error('Expected an API-relative path starting with /');
-        }
+        // Prevent URL normalization from escaping the configured API prefix.
+        assertApiPath(path);
         const url = this.baseUrl.replace(/\/$/, '') + path;
 
         return this.http.request<T>(method, url, {
@@ -36,5 +34,21 @@ export class ApiClient {
             params: options.params,
             context: new HttpContext().set(API_REQUEST, true),
         });
+    }
+}
+
+function assertApiPath(path: string): void {
+    const invalid = (): never => {
+        throw new Error('Expected an API-relative path starting with /');
+    };
+    if (!path.startsWith('/') || path.startsWith('//') || /[?#\\\s]/u.test(path)) invalid();
+    for (const segment of path.slice(1).split('/')) {
+        let decoded: string;
+        try {
+            decoded = decodeURIComponent(segment);
+        } catch {
+            throw new Error('Expected an API-relative path starting with /');
+        }
+        if (decoded === '.' || decoded === '..' || /[/\\?#\p{Cc}]/u.test(decoded)) invalid();
     }
 }

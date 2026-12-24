@@ -5,7 +5,7 @@ import { Title } from '@angular/platform-browser';
 import { Router, TitleStrategy, provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 
-import { LanguageService } from '@shared/lib';
+import { LanguageService } from '@shared/lib/i18n';
 
 import { routes } from './app.routes';
 import { LabTitleStrategy } from './lab-title.strategy';

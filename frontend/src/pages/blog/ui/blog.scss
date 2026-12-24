@@ -1,24 +1,18 @@
+@use 'mixins/layout';
 @use 'mixins/field';
 
 :host {
-    display: grid;
-    gap: var(--space-4);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-4));
+
     max-inline-size: var(--layout-content-max);
 }
 
 .heading {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: var(--space-2);
+    @include layout.row(var(--space-2), space-between);
 }
 
 .filters {
-    display: grid;
-    gap: var(--space-2);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-2));
 }
 
 .search-label {
@@ -30,6 +24,10 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
+
+    @media (width < 360px) {
+        flex-wrap: wrap;
+    }
 }
 
 input {
@@ -51,21 +49,17 @@ input {
 
     button {
         flex-shrink: 0;
-        white-space: nowrap;
+        max-inline-size: 100%;
+        overflow-wrap: anywhere;
     }
 }
 
 .feedback {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-3);
+    @include layout.row(var(--space-3));
 }
 
 section {
-    display: grid;
-    gap: var(--space-3);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-3));
 }
 
 .results {

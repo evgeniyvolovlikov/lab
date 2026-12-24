@@ -27,8 +27,12 @@ import {
 } from '@entities/post';
 
 import { ApiError } from '@shared/api';
-import { LanguageService, type TranslationKey } from '@shared/lib';
-import { Button, Dialog, FieldFeedback, Icon, type TabItem, Tabs } from '@shared/ui';
+import { LanguageService, type TranslationKey } from '@shared/lib/i18n';
+import { Button } from '@shared/ui/button';
+import { Dialog } from '@shared/ui/dialog';
+import { FieldFeedback } from '@shared/ui/field-feedback';
+import { Icon } from '@shared/ui/icon';
+import { type TabItem, Tabs } from '@shared/ui/tabs';
 
 export interface ClassificationCreated {
     readonly kind: ClassificationKind;

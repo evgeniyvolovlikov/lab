@@ -68,3 +68,12 @@ main {
     padding: var(--layout-gutter);
     overflow: auto;
 }
+
+.sidebar-dismiss {
+    position: absolute;
+    inset: var(--layout-header-min-height) 0 0;
+    z-index: calc(var(--z-overlay) - 1);
+    padding: 0;
+    border: 0;
+    background: transparent;
+}

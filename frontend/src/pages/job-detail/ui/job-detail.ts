@@ -11,7 +11,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute } from '@angular/router';
 
-import { type Observable, catchError, map, of, startWith, switchMap } from 'rxjs';
+import { type Observable, map, switchMap } from 'rxjs';
 
 import {
     type ApplicationStatus,
@@ -19,28 +19,20 @@ import {
     JobApi,
     type TrackingWrite,
     type Vacancy,
-    type JobDetail as VacancyDetail,
     applicationStatuses,
     formatJobSalary,
     safeJobUrl,
 } from '@entities/vacancy';
 
-import { ApiError } from '@shared/api';
+import { loadState, loadingState } from '@shared/api';
 import { environment, pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService } from '@shared/lib';
-import {
-    Badge,
-    type BreadcrumbItem,
-    Breadcrumbs,
-    Button,
-    FieldFeedback,
-    Select,
-    Textarea,
-} from '@shared/ui';
-
-type State =
-    | { readonly kind: 'loading' | 'error' | 'not-found' }
-    | { readonly kind: 'ready'; readonly data: VacancyDetail };
+import { LanguageService } from '@shared/lib/i18n';
+import { Badge } from '@shared/ui/badge';
+import { type BreadcrumbItem, Breadcrumbs } from '@shared/ui/breadcrumbs';
+import { Button } from '@shared/ui/button';
+import { FieldFeedback } from '@shared/ui/field-feedback';
+import { Select } from '@shared/ui/select';
+import { Textarea } from '@shared/ui/textarea';
 
 @Component({
     selector: 'app-job-detail',
@@ -64,21 +56,10 @@ export class JobDetail {
     protected readonly state = toSignal(
         toObservable(this.request).pipe(
             switchMap(({ id }) =>
-                this.api.detail(id).pipe(
-                    map((data): State => ({ kind: 'ready', data })),
-                    catchError((error: unknown) =>
-                        of<State>({
-                            kind:
-                                error instanceof ApiError && error.status === 404
-                                    ? 'not-found'
-                                    : 'error',
-                        }),
-                    ),
-                    startWith<State>({ kind: 'loading' }),
-                ),
+                loadState(() => this.api.detail(id), { distinguishNotFound: true }),
             ),
         ),
-        { initialValue: { kind: 'loading' } as State },
+        { initialValue: loadingState },
     );
 
     protected readonly vacancy = computed(() => {

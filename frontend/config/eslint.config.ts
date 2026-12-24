@@ -47,14 +47,18 @@ export default defineConfig([
             ],
             '@typescript-eslint/no-explicit-any': 'warn',
             'no-console': ['error', { allow: ['warn', 'error'] }],
-            // Shared has no slices: its segment barrels are the external public APIs.
+            // Shared UI/lib expose a separate API per component/library. Other segments expose their root.
             'no-restricted-imports': [
                 'error',
                 {
+                    paths: [
+                        { name: '@shared/ui', message: 'Import the individual UI component API.' },
+                        { name: '@shared/lib', message: 'Import the individual library API.' },
+                    ],
                     patterns: [
                         {
-                            group: ['@shared/*/**'],
-                            message: 'Import shared modules through the segment public API.',
+                            regex: '^@shared/(?:ui|lib)/[^/]+/.+|^@shared/(?!ui/|lib/)[^/]+/.+',
+                            message: 'Import shared modules through their public API.',
                         },
                     ],
                 },
@@ -71,10 +75,13 @@ export default defineConfig([
                 'pages',
                 { name: 'app', hasSlices: false },
             ],
-            layersSlices: { allowTypeImports: true },
+            layersSlices: { allowTypeImports: false },
             // Segment-level validation also checks relative paths within slices.
             // Relative imports remain governed by absolute-relative and layers-slices.
-            publicApi: { level: 'segments', ignoreImports: ['[.]/**', '../**'] },
+            publicApi: {
+                level: 'segments',
+                ignoreImports: ['[.]/**', '../**', '@shared/ui/*', '@shared/lib/*'],
+            },
             sortImports: false,
         }),
         files: ['src/**/*.ts'],

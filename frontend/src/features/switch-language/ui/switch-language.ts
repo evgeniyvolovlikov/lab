@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { LanguageService, languages } from '@shared/lib';
-import { Icon } from '@shared/ui';
+import { LanguageService, languages } from '@shared/lib/i18n';
+import { Icon } from '@shared/ui/icon';
 
 @Component({
     selector: 'app-switch-language',

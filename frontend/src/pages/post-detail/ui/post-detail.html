@@ -1,7 +1,7 @@
 <div class="navigation">
     <app-breadcrumbs [items]="breadcrumbs()" />
     @let current = result();
-    @if (current.status === "success") {
+    @if (current.kind === "ready") {
         <div class="actions">
             <a
                 [routerLink]="['edit']"
@@ -31,8 +31,8 @@
     <p role="alert">{{ i18n.translate("blog.action.error") }}</p>
 }
 @let state = result();
-@switch (state.status) {
-    @case ("success") {
+@switch (state.kind) {
+    @case ("ready") {
         <article>
             <header>
                 <div class="metadata">

@@ -23,15 +23,12 @@ import {
     postLimits,
 } from '@entities/post';
 
-import { LanguageService } from '@shared/lib';
-import {
-    Button,
-    FieldFeedback,
-    MarkdownEditor,
-    Select,
-    type SelectOption,
-    Textarea,
-} from '@shared/ui';
+import { LanguageService } from '@shared/lib/i18n';
+import { Button } from '@shared/ui/button';
+import { FieldFeedback } from '@shared/ui/field-feedback';
+import { MarkdownEditor } from '@shared/ui/markdown-editor';
+import { Select, type SelectOption } from '@shared/ui/select';
+import { Textarea } from '@shared/ui/textarea';
 
 export interface PostEditorValue {
     title: string;

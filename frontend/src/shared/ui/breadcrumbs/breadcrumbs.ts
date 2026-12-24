@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { LanguageService } from '../../lib';
+import { LanguageService } from '../../lib/i18n';
 
 export interface BreadcrumbItem {
     readonly label: string;

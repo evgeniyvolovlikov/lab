@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
-import { LanguageService, type TranslationKey } from '../../lib';
+import { LanguageService, type TranslationKey } from '../../lib/i18n';
 
 interface ValidationState {
     readonly invalid: () => boolean;
