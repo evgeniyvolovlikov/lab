@@ -34,7 +34,10 @@ test('creates a draft, previews Markdown, edits and finds the material through M
     await page.getByLabel('Material status', { exact: true }).selectOption('published');
     await page.getByRole('button', { name: 'Save', exact: true }).click();
     await expect(page.getByRole('heading', { name: 'Edited material', exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'Back to knowledge base' }).click();
+    await page
+        .getByRole('navigation', { name: 'Breadcrumbs' })
+        .getByRole('link', { name: 'Knowledge Base' })
+        .click();
     await page.getByRole('searchbox').fill('Edited material');
     await page.getByRole('button', { name: 'Search', exact: true }).click();
     await expect(page.getByRole('link', { name: 'Edited material' })).toBeVisible();
@@ -69,7 +72,10 @@ test('persists creation, archiving, restoring and deletion in the mock database'
     await expect(page.getByRole('button', { name: 'Restore as draft' })).toBeVisible();
     await page.reload();
     await expect(page.getByRole('button', { name: 'Restore as draft' })).toBeVisible();
-    await page.getByRole('link', { name: 'Back to knowledge base' }).click();
+    await page
+        .getByRole('navigation', { name: 'Breadcrumbs' })
+        .getByRole('link', { name: 'Knowledge Base' })
+        .click();
     await page.getByRole('tab', { name: 'Archive' }).click();
     await expect(page.getByRole('link', { name: 'Persistent reading note' })).toBeVisible();
     await page.getByRole('link', { name: 'Persistent reading note' }).click();
@@ -147,7 +153,10 @@ test('creates a custom material type and tag, links multiple categories and mana
     await expect(page.getByRole('heading', { name: 'Personal reading journal' })).toBeVisible();
     await page.reload();
     await expect(page.getByText('Reading diary', { exact: true })).toBeVisible();
-    await page.getByRole('link', { name: 'Back to knowledge base' }).click();
+    await page
+        .getByRole('navigation', { name: 'Breadcrumbs' })
+        .getByRole('link', { name: 'Knowledge Base' })
+        .click();
     await page
         .getByLabel('Material type', { exact: true })
         .selectOption({ label: 'Reading diary' });

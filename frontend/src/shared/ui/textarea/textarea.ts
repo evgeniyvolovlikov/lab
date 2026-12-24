@@ -26,6 +26,7 @@ export class Textarea implements FormValueControl<string> {
     readonly required = input(false);
     readonly readonly = input(false);
     readonly invalid = input(false);
+    readonly describedBy = input<string | null>(null);
     readonly touch = output<void>();
     private readonly field = viewChild.required<ElementRef<HTMLTextAreaElement>>('field');
 

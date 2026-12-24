@@ -92,7 +92,22 @@ describe('Post compose page', () => {
         submit();
         expect(harness.routeNativeElement?.textContent).toContain('Required fields');
         http.expectNone('/api/posts');
+        expect(
+            harness.routeNativeElement?.querySelector('#post-title-error')?.textContent?.trim(),
+        ).toBe('Required field.');
+        expect(
+            harness.routeNativeElement
+                ?.querySelector('#post-title')
+                ?.closest('app-field-feedback')
+                ?.getAttribute('data-field-invalid'),
+        ).toBe('true');
+        expect(
+            harness.routeNativeElement?.querySelector('app-breadcrumbs a')?.getAttribute('href'),
+        ).toBe('/blog?type=note');
         fill('post-title', ' New title ');
+        expect(
+            harness.routeNativeElement?.querySelector('#post-title-error')?.textContent?.trim(),
+        ).toBe('');
         fill('post-excerpt', 'Summary');
         fill('post-category', 'python');
         fill('post-tags', 'Python, Python, Notes');

@@ -54,6 +54,7 @@ export class MarkdownEditor implements FormValueControl<string> {
     readonly disabled = input(false);
     readonly required = input(false);
     readonly invalid = input(false);
+    readonly describedBy = input<string | null>(null);
     readonly touch = output<void>();
     protected readonly i18n = inject(LanguageService);
     protected readonly mode = signal<EditorMode>('split');

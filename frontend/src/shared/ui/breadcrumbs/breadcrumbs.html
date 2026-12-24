@@ -1,0 +1,18 @@
+<nav [attr.aria-label]="i18n.translate('navigation.breadcrumbs')">
+    <ol>
+        @for (item of items(); track $index; let last = $last) {
+            <li>
+                @if (last) {
+                    <span aria-current="location">{{ item.label }}</span>
+                } @else if (item.link) {
+                    <a
+                        [routerLink]="item.link"
+                        queryParamsHandling="preserve"
+                        >{{ item.label }}</a
+                    >
+                    <span aria-hidden="true">/</span>
+                }
+            </li>
+        }
+    </ol>
+</nav>

@@ -28,7 +28,7 @@ import {
 
 import { ApiError } from '@shared/api';
 import { LanguageService, type TranslationKey } from '@shared/lib';
-import { Button, Dialog, Icon, type TabItem, Tabs } from '@shared/ui';
+import { Button, Dialog, FieldFeedback, Icon, type TabItem, Tabs } from '@shared/ui';
 
 export interface ClassificationCreated {
     readonly kind: ClassificationKind;
@@ -37,7 +37,7 @@ export interface ClassificationCreated {
 
 @Component({
     selector: 'app-post-classification-manager',
-    imports: [Button, Dialog, FormField, Icon, NgTemplateOutlet, Tabs],
+    imports: [FieldFeedback, Button, Dialog, FormField, Icon, NgTemplateOutlet, Tabs],
     templateUrl: './post-classification-manager.html',
     styleUrl: './post-classification-manager.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -64,7 +64,13 @@ export class PostClassificationManager {
         required(path.title);
         maxLength(path.title, 80);
         validate(path.title, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
+        validate(path.title, ({ value }) =>
+            this.editing()?.kind === 'tags' && (value().trim().length > 40 || value().includes(','))
+                ? { kind: 'tags' }
+                : null,
+        );
     });
+    protected readonly submitted = signal(false);
     protected readonly pending = signal(false);
     protected readonly error = signal<TranslationKey | null>(null);
     protected readonly groups = computed<Record<ClassificationKind, readonly PostClassification[]>>(
@@ -115,6 +121,7 @@ export class PostClassificationManager {
     }
 
     protected begin(kind: ClassificationKind, item?: PostClassification): void {
+        this.submitted.set(false);
         this.editing.set({ kind, id: item?.id });
         this.name.set({ title: item ? this.label(item) : '' });
         this.error.set(null);
@@ -130,6 +137,7 @@ export class PostClassificationManager {
         event.preventDefault();
         const edit = this.editing();
         if (!edit || this.pending() || this.disabled()) return;
+        this.submitted.set(true);
         const title = this.name().title.trim();
         if (
             this.fields().invalid() ||

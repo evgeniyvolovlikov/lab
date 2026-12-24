@@ -24,7 +24,14 @@ import {
 } from '@entities/post';
 
 import { LanguageService } from '@shared/lib';
-import { Button, MarkdownEditor, Select, type SelectOption, Textarea } from '@shared/ui';
+import {
+    Button,
+    FieldFeedback,
+    MarkdownEditor,
+    Select,
+    type SelectOption,
+    Textarea,
+} from '@shared/ui';
 
 export interface PostEditorValue {
     title: string;
@@ -39,7 +46,7 @@ export interface PostEditorValue {
 
 @Component({
     selector: 'app-post-editor',
-    imports: [Button, FormField, MarkdownEditor, Select, Textarea],
+    imports: [FieldFeedback, Button, FormField, MarkdownEditor, Select, Textarea],
     templateUrl: './post-editor.html',
     styleUrl: './post-editor.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -66,6 +73,7 @@ export class PostEditor {
         validate(path.content, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
         required(path.categoryId);
         required(path.type);
+        required(path.status);
         maxLength(path.tags, postLimits.tagInput);
         validate(path.tags, ({ value }) => {
             const tags = parseTags(value());

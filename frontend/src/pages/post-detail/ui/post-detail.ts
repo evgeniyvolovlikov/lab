@@ -23,7 +23,7 @@ import {
 import { ApiError } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService } from '@shared/lib';
-import { Badge, Button, MarkdownViewer } from '@shared/ui';
+import { Badge, type BreadcrumbItem, Breadcrumbs, Button, MarkdownViewer } from '@shared/ui';
 
 type DetailState =
     | { readonly status: 'loading' | 'not-found' | 'error' }
@@ -31,7 +31,7 @@ type DetailState =
 
 @Component({
     selector: 'app-post-detail',
-    imports: [Badge, Button, DatePipe, MarkdownViewer, RouterLink],
+    imports: [Breadcrumbs, Badge, Button, DatePipe, MarkdownViewer, RouterLink],
     templateUrl: './post-detail.html',
     styleUrl: './post-detail.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -52,6 +52,18 @@ export class PostDetail {
 
     protected readonly i18n = inject(LanguageService);
     protected readonly listUrl = pageUrl(pageRoutes.blog);
+    protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => {
+        const state = this.result();
+        return [
+            { label: this.i18n.translate('page.blog'), link: this.listUrl },
+            {
+                label:
+                    state.status === 'success'
+                        ? state.data.title
+                        : this.i18n.translate('page.postDetail'),
+            },
+        ];
+    });
     protected readonly result = toSignal(
         toObservable(this.request).pipe(
             switchMap(({ id }) =>

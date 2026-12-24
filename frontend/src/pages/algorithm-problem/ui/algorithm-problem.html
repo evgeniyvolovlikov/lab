@@ -1,8 +1,4 @@
-<a
-    [routerLink]="topicUrl()"
-    queryParamsHandling="preserve"
-    >{{ i18n.translate("algorithms.problem.back") }}</a
->
+<app-breadcrumbs [items]="breadcrumbs()" />
 @if (error(); as message) {
     <p role="alert">{{ i18n.translate(message) }}</p>
 }
@@ -26,7 +22,6 @@
         </div>
     }
     @case ("ready") {
-        <p>{{ result.topic.title }}</p>
         @if (editing()) {
             <h1>{{ i18n.translate(id() ? "algorithms.problem.edit" : "algorithms.problem.new") }}</h1>
             <form
@@ -34,31 +29,53 @@
                 (submit)="save($event)"
             >
                 <fieldset [disabled]="pending()">
-                    <label for="problem-title">{{ i18n.translate("blog.editor.title") }}</label>
-                    <input
-                        id="problem-title"
-                        [formField]="fields.title"
-                    />
+                    <p>{{ i18n.translate("validation.legend") }}</p>
+                    <app-field-feedback
+                        [field]="fields.title"
+                        inputId="problem-title"
+                        [submitted]="submitted()"
+                        ><label for="problem-title"
+                            >{{ i18n.translate("blog.editor.title") }} <span aria-hidden="true">*</span></label
+                        ><input
+                            id="problem-title"
+                            aria-describedby="problem-title-error"
+                            [formField]="fields.title"
+                    /></app-field-feedback>
                     <div class="metadata">
-                        <app-select
+                        <app-field-feedback
+                            [field]="fields.difficulty"
                             inputId="problem-difficulty"
-                            [label]="i18n.translate('algorithms.problem.difficulty')"
-                            [options]="difficultyOptions()"
-                            [formField]="fields.difficulty"
-                        />
-                        <app-select
+                            [submitted]="submitted()"
+                            ><app-select
+                                inputId="problem-difficulty"
+                                describedBy="problem-difficulty-error"
+                                [label]="i18n.translate('algorithms.problem.difficulty')"
+                                [options]="difficultyOptions()"
+                                [formField]="fields.difficulty"
+                        /></app-field-feedback>
+                        <app-field-feedback
+                            [field]="fields.status"
                             inputId="problem-status"
-                            [label]="i18n.translate('blog.status.label')"
-                            [options]="problemStatusOptions()"
-                            [formField]="fields.status"
-                        />
+                            [submitted]="submitted()"
+                            ><app-select
+                                inputId="problem-status"
+                                describedBy="problem-status-error"
+                                [label]="i18n.translate('blog.status.label')"
+                                [options]="problemStatusOptions()"
+                                [formField]="fields.status"
+                        /></app-field-feedback>
                     </div>
-                    <label for="problem-source">{{ i18n.translate("algorithms.problem.source") }}</label>
-                    <input
-                        id="problem-source"
-                        type="url"
-                        [formField]="fields.sourceUrl"
-                    />
+                    <app-field-feedback
+                        [field]="fields.sourceUrl"
+                        inputId="problem-source"
+                        [submitted]="submitted()"
+                        ><label for="problem-source">{{ i18n.translate("algorithms.problem.source") }}</label
+                        ><input
+                            id="problem-source"
+                            aria-describedby="problem-source-error"
+                            type="url"
+                            [formField]="fields.sourceUrl"
+                    /></app-field-feedback>
                     <fieldset class="choices">
                         <legend>{{ i18n.translate("algorithms.problem.topics") }}</legend>
                         @for (topic of availableTopics(); track topic.id) {
@@ -72,11 +89,16 @@
                             >
                         }
                     </fieldset>
-                    <app-markdown-editor
+                    <app-field-feedback
+                        [field]="fields.description"
                         inputId="problem-description"
-                        [label]="i18n.translate('algorithms.problem.description')"
-                        [formField]="fields.description"
-                    />
+                        [submitted]="submitted()"
+                        ><app-markdown-editor
+                            inputId="problem-description"
+                            describedBy="problem-description-error"
+                            [label]="i18n.translate('algorithms.problem.description')"
+                            [formField]="fields.description"
+                    /></app-field-feedback>
                 </fieldset>
                 <div class="actions">
                     @if (id()) {
@@ -159,53 +181,95 @@
                             {{ i18n.translate(solutionId() ? "algorithms.solution.edit" : "algorithms.solution.new") }}
                         </h3>
                         <fieldset [disabled]="pending()">
-                            <label for="solution-title">{{ i18n.translate("blog.editor.title") }}</label><input
-                                id="solution-title"
-                                [formField]="solutionFields.title"
-                            />
-                            <app-select
+                            <p>{{ i18n.translate("validation.legend") }}</p>
+                            <app-field-feedback
+                                [field]="solutionFields.title"
+                                inputId="solution-title"
+                                [submitted]="solutionSubmitted()"
+                                ><label for="solution-title"
+                                    >{{ i18n.translate("blog.editor.title") }} <span aria-hidden="true">*</span></label
+                                ><input
+                                    id="solution-title"
+                                    aria-describedby="solution-title-error"
+                                    [formField]="solutionFields.title"
+                            /></app-field-feedback>
+                            <app-field-feedback
+                                [field]="solutionFields.status"
                                 inputId="solution-status"
-                                [label]="i18n.translate('blog.status.label')"
-                                [options]="solutionStatusOptions()"
-                                [formField]="solutionFields.status"
-                            />
-                            <app-markdown-editor
+                                [submitted]="solutionSubmitted()"
+                                ><app-select
+                                    inputId="solution-status"
+                                    describedBy="solution-status-error"
+                                    [label]="i18n.translate('blog.status.label')"
+                                    [options]="solutionStatusOptions()"
+                                    [formField]="solutionFields.status"
+                            /></app-field-feedback>
+                            <app-field-feedback
+                                [field]="solutionFields.explanation"
                                 inputId="solution-explanation"
-                                [label]="i18n.translate('algorithms.solution.explanation')"
-                                [formField]="solutionFields.explanation"
-                            />
-                            <label for="solution-code">{{
-                                i18n.translate("algorithms.topic.implementation")
-                            }}</label><textarea
-                                id="solution-code"
-                                class="code"
-                                rows="10"
-                                spellcheck="false"
-                                [formField]="solutionFields.code"
-                            ></textarea>
+                                [submitted]="solutionSubmitted()"
+                                ><app-markdown-editor
+                                    inputId="solution-explanation"
+                                    describedBy="solution-explanation-error"
+                                    [label]="i18n.translate('algorithms.solution.explanation')"
+                                    [formField]="solutionFields.explanation"
+                            /></app-field-feedback>
+                            <app-field-feedback
+                                [field]="solutionFields.code"
+                                inputId="solution-code"
+                                [submitted]="solutionSubmitted()"
+                                ><label for="solution-code"
+                                    >{{ i18n.translate("algorithms.topic.implementation") }}
+                                    @if (solutionFields.code().required()) {
+                                        <span aria-hidden="true">*</span>
+                                    }</label
+                                ><textarea
+                                    id="solution-code"
+                                    aria-describedby="solution-code-error"
+                                    class="code"
+                                    rows="10"
+                                    spellcheck="false"
+                                    [formField]="solutionFields.code"
+                                ></textarea>
+                            </app-field-feedback>
                             <div class="metadata">
                                 <div class="field">
-                                    <label for="solution-time">{{
-                                        i18n.translate("algorithms.topic.time")
-                                    }}</label><input
-                                        id="solution-time"
-                                        [formField]="solutionFields.timeComplexity"
-                                    />
+                                    <app-field-feedback
+                                        [field]="solutionFields.timeComplexity"
+                                        inputId="solution-time"
+                                        [submitted]="solutionSubmitted()"
+                                        ><label for="solution-time">{{ i18n.translate("algorithms.topic.time") }}</label
+                                        ><input
+                                            id="solution-time"
+                                            aria-describedby="solution-time-error"
+                                            [formField]="solutionFields.timeComplexity"
+                                    /></app-field-feedback>
                                 </div>
                                 <div class="field">
-                                    <label for="solution-space">{{
-                                        i18n.translate("algorithms.topic.space")
-                                    }}</label><input
-                                        id="solution-space"
-                                        [formField]="solutionFields.spaceComplexity"
-                                    />
+                                    <app-field-feedback
+                                        [field]="solutionFields.spaceComplexity"
+                                        inputId="solution-space"
+                                        [submitted]="solutionSubmitted()"
+                                        ><label for="solution-space">{{
+                                            i18n.translate("algorithms.topic.space")
+                                        }}</label
+                                        ><input
+                                            id="solution-space"
+                                            aria-describedby="solution-space-error"
+                                            [formField]="solutionFields.spaceComplexity"
+                                    /></app-field-feedback>
                                 </div>
                             </div>
-                            <app-markdown-editor
+                            <app-field-feedback
+                                [field]="solutionFields.notes"
                                 inputId="solution-notes"
-                                [label]="i18n.translate('algorithms.solution.notes')"
-                                [formField]="solutionFields.notes"
-                            />
+                                [submitted]="solutionSubmitted()"
+                                ><app-markdown-editor
+                                    inputId="solution-notes"
+                                    describedBy="solution-notes-error"
+                                    [label]="i18n.translate('algorithms.solution.notes')"
+                                    [formField]="solutionFields.notes"
+                            /></app-field-feedback>
                         </fieldset>
                         <div class="actions">
                             <button

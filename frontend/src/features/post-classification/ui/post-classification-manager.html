@@ -131,13 +131,20 @@
             (submit)="save($event)"
         >
             <fieldset [disabled]="pending() || disabled()">
-                <label for="blog-classification-name">{{ i18n.translate("blog.classification.name") }}</label>
-                <input
-                    id="blog-classification-name"
-                    #nameInput
-                    [formField]="fields.title"
-                    autocomplete="off"
-                />
+                <p>{{ i18n.translate("validation.legend") }}</p>
+                <app-field-feedback
+                    [field]="fields.title"
+                    inputId="blog-classification-name"
+                    [submitted]="submitted()"
+                    ><label for="blog-classification-name"
+                        >{{ i18n.translate("blog.classification.name") }} <span aria-hidden="true">*</span></label
+                    ><input
+                        id="blog-classification-name"
+                        aria-describedby="blog-classification-name-error"
+                        #nameInput
+                        [formField]="fields.title"
+                        autocomplete="off"
+                /></app-field-feedback>
                 <div class="actions">
                     <button
                         app-button

@@ -1,10 +1,5 @@
 <div class="navigation">
-    <a
-        class="back"
-        [routerLink]="listUrl"
-        queryParamsHandling="preserve"
-        >{{ i18n.translate("blog.detail.back") }}</a
-    >
+    <app-breadcrumbs [items]="breadcrumbs()" />
     @let current = result();
     @if (current.status === "success") {
         <div class="actions">

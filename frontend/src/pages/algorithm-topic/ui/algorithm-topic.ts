@@ -8,7 +8,7 @@ import {
     signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormField, form, maxLength, required } from '@angular/forms/signals';
+import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
 import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
@@ -26,7 +26,17 @@ import {
 import { ApiError } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService, type TranslationKey } from '@shared/lib';
-import { Badge, Button, MarkdownEditor, MarkdownViewer, Select, Textarea } from '@shared/ui';
+import {
+    Badge,
+    type BreadcrumbItem,
+    Breadcrumbs,
+    Button,
+    FieldFeedback,
+    MarkdownEditor,
+    MarkdownViewer,
+    Select,
+    Textarea,
+} from '@shared/ui';
 
 type TopicState =
     | { readonly status: 'loading' | 'not-found' | 'error' }
@@ -53,6 +63,8 @@ function formValue(topic: Topic | null, categoryIds: readonly string[] = []): To
 @Component({
     selector: 'app-algorithm-topic',
     imports: [
+        FieldFeedback,
+        Breadcrumbs,
         Badge,
         Button,
         FormField,
@@ -123,6 +135,22 @@ export class AlgorithmTopic {
     private readonly baseline = linkedSignal(() => this.initial());
     protected readonly fields = form(this.value, (path) => {
         required(path.title);
+        validate(path.title, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
+        required(path.type);
+        required(path.status);
+        required(path.summary, { when: ({ valueOf }) => valueOf(path.status) === 'published' });
+        required(path.theory, { when: ({ valueOf }) => valueOf(path.status) === 'published' });
+        validate(path.summary, ({ value, valueOf }) =>
+            valueOf(path.status) !== 'published' || value().trim() ? null : { kind: 'blank' },
+        );
+        validate(path.theory, ({ value, valueOf }) =>
+            valueOf(path.status) !== 'published' || value().trim() ? null : { kind: 'blank' },
+        );
+        validate(path.categoryIds, ({ value }) =>
+            value().length > 0 && value().length <= topicLimits.categories
+                ? null
+                : { kind: 'categories' },
+        );
         maxLength(path.title, topicLimits.title);
         maxLength(path.summary, topicLimits.summary);
         maxLength(path.theory, topicLimits.theory);
@@ -171,6 +199,32 @@ export class AlgorithmTopic {
               ? [this.catalogUrl, 'categories', this.selectedCategory]
               : [this.catalogUrl],
     );
+    protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => {
+        const state = this.state();
+        const topic = state.status === 'ready' ? state.topic : null;
+        const category =
+            this.categories().find(
+                (item) =>
+                    item.id === this.selectedCategory &&
+                    (!topic || topic.categoryIds.includes(item.id)),
+            ) ?? this.relatedCategories()[0];
+        return [
+            { label: this.i18n.translate('page.algorithms'), link: this.catalogUrl },
+            ...(category
+                ? [{ label: category.name, link: [this.catalogUrl, 'categories', category.id] }]
+                : []),
+            ...(topic && this.editing
+                ? [{ label: topic.title, link: [this.catalogUrl, 'topics', topic.id] }]
+                : []),
+            {
+                label: this.editing
+                    ? this.i18n.translate(
+                          this.id() ? 'algorithms.topic.edit' : 'algorithms.topic.new',
+                      )
+                    : (topic?.title ?? this.i18n.translate('algorithms.topic.notFound')),
+            },
+        ];
+    });
     private readonly dirty = computed(
         () => this.editing && JSON.stringify(this.value()) !== JSON.stringify(this.baseline()),
     );

@@ -30,6 +30,7 @@ export class Select<T extends string> implements FormValueControl<T> {
     readonly disabled = input(false);
     readonly required = input(false);
     readonly invalid = input(false);
+    readonly describedBy = input<string | null>(null);
     readonly touch = output<void>();
     private readonly field = viewChild.required<ElementRef<HTMLSelectElement>>('field');
 
