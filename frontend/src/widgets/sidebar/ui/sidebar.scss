@@ -27,15 +27,6 @@ nav {
     min-block-size: 0;
     overflow: hidden auto;
     overscroll-behavior: contain;
-
-    // Keep native scrolling without a second visible line alongside the sidebar border.
-    @media (forced-colors: none) {
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-            display: none;
-        }
-    }
 }
 
 .navigation-group {
