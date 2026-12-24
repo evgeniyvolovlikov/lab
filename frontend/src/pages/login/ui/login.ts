@@ -4,7 +4,7 @@ import { RouterLink } from '@angular/router';
 import { LoginForm } from '@features/login-form';
 
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService } from '@shared/lib';
+import { LanguageService } from '@shared/lib/i18n';
 
 @Component({
     selector: 'app-login',

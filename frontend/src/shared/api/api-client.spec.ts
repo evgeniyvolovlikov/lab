@@ -107,3 +107,26 @@ describe('API_BASE_URL override', () => {
         http.verify();
     });
 });
+
+describe('API path boundaries', () => {
+    it('rejects path traversal, malformed encodings and embedded query parameters', () => {
+        TestBed.configureTestingModule({
+            providers: [provideHttpClient(), provideHttpClientTesting()],
+        });
+        const client = TestBed.inject(ApiClient);
+        const http = TestBed.inject(HttpTestingController);
+        for (const path of [
+            '/../outside',
+            '/%2e%2e/outside',
+            '/a%2fb',
+            '/a%5cb',
+            '/a%0Ab',
+            '/a?x=1',
+            '/a#b',
+            '/a%',
+        ]) {
+            expect(() => client.request('GET', path)).toThrow('Expected an API-relative path');
+        }
+        http.expectNone(() => true);
+    });
+});

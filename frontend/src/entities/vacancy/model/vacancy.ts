@@ -1,3 +1,5 @@
+import { safeHttpUrl } from '@shared/lib/http-url';
+
 export const jobSources = ['hh', 'jooble', 'remotive'] as const;
 export const jobLevels = ['junior', 'middle', 'senior', 'lead'] as const;
 export const jobModes = ['remote', 'hybrid', 'office'] as const;
@@ -130,16 +132,7 @@ export function isJobId(value: string): boolean {
 }
 
 export function safeJobUrl(value: string): string | null {
-    try {
-        const url = new URL(value);
-        return (url.protocol === 'https:' || url.protocol === 'http:') &&
-            !url.username &&
-            !url.password
-            ? url.href
-            : null;
-    } catch {
-        return null;
-    }
+    return safeHttpUrl(value);
 }
 
 export function formatJobSalary(salary: Salary | null, locale: string): string | null {

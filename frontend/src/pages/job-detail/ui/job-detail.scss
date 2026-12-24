@@ -1,10 +1,10 @@
+@use 'mixins/layout';
+
 :host,
 section,
 form,
 fieldset {
-    display: grid;
-    gap: var(--space-3);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-3));
 }
 
 :host {
@@ -14,10 +14,7 @@ fieldset {
 
 .heading,
 .actions {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--space-2);
+    @include layout.row(var(--space-2));
 }
 
 .heading {
@@ -42,7 +39,5 @@ section {
 }
 
 fieldset {
-    margin: 0;
-    padding: 0;
-    border: 0;
+    @include layout.fieldset-reset;
 }

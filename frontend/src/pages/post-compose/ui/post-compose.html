@@ -6,7 +6,7 @@
 >
 <h1>{{ i18n.translate(id() ? "page.postEdit" : "page.postNew") }}</h1>
 @let result = state();
-@switch (result.status) {
+@switch (result.kind) {
     @case ("ready") {
         @if (failed()) {
             <p role="alert">{{ i18n.translate("blog.editor.saveError") }}</p>

@@ -1,12 +1,13 @@
 # Shared UI
 
-Import reusable controls through `@shared/ui`. Components are standalone, use signal inputs/models
-and OnPush, native controls where applicable and the shared monochrome design tokens. Labels and
-identifiers are supplied by the consumer so controls do not depend on a particular translation or
-domain.
+Import reusable controls through their own public APIs, e.g. `@shared/ui/button` or
+`@shared/ui/select`. Components are standalone, use signal inputs/models and OnPush, native controls
+where applicable and the shared monochrome design tokens. Labels and identifiers are supplied by the
+consumer so controls do not depend on a particular translation or domain.
 
 | Component  | Public contract                                               |
 | ---------- | ------------------------------------------------------------- |
+| Button     | native button, `variant` (primary or outline)                 |
 | Tabs       | `items`, `[(value)]`, `idPrefix`, `ariaLabel`                 |
 | Select     | `options`, `[(value)]`, `inputId`, `label`                    |
 | Dropdown   | `items`, `panelId`, `label`, `(selected)`                     |

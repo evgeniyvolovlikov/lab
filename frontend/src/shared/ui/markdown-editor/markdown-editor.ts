@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 import type { FormValueControl } from '@angular/forms/signals';
 
-import { LanguageService, type TranslationKey } from '../../lib';
+import { LanguageService, type TranslationKey } from '../../lib/i18n';
 import { MarkdownViewer } from '../markdown-viewer/markdown-viewer';
 
 type EditorMode = 'editor' | 'split' | 'preview';

@@ -1,7 +1,8 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 
-import { LanguageService, ThemeService } from '@shared/lib';
-import { Icon } from '@shared/ui';
+import { LanguageService } from '@shared/lib/i18n';
+import { ThemeService } from '@shared/lib/theme';
+import { Icon } from '@shared/ui/icon';
 
 @Component({
     selector: 'app-switch-theme',

@@ -1,10 +1,9 @@
+@use 'mixins/layout';
 @use 'mixins/field';
 @use 'mixins/media';
 
 :host {
-    display: grid;
-    gap: var(--space-3);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-3));
 }
 
 .modes,
@@ -36,9 +35,7 @@
 
 .panes,
 .editor {
-    display: grid;
-    gap: var(--space-2);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-2));
 }
 
 .split {

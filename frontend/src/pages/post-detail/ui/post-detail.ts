@@ -10,24 +10,17 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 
-import {
-    type PostDetail as Material,
-    PostApi,
-    type PostStatus,
-    type PostSummary,
-    postTypeLabel,
-} from '@entities/post';
+import { PostApi, type PostStatus, type PostSummary, postTypeLabel } from '@entities/post';
 
-import { ApiError } from '@shared/api';
+import { loadState, loadingState } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService } from '@shared/lib';
-import { Badge, type BreadcrumbItem, Breadcrumbs, Button, MarkdownViewer } from '@shared/ui';
-
-type DetailState =
-    | { readonly status: 'loading' | 'not-found' | 'error' }
-    | { readonly status: 'success'; readonly data: Material };
+import { LanguageService } from '@shared/lib/i18n';
+import { Badge } from '@shared/ui/badge';
+import { type BreadcrumbItem, Breadcrumbs } from '@shared/ui/breadcrumbs';
+import { Button } from '@shared/ui/button';
+import { MarkdownViewer } from '@shared/ui/markdown-viewer';
 
 @Component({
     selector: 'app-post-detail',
@@ -58,7 +51,7 @@ export class PostDetail {
             { label: this.i18n.translate('page.blog'), link: this.listUrl },
             {
                 label:
-                    state.status === 'success'
+                    state.kind === 'ready'
                         ? state.data.title
                         : this.i18n.translate('page.postDetail'),
             },
@@ -67,21 +60,10 @@ export class PostDetail {
     protected readonly result = toSignal(
         toObservable(this.request).pipe(
             switchMap(({ id }) =>
-                this.api.detail(id).pipe(
-                    map((data): DetailState => ({ status: 'success', data })),
-                    catchError((error: unknown) =>
-                        of<DetailState>({
-                            status:
-                                error instanceof ApiError && error.kind === 'not-found'
-                                    ? 'not-found'
-                                    : 'error',
-                        }),
-                    ),
-                    startWith<DetailState>({ status: 'loading' }),
-                ),
+                loadState(() => this.api.detail(id), { distinguishNotFound: true }),
             ),
         ),
-        { initialValue: { status: 'loading' } as DetailState },
+        { initialValue: loadingState },
     );
 
     protected typeLabel(post: PostSummary): string {

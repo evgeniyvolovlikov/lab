@@ -1,12 +1,13 @@
+@use 'mixins/layout';
+
 app-markdown-viewer {
     display: block;
     min-inline-size: 0;
 }
 
 .markdown-content {
-    display: grid;
-    gap: var(--space-4);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-4));
+
     line-height: var(--line-height-relaxed);
     overflow-wrap: anywhere;
 

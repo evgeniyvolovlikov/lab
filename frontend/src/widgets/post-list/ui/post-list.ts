@@ -4,8 +4,8 @@ import { RouterLink } from '@angular/router';
 
 import { type PostStatus, type PostSummary, postTypeLabel } from '@entities/post';
 
-import { LanguageService } from '@shared/lib';
-import { Badge } from '@shared/ui';
+import { LanguageService } from '@shared/lib/i18n';
+import { Badge } from '@shared/ui/badge';
 
 @Component({
     selector: 'app-post-list',

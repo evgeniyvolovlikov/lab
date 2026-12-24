@@ -11,11 +11,10 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 
 import {
     JobApi,
-    type JobPage,
     type JobQuery,
     type JobView,
     type TrackingWrite,
@@ -30,20 +29,14 @@ import {
     parseJobQuery,
 } from '@entities/vacancy';
 
+import { loadState, loadingState } from '@shared/api';
 import { environment, pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService, type TranslationKey } from '@shared/lib';
-import {
-    Badge,
-    Button,
-    Pagination,
-    Select,
-    type SelectOption,
-    type TabItem,
-    Tabs,
-} from '@shared/ui';
-
-type State =
-    { readonly kind: 'loading' | 'error' } | { readonly kind: 'ready'; readonly data: JobPage };
+import { LanguageService, type TranslationKey } from '@shared/lib/i18n';
+import { Badge } from '@shared/ui/badge';
+import { Button } from '@shared/ui/button';
+import { Pagination } from '@shared/ui/pagination';
+import { Select, type SelectOption } from '@shared/ui/select';
+import { type TabItem, Tabs } from '@shared/ui/tabs';
 
 @Component({
     selector: 'app-jobs',
@@ -70,15 +63,9 @@ export class Jobs {
     private readonly request = computed(() => ({ query: this.query(), refresh: this.refresh() }));
     protected readonly state = toSignal(
         toObservable(this.request).pipe(
-            switchMap(({ query }) =>
-                this.api.list(query).pipe(
-                    map((data): State => ({ kind: 'ready', data })),
-                    catchError(() => of<State>({ kind: 'error' })),
-                    startWith<State>({ kind: 'loading' }),
-                ),
-            ),
+            switchMap(({ query }) => loadState(() => this.api.list(query))),
         ),
-        { initialValue: { kind: 'loading' } as State },
+        { initialValue: loadingState },
     );
 
     protected readonly tabs = computed<readonly TabItem<JobView>[]>(() =>

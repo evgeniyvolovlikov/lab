@@ -1,7 +1,10 @@
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
-import { LanguageService } from '@shared/lib';
-import { Button, Icon, Image, Input } from '@shared/ui';
+import { LanguageService } from '@shared/lib/i18n';
+import { Button } from '@shared/ui/button';
+import { Icon } from '@shared/ui/icon';
+import { Image } from '@shared/ui/image';
+import { Input } from '@shared/ui/input';
 
 @Component({
     selector: 'app-login-form',

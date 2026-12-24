@@ -5,6 +5,8 @@
     justify-content: center;
     align-items: center;
     gap: var(--space-2);
+    min-inline-size: 0;
+    max-inline-size: 100%;
     min-block-size: var(--size-control-min);
     padding: var(--space-2) var(--space-4);
     border: var(--border);
@@ -12,6 +14,8 @@
     background: var(--color-action-background);
     color: var(--color-action-text);
     font-weight: var(--font-weight-medium);
+    text-align: center;
+    overflow-wrap: anywhere;
     transition:
         background-color var(--duration-fast) var(--easing-standard),
         color var(--duration-fast) var(--easing-standard);
@@ -29,4 +33,14 @@
 :host(:disabled) {
     opacity: 0.5;
     cursor: not-allowed;
+}
+
+:host([data-variant='outline']) {
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+:host([data-variant='outline']:not(:disabled):hover) {
+    background: var(--color-action-background);
+    color: var(--color-action-text);
 }

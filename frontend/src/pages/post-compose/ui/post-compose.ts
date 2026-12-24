@@ -10,7 +10,7 @@ import {
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
+import { forkJoin, map, of, switchMap } from 'rxjs';
 
 import { PostEditor, type PostEditorValue } from '@widgets/post-editor';
 
@@ -28,14 +28,11 @@ import {
     parseTags,
 } from '@entities/post';
 
-import { ApiError } from '@shared/api';
+import { loadState, loadingState } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService } from '@shared/lib';
-import { type BreadcrumbItem, Breadcrumbs, Button } from '@shared/ui';
-
-type ComposeState =
-    | { readonly status: 'loading' | 'not-found' | 'error' }
-    | { readonly status: 'ready'; readonly filters: PostFilters; readonly post: PostDetail | null };
+import { LanguageService } from '@shared/lib/i18n';
+import { type BreadcrumbItem, Breadcrumbs } from '@shared/ui/breadcrumbs';
+import { Button } from '@shared/ui/button';
 
 function formValue(post: PostDetail | null, defaultType = 'article'): PostEditorValue {
     return post
@@ -85,31 +82,24 @@ export class PostCompose {
     protected readonly state = toSignal(
         toObservable(this.request).pipe(
             switchMap(({ id }) =>
-                forkJoin({
-                    filters: this.api.filters(),
-                    post: id ? this.api.detail(id) : of(null),
-                }).pipe(
-                    map(({ filters, post }): ComposeState => ({ status: 'ready', filters, post })),
-                    catchError((error: unknown) =>
-                        of<ComposeState>({
-                            status:
-                                error instanceof ApiError && error.kind === 'not-found'
-                                    ? 'not-found'
-                                    : 'error',
+                loadState(
+                    () =>
+                        forkJoin({
+                            filters: this.api.filters(),
+                            post: id ? this.api.detail(id) : of(null),
                         }),
-                    ),
-                    startWith<ComposeState>({ status: 'loading' }),
+                    { distinguishNotFound: true },
                 ),
             ),
         ),
-        { initialValue: { status: 'loading' } as ComposeState },
+        { initialValue: loadingState },
     );
     private readonly initial = computed(() => {
         const state = this.state();
-        if (state.status !== 'ready') return formValue(null);
-        const types = state.filters.types ?? defaultPostTypes();
+        if (state.kind !== 'ready') return formValue(null);
+        const types = state.data.filters.types ?? defaultPostTypes();
         return formValue(
-            state.post,
+            state.data.post,
             types.find((type) => type.id === 'article')?.id ?? types[0]?.id ?? '',
         );
     });
@@ -120,7 +110,7 @@ export class PostCompose {
     protected readonly classificationBusy = signal(false);
     protected readonly classifications = linkedSignal<PostFilters>(() => {
         const state = this.state();
-        return state.status === 'ready' ? state.filters : { categories: [], tags: [] };
+        return state.kind === 'ready' ? state.data.filters : { categories: [], tags: [] };
     });
     protected readonly types = computed(() => this.classifications().types ?? defaultPostTypes());
     protected readonly saving = computed(() => this.pending() || this.classificationBusy());
@@ -131,8 +121,8 @@ export class PostCompose {
         const state = this.state();
         return [
             { label: this.i18n.translate('page.blog'), link: pageUrl(pageRoutes.blog) },
-            ...(state.status === 'ready' && state.post
-                ? [{ label: state.post.title, link: this.backUrl() }]
+            ...(state.kind === 'ready' && state.data.post
+                ? [{ label: state.data.post.title, link: this.backUrl() }]
                 : []),
             { label: this.i18n.translate(this.id() ? 'page.postEdit' : 'page.postNew') },
         ];

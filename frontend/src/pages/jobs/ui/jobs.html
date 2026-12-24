@@ -2,6 +2,7 @@
     <h1>{{ i18n.translate("page.jobs") }}</h1>
     <button
         app-button
+        variant="outline"
         type="button"
         [disabled]="pending()"
         (click)="reload()"
@@ -110,6 +111,7 @@
         />
         <button
             app-button
+            variant="outline"
             type="button"
             (click)="reset()"
         >
@@ -138,6 +140,7 @@
                     <div>
                         <button
                             app-button
+                            variant="outline"
                             type="button"
                             (click)="reload()"
                         >
@@ -189,6 +192,7 @@
                                 <div class="actions">
                                     <button
                                         app-button
+                                        variant="outline"
                                         type="button"
                                         [disabled]="pending()"
                                         [attr.aria-pressed]="job.favorite"
@@ -198,6 +202,7 @@
                                     </button>
                                     <button
                                         app-button
+                                        variant="outline"
                                         type="button"
                                         [disabled]="pending()"
                                         (click)="track(job.id, { archived: !job.archived })"

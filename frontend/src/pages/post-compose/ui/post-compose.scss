@@ -1,7 +1,8 @@
+@use 'mixins/layout';
+
 :host {
-    display: grid;
-    gap: var(--space-4);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-4));
+
     max-inline-size: var(--layout-content-max);
 }
 

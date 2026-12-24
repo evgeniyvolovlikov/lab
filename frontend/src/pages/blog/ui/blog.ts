@@ -29,11 +29,13 @@ import {
     postStatusFilters,
 } from '@entities/post';
 
+import { type LoadState, loadState, loadingState } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService } from '@shared/lib';
-import { Button, Pagination, Select, type SelectOption, type TabItem, Tabs } from '@shared/ui';
-
-import { type LoadState, loadState } from '../model/blog-state';
+import { LanguageService } from '@shared/lib/i18n';
+import { Button } from '@shared/ui/button';
+import { Pagination } from '@shared/ui/pagination';
+import { Select, type SelectOption } from '@shared/ui/select';
+import { type TabItem, Tabs } from '@shared/ui/tabs';
 
 @Component({
     selector: 'app-blog',
@@ -59,12 +61,16 @@ export class Blog {
 
     private readonly request = computed(() => ({ query: this.query(), refresh: this.refresh() }));
     protected readonly result = toSignal(
-        toObservable(this.request).pipe(switchMap(({ query }) => loadState(this.api.list(query)))),
-        { initialValue: { status: 'loading' } as const },
+        toObservable(this.request).pipe(
+            switchMap(({ query }) => loadState(() => this.api.list(query))),
+        ),
+        { initialValue: loadingState },
     );
     protected readonly filters = toSignal(
-        toObservable(this.filtersRefresh).pipe(switchMap(() => loadState(this.api.filters()))),
-        { initialValue: { status: 'loading' } as const },
+        toObservable(this.filtersRefresh).pipe(
+            switchMap(() => loadState(() => this.api.filters())),
+        ),
+        { initialValue: loadingState },
     );
 
     protected readonly classificationFilters = linkedSignal<
@@ -73,7 +79,7 @@ export class Blog {
     >({
         source: this.filters,
         computation: (state, previous) =>
-            state.status === 'success' ? state.data : (previous?.value ?? null),
+            state.kind === 'ready' ? state.data : (previous?.value ?? null),
     });
 
     protected readonly tabs = computed<readonly TabItem<PostStatusFilter>[]>(() =>
@@ -93,7 +99,7 @@ export class Blog {
         const options: SelectOption[] = [
             { value: '', label: this.i18n.translate('blog.category.all') },
         ];
-        if (state.status === 'success') {
+        if (state.kind === 'ready') {
             options.push(
                 ...state.data.categories.map((category) => ({
                     value: category.id,
@@ -106,7 +112,7 @@ export class Blog {
     protected readonly tagOptions = computed<readonly SelectOption[]>(() => {
         const state = this.filters();
         const options: SelectOption[] = [{ value: '', label: this.i18n.translate('blog.tag.all') }];
-        if (state.status === 'success') {
+        if (state.kind === 'ready') {
             options.push(...state.data.tags.map((tag) => ({ value: tag, label: tag })));
         }
         return this.includeSelected(options, this.query().tag);
@@ -115,9 +121,7 @@ export class Blog {
     private typeFilterOptions(): readonly SelectOption[] {
         const state = this.filters();
         const types =
-            state.status === 'success'
-                ? (state.data.types ?? defaultPostTypes())
-                : defaultPostTypes();
+            state.kind === 'ready' ? (state.data.types ?? defaultPostTypes()) : defaultPostTypes();
         return this.includeSelected(
             [
                 { value: 'all', label: this.i18n.translate('blog.type.all') },

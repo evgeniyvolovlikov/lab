@@ -11,7 +11,7 @@ import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-i
 import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 
-import { catchError, map, of, startWith, switchMap } from 'rxjs';
+import { map, switchMap } from 'rxjs';
 
 import {
     type AlgorithmCatalog,
@@ -21,22 +21,15 @@ import {
     categoryLimits,
 } from '@entities/algorithm-catalog';
 
-import { ApiError } from '@shared/api';
+import { ApiError, loadState, loadingState } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
-import { LanguageService, type TranslationKey } from '@shared/lib';
-import {
-    Badge,
-    type BreadcrumbItem,
-    Breadcrumbs,
-    Button,
-    FieldFeedback,
-    type TabItem,
-    Tabs,
-} from '@shared/ui';
+import { LanguageService, type TranslationKey } from '@shared/lib/i18n';
+import { Badge } from '@shared/ui/badge';
+import { type BreadcrumbItem, Breadcrumbs } from '@shared/ui/breadcrumbs';
+import { Button } from '@shared/ui/button';
+import { FieldFeedback } from '@shared/ui/field-feedback';
+import { type TabItem, Tabs } from '@shared/ui/tabs';
 
-type LoadState =
-    | { readonly kind: 'loading' | 'error' }
-    | { readonly kind: 'ready'; readonly data: AlgorithmCatalog };
 const emptyCatalog: AlgorithmCatalog = { categories: [], topics: [], problems: [], solvedCount: 0 };
 const filters: readonly CatalogFilter[] = ['categories', 'algorithm', 'data-structure', 'archived'];
 const searchMatches = (q: string, ...values: string[]): boolean =>
@@ -72,16 +65,8 @@ export class Algorithms {
     );
     private readonly refresh = signal(0);
     protected readonly state = toSignal(
-        toObservable(this.refresh).pipe(
-            switchMap(() =>
-                this.api.list().pipe(
-                    map((data): LoadState => ({ kind: 'ready', data })),
-                    catchError(() => of<LoadState>({ kind: 'error' })),
-                    startWith<LoadState>({ kind: 'loading' }),
-                ),
-            ),
-        ),
-        { initialValue: { kind: 'loading' } as LoadState },
+        toObservable(this.refresh).pipe(switchMap(() => loadState(() => this.api.list()))),
+        { initialValue: loadingState },
     );
     protected readonly catalog = computed(() => {
         const state = this.state();

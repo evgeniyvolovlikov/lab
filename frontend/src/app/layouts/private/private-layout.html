@@ -8,6 +8,15 @@
     [sidebarExpanded]="sidebarExpanded()"
     (sidebarToggled)="toggleSidebar()"
 />
-<main>
+@if (mobile() && sidebarExpanded()) {
+    <button
+        type="button"
+        class="sidebar-dismiss"
+        tabindex="-1"
+        [attr.aria-label]="i18n.translate('nav.dismiss')"
+        (click)="closeMobileSidebar()"
+    ></button>
+}
+<main [attr.inert]="mobile() && sidebarExpanded() ? '' : null">
     <router-outlet />
 </main>

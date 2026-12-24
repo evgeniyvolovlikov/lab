@@ -59,7 +59,7 @@
             [label]="i18n.translate('blog.category')"
             [options]="categoryOptions()"
             [value]="query().category"
-            [disabled]="filters().status !== 'success'"
+            [disabled]="filters().kind !== 'ready'"
             (valueChange)="updateFilters({ category: $event })"
         />
         <app-select
@@ -67,7 +67,7 @@
             [label]="i18n.translate('blog.tag')"
             [options]="tagOptions()"
             [value]="query().tag"
-            [disabled]="filters().status !== 'success'"
+            [disabled]="filters().kind !== 'ready'"
             (valueChange)="updateFilters({ tag: $event })"
         />
         <app-select
@@ -85,7 +85,7 @@
             {{ i18n.translate("blog.reset") }}
         </button>
     </div>
-    @if (filters().status === "error") {
+    @if (filters().kind === "error") {
         <div class="feedback">
             <p role="alert">{{ i18n.translate("blog.filters.error") }}</p>
             <button
@@ -109,7 +109,7 @@
     >
         @if (query().status === tab.value) {
             @let state = result();
-            @switch (state.status) {
+            @switch (state.kind) {
                 @case ("loading") {
                     <p role="status">{{ i18n.translate("blog.loading") }}</p>
                 }
@@ -125,7 +125,7 @@
                         </button>
                     </div>
                 }
-                @case ("success") {
+                @case ("ready") {
                     @if (state.data.items.length) {
                         <p
                             class="results"

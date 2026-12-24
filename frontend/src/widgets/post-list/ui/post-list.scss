@@ -1,3 +1,5 @@
+@use 'mixins/layout';
+
 :host {
     display: block;
     min-inline-size: 0;
@@ -10,9 +12,8 @@ ul {
 }
 
 article {
-    display: grid;
-    gap: var(--space-2);
-    min-inline-size: 0;
+    @include layout.stack(var(--space-2));
+
     padding-block: var(--space-4);
     border-block-end: var(--border);
     overflow-wrap: anywhere;
