@@ -91,7 +91,7 @@ test('list manager remains readable at narrow, tablet and desktop widths in Russ
     await expect(modal).toBeVisible();
     const longName = 'ОченьДлинноеНазваниеБезПробелов'.repeat(2);
     await modal.getByRole('button', { name: 'Новый тип материала', exact: true }).click();
-    await modal.getByLabel('Название', { exact: true }).fill(longName);
+    await modal.getByRole('textbox', { name: 'Название', exact: true }).fill(longName);
     await modal
         .locator('.classification-form')
         .getByRole('button', { name: 'Новый тип материала' })
