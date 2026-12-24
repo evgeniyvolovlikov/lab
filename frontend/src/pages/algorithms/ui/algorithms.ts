@@ -24,7 +24,15 @@ import {
 import { ApiError } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService, type TranslationKey } from '@shared/lib';
-import { Badge, Button, type TabItem, Tabs } from '@shared/ui';
+import {
+    Badge,
+    type BreadcrumbItem,
+    Breadcrumbs,
+    Button,
+    FieldFeedback,
+    type TabItem,
+    Tabs,
+} from '@shared/ui';
 
 type LoadState =
     | { readonly kind: 'loading' | 'error' }
@@ -36,7 +44,16 @@ const searchMatches = (q: string, ...values: string[]): boolean =>
 
 @Component({
     selector: 'app-algorithms',
-    imports: [Badge, Button, FormField, NgTemplateOutlet, RouterLink, Tabs],
+    imports: [
+        FieldFeedback,
+        Breadcrumbs,
+        Badge,
+        Button,
+        FormField,
+        NgTemplateOutlet,
+        RouterLink,
+        Tabs,
+    ],
     templateUrl: './algorithms.html',
     styleUrl: './algorithms.scss',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -73,6 +90,10 @@ export class Algorithms {
     protected readonly category = computed(() =>
         this.catalog().categories.find((item) => item.id === this.categoryId()),
     );
+    protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => [
+        { label: this.i18n.translate('page.algorithms'), link: this.catalogUrl },
+        { label: this.category()?.name ?? this.i18n.translate('algorithms.notFound') },
+    ]);
     protected readonly search = signal('');
     protected readonly filter = signal<CatalogFilter>('categories');
     protected readonly tabs = computed<readonly TabItem<CatalogFilter>[]>(() =>

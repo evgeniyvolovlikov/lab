@@ -3,39 +3,66 @@
     (submit)="submit($event)"
 >
     <fieldset [disabled]="pending()">
+        <p>{{ i18n.translate("validation.legend") }}</p>
         <div class="field">
-            <label for="post-title">{{ i18n.translate("blog.editor.title") }}</label>
-            <input
-                id="post-title"
-                [formField]="fields.title"
-                autocomplete="off"
-            />
+            <app-field-feedback
+                [field]="fields.title"
+                inputId="post-title"
+                [submitted]="submitted()"
+                ><label for="post-title"
+                    >{{ i18n.translate("blog.editor.title") }} <span aria-hidden="true">*</span></label
+                ><input
+                    id="post-title"
+                    aria-describedby="post-title-error"
+                    [formField]="fields.title"
+                    autocomplete="off"
+            /></app-field-feedback>
         </div>
-        <app-textarea
+        <app-field-feedback
+            [field]="fields.excerpt"
             inputId="post-excerpt"
-            [label]="i18n.translate('blog.editor.excerpt')"
-            [formField]="fields.excerpt"
-            [rows]="2"
-        />
+            [submitted]="submitted()"
+            ><app-textarea
+                inputId="post-excerpt"
+                describedBy="post-excerpt-error"
+                [label]="i18n.translate('blog.editor.excerpt')"
+                [formField]="fields.excerpt"
+                [rows]="2"
+        /></app-field-feedback>
         <div class="metadata">
-            <app-select
+            <app-field-feedback
+                [field]="fields.type"
                 inputId="post-type"
-                [label]="i18n.translate('blog.type.label')"
-                [options]="types()"
-                [formField]="fields.type"
-            />
-            <app-select
+                [submitted]="submitted()"
+                ><app-select
+                    inputId="post-type"
+                    describedBy="post-type-error"
+                    [label]="i18n.translate('blog.type.label')"
+                    [options]="types()"
+                    [formField]="fields.type"
+            /></app-field-feedback>
+            <app-field-feedback
+                [field]="fields.categoryId"
                 inputId="post-category"
-                [label]="i18n.translate('blog.category')"
-                [options]="categoryOptions()"
-                [formField]="fields.categoryId"
-            />
-            <app-select
+                [submitted]="submitted()"
+                ><app-select
+                    inputId="post-category"
+                    describedBy="post-category-error"
+                    [label]="i18n.translate('blog.category')"
+                    [options]="categoryOptions()"
+                    [formField]="fields.categoryId"
+            /></app-field-feedback>
+            <app-field-feedback
+                [field]="fields.status"
                 inputId="post-status"
-                [label]="i18n.translate('blog.status.label')"
-                [options]="statuses()"
-                [formField]="fields.status"
-            />
+                [submitted]="submitted()"
+                ><app-select
+                    inputId="post-status"
+                    describedBy="post-status-error"
+                    [label]="i18n.translate('blog.status.label')"
+                    [options]="statuses()"
+                    [formField]="fields.status"
+            /></app-field-feedback>
         </div>
         <details>
             <summary>{{ i18n.translate("blog.classification.additional") }}</summary>
@@ -51,12 +78,17 @@
             }
         </details>
         <div class="field">
-            <label for="post-tags">{{ i18n.translate("blog.editor.tags") }}</label>
-            <input
-                id="post-tags"
-                [formField]="fields.tags"
-                autocomplete="off"
-            />
+            <app-field-feedback
+                [field]="fields.tags"
+                inputId="post-tags"
+                [submitted]="submitted()"
+                ><label for="post-tags">{{ i18n.translate("blog.editor.tags") }}</label
+                ><input
+                    id="post-tags"
+                    aria-describedby="post-tags-error"
+                    [formField]="fields.tags"
+                    autocomplete="off"
+            /></app-field-feedback>
         </div>
         @if (tags().length) {
             <div class="field">
@@ -72,11 +104,16 @@
                 </select>
             </div>
         }
-        <app-markdown-editor
+        <app-field-feedback
+            [field]="fields.content"
             inputId="post-content"
-            [label]="i18n.translate('blog.editor.content')"
-            [formField]="fields.content"
-        />
+            [submitted]="submitted()"
+            ><app-markdown-editor
+                inputId="post-content"
+                describedBy="post-content-error"
+                [label]="i18n.translate('blog.editor.content')"
+                [formField]="fields.content"
+        /></app-field-feedback>
     </fieldset>
     @if (submitted() && fields().invalid()) {
         <p role="alert">{{ i18n.translate("blog.editor.invalid") }}</p>

@@ -1,3 +1,6 @@
+@if (categoryId()) {
+    <app-breadcrumbs [items]="breadcrumbs()" />
+}
 <div class="heading">
     <h1>{{ i18n.translate("page.algorithms") }}</h1>
     <div class="actions">
@@ -16,9 +19,6 @@
         </button>
     </div>
 </div>
-@if (categoryId()) {
-    <a [routerLink]="catalogUrl">{{ i18n.translate("algorithms.allCategories") }}</a>
-}
 @if (error(); as message) {
     <p role="alert">{{ i18n.translate(message) }}</p>
 }
@@ -30,17 +30,30 @@
     >
         <h2>{{ i18n.translate(editing() === "edit" ? "algorithms.editCategory" : "algorithms.newCategory") }}</h2>
         <fieldset [disabled]="pending()">
-            <label for="category-name">{{ i18n.translate("algorithms.name") }}</label>
-            <input
-                id="category-name"
-                [formField]="fields.name"
-            />
-            <label for="category-description">{{ i18n.translate("algorithms.description") }}</label>
-            <textarea
-                id="category-description"
-                [formField]="fields.description"
-                rows="3"
-            ></textarea>
+            <p>{{ i18n.translate("validation.legend") }}</p>
+            <app-field-feedback
+                [field]="fields.name"
+                inputId="category-name"
+                [submitted]="submitted()"
+                ><label for="category-name"
+                    >{{ i18n.translate("algorithms.name") }} <span aria-hidden="true">*</span></label
+                ><input
+                    id="category-name"
+                    aria-describedby="category-name-error"
+                    [formField]="fields.name"
+            /></app-field-feedback>
+            <app-field-feedback
+                [field]="fields.description"
+                inputId="category-description"
+                [submitted]="submitted()"
+                ><label for="category-description">{{ i18n.translate("algorithms.description") }}</label
+                ><textarea
+                    id="category-description"
+                    aria-describedby="category-description-error"
+                    [formField]="fields.description"
+                    rows="3"
+                ></textarea>
+            </app-field-feedback>
             @if (submitted() && fields().invalid()) {
                 <p role="alert">{{ i18n.translate("algorithms.invalid") }}</p>
             }

@@ -21,7 +21,10 @@ test('opens a material, reloads it and restores list filters', async ({ page }) 
                 .analyze()
         ).violations,
     ).toEqual([]);
-    await page.getByRole('link', { name: 'Back to knowledge base' }).click();
+    await page
+        .getByRole('navigation', { name: 'Breadcrumbs' })
+        .getByRole('link', { name: 'Knowledge Base' })
+        .click();
     await expect(page).toHaveURL(/\/blog\?type=tutorial/);
     await expect(page.getByLabel('Material type', { exact: true })).toHaveValue('tutorial');
 });
@@ -29,7 +32,11 @@ test('opens a material, reloads it and restores list filters', async ({ page }) 
 test('missing material displays a not found state inside the layout', async ({ page }) => {
     await page.goto('/blog/missing');
     await expect(page.getByRole('heading', { name: 'Material not found' })).toBeVisible();
-    await expect(page.getByRole('link', { name: 'Back to knowledge base' })).toBeVisible();
+    await expect(
+        page
+            .getByRole('navigation', { name: 'Breadcrumbs' })
+            .getByRole('link', { name: 'Knowledge Base' }),
+    ).toBeVisible();
 });
 
 test('HTML examples in archived materials remain inert code', async ({ page }) => {

@@ -53,3 +53,9 @@ app-root {
     background: var(--color-selection-background);
     color: var(--color-selection-text);
 }
+
+// Validation stays monochrome and communicates errors with text as well as a thicker inset border.
+:where([data-field-invalid='true'])
+    :is(input:not([type='checkbox']), textarea, select, fieldset.category-options) {
+    box-shadow: inset 0 0 0 var(--border-width) var(--color-border);
+}

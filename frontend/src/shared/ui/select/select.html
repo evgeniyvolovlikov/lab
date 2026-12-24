@@ -1,4 +1,9 @@
-<label [for]="inputId()">{{ label() }}</label>
+<label [for]="inputId()"
+    >{{ label() }}
+    @if (required()) {
+        <span aria-hidden="true">*</span>
+    }
+</label>
 <select
     #field
     [id]="inputId()"
@@ -6,6 +11,7 @@
     [disabled]="disabled()"
     [required]="required()"
     [attr.aria-invalid]="invalid() ? true : null"
+    [attr.aria-describedby]="describedBy()"
     (blur)="touch.emit()"
     (change)="change($event)"
 >

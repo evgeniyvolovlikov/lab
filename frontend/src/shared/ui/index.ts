@@ -17,3 +17,6 @@ export type { SelectOption } from './select/select';
 export { Tabs } from './tabs/tabs';
 export type { TabItem } from './tabs/tabs';
 export { Textarea } from './textarea/textarea';
+export { Breadcrumbs } from './breadcrumbs/breadcrumbs';
+export type { BreadcrumbItem } from './breadcrumbs/breadcrumbs';
+export { FieldFeedback } from './field-feedback/field-feedback';

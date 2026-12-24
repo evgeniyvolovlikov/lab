@@ -1,8 +1,11 @@
-<a
-    [routerLink]="backUrl()"
-    queryParamsHandling="preserve"
-    >{{ i18n.translate(editing ? "blog.editor.cancel" : "algorithms.topic.back") }}</a
->
+<app-breadcrumbs [items]="breadcrumbs()" />
+@if (editing) {
+    <a
+        [routerLink]="backUrl()"
+        queryParamsHandling="preserve"
+        >{{ i18n.translate("blog.editor.cancel") }}</a
+    >
+}
 @if (error(); as message) {
     <p role="alert">{{ i18n.translate(message) }}</p>
 }
@@ -34,81 +37,134 @@
                 (submit)="save($event)"
             >
                 <fieldset [disabled]="pending()">
+                    <p>{{ i18n.translate("validation.legend") }}</p>
                     <div class="field">
-                        <label for="topic-title">{{ i18n.translate("blog.editor.title") }}</label>
-                        <input
-                            id="topic-title"
-                            [formField]="fields.title"
-                            autocomplete="off"
-                        />
+                        <app-field-feedback
+                            [field]="fields.title"
+                            inputId="topic-title"
+                            [submitted]="invalid()"
+                            ><label for="topic-title"
+                                >{{ i18n.translate("blog.editor.title") }} <span aria-hidden="true">*</span></label
+                            ><input
+                                id="topic-title"
+                                aria-describedby="topic-title-error"
+                                [formField]="fields.title"
+                                autocomplete="off"
+                        /></app-field-feedback>
                     </div>
-                    <app-textarea
+                    <app-field-feedback
+                        [field]="fields.summary"
                         inputId="topic-summary"
-                        [label]="i18n.translate('blog.editor.excerpt')"
-                        [formField]="fields.summary"
-                        [rows]="2"
-                    />
+                        [submitted]="invalid()"
+                        ><app-textarea
+                            inputId="topic-summary"
+                            describedBy="topic-summary-error"
+                            [label]="i18n.translate('blog.editor.excerpt')"
+                            [formField]="fields.summary"
+                            [rows]="2"
+                    /></app-field-feedback>
                     <div class="metadata">
-                        <app-select
+                        <app-field-feedback
+                            [field]="fields.type"
                             inputId="topic-type"
-                            [label]="i18n.translate('algorithms.topic.type')"
-                            [options]="typeOptions()"
-                            [formField]="fields.type"
-                        />
-                        <app-select
+                            [submitted]="invalid()"
+                            ><app-select
+                                inputId="topic-type"
+                                describedBy="topic-type-error"
+                                [label]="i18n.translate('algorithms.topic.type')"
+                                [options]="typeOptions()"
+                                [formField]="fields.type"
+                        /></app-field-feedback>
+                        <app-field-feedback
+                            [field]="fields.status"
                             inputId="topic-status"
-                            [label]="i18n.translate('blog.status.label')"
-                            [options]="statusOptions()"
-                            [formField]="fields.status"
-                        />
+                            [submitted]="invalid()"
+                            ><app-select
+                                inputId="topic-status"
+                                describedBy="topic-status-error"
+                                [label]="i18n.translate('blog.status.label')"
+                                [options]="statusOptions()"
+                                [formField]="fields.status"
+                        /></app-field-feedback>
                     </div>
-                    <fieldset class="category-options">
-                        <legend>{{ i18n.translate("algorithms.topic.categories") }}</legend>
-                        @for (category of categories(); track category.id) {
-                            <label class="choice">
-                                <input
-                                    type="checkbox"
-                                    [checked]="value().categoryIds.includes(category.id)"
-                                    (change)="toggleCategory(category.id, $event.target.checked)"
-                                />
-                                <span>{{ category.name }}</span>
-                            </label>
-                        } @empty {
-                            <p>{{ i18n.translate("algorithms.topic.noCategories") }}</p>
-                        }
-                    </fieldset>
-                    <app-markdown-editor
+                    <app-field-feedback
+                        [field]="fields.categoryIds"
+                        inputId="topic-categories"
+                        [submitted]="invalid()"
+                        ><fieldset
+                            class="category-options"
+                            aria-describedby="topic-categories-error"
+                        >
+                            <legend>
+                                {{ i18n.translate("algorithms.topic.categories") }} <span aria-hidden="true">*</span>
+                            </legend>
+                            @for (category of categories(); track category.id) {
+                                <label class="choice">
+                                    <input
+                                        type="checkbox"
+                                        [checked]="value().categoryIds.includes(category.id)"
+                                        (change)="toggleCategory(category.id, $event.target.checked)"
+                                    />
+                                    <span>{{ category.name }}</span>
+                                </label>
+                            } @empty {
+                                <p>{{ i18n.translate("algorithms.topic.noCategories") }}</p>
+                            }
+                        </fieldset></app-field-feedback
+                    >
+                    <app-field-feedback
+                        [field]="fields.theory"
                         inputId="topic-theory"
-                        [label]="i18n.translate('algorithms.topic.theory')"
-                        [formField]="fields.theory"
-                    />
+                        [submitted]="invalid()"
+                        ><app-markdown-editor
+                            inputId="topic-theory"
+                            describedBy="topic-theory-error"
+                            [label]="i18n.translate('algorithms.topic.theory')"
+                            [formField]="fields.theory"
+                    /></app-field-feedback>
                     <div class="field">
-                        <label for="topic-implementation">{{
-                            i18n.translate("algorithms.topic.implementation")
-                        }}</label>
-                        <textarea
-                            id="topic-implementation"
-                            class="code"
-                            [formField]="fields.implementation"
-                            rows="10"
-                            spellcheck="false"
-                            autocapitalize="off"
-                        ></textarea>
+                        <app-field-feedback
+                            [field]="fields.implementation"
+                            inputId="topic-implementation"
+                            [submitted]="invalid()"
+                            ><label for="topic-implementation">{{
+                                i18n.translate("algorithms.topic.implementation")
+                            }}</label
+                            ><textarea
+                                id="topic-implementation"
+                                aria-describedby="topic-implementation-error"
+                                class="code"
+                                [formField]="fields.implementation"
+                                rows="10"
+                                spellcheck="false"
+                                autocapitalize="off"
+                            ></textarea>
+                        </app-field-feedback>
                     </div>
                     <div class="metadata">
                         <div class="field">
-                            <label for="topic-time">{{ i18n.translate("algorithms.topic.time") }}</label>
-                            <input
-                                id="topic-time"
-                                [formField]="fields.timeComplexity"
-                            />
+                            <app-field-feedback
+                                [field]="fields.timeComplexity"
+                                inputId="topic-time"
+                                [submitted]="invalid()"
+                                ><label for="topic-time">{{ i18n.translate("algorithms.topic.time") }}</label
+                                ><input
+                                    id="topic-time"
+                                    aria-describedby="topic-time-error"
+                                    [formField]="fields.timeComplexity"
+                            /></app-field-feedback>
                         </div>
                         <div class="field">
-                            <label for="topic-space">{{ i18n.translate("algorithms.topic.space") }}</label>
-                            <input
-                                id="topic-space"
-                                [formField]="fields.spaceComplexity"
-                            />
+                            <app-field-feedback
+                                [field]="fields.spaceComplexity"
+                                inputId="topic-space"
+                                [submitted]="invalid()"
+                                ><label for="topic-space">{{ i18n.translate("algorithms.topic.space") }}</label
+                                ><input
+                                    id="topic-space"
+                                    aria-describedby="topic-space-error"
+                                    [formField]="fields.spaceComplexity"
+                            /></app-field-feedback>
                         </div>
                     </div>
                 </fieldset>

@@ -7,6 +7,15 @@ export const languages = [
 export type Language = (typeof languages)[number]['code'];
 
 const en = {
+    'navigation.breadcrumbs': 'Breadcrumbs',
+    'validation.required': 'Required field.',
+    'validation.maxLength': 'Value is too long.',
+    'validation.url': 'Enter a valid HTTP(S) URL.',
+    'validation.tags': 'Check the number and length of tags.',
+    'validation.categories': 'Choose at least one category (maximum 30).',
+    'validation.invalid': 'Check this field.',
+    'validation.legend': '* Required fields',
+
     'algorithms.problem.new': 'New problem',
     'algorithms.problem.edit': 'Edit problem',
     'algorithms.problem.delete': 'Delete problem',
@@ -200,6 +209,15 @@ const en = {
 export type TranslationKey = keyof typeof en;
 
 const ru: Record<TranslationKey, string> = {
+    'navigation.breadcrumbs': 'Хлебные крошки',
+    'validation.required': 'Обязательное поле.',
+    'validation.maxLength': 'Превышена допустимая длина.',
+    'validation.url': 'Укажи корректный HTTP(S) адрес.',
+    'validation.tags': 'Проверь количество и длину тегов.',
+    'validation.categories': 'Выбери от одной до 30 категорий.',
+    'validation.invalid': 'Проверь это поле.',
+    'validation.legend': '* Обязательные поля',
+
     'algorithms.problem.new': 'Новая задача',
     'algorithms.problem.edit': 'Редактировать задачу',
     'algorithms.problem.delete': 'Удалить задачу',
@@ -389,6 +407,15 @@ const ru: Record<TranslationKey, string> = {
 };
 
 const zh: Record<TranslationKey, string> = {
+    'navigation.breadcrumbs': '面包屑导航',
+    'validation.required': '必填字段。',
+    'validation.maxLength': '内容过长。',
+    'validation.url': '请输入有效的 HTTP(S) 地址。',
+    'validation.tags': '请检查标签数量和长度。',
+    'validation.categories': '请选择 1 至 30 个分类。',
+    'validation.invalid': '请检查此字段。',
+    'validation.legend': '* 必填字段',
+
     'algorithms.problem.new': '新建题目',
     'algorithms.problem.edit': '编辑题目',
     'algorithms.problem.delete': '删除题目',

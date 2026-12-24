@@ -31,7 +31,7 @@ import {
 import { ApiError } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService } from '@shared/lib';
-import { Button } from '@shared/ui';
+import { type BreadcrumbItem, Breadcrumbs, Button } from '@shared/ui';
 
 type ComposeState =
     | { readonly status: 'loading' | 'not-found' | 'error' }
@@ -65,7 +65,7 @@ function formValue(post: PostDetail | null, defaultType = 'article'): PostEditor
 
 @Component({
     selector: 'app-post-compose',
-    imports: [Button, PostClassificationManager, PostEditor, RouterLink],
+    imports: [Breadcrumbs, Button, PostClassificationManager, PostEditor, RouterLink],
     templateUrl: './post-compose.html',
     styleUrl: './post-compose.scss',
     host: { '(window:beforeunload)': 'beforeUnload($event)' },
@@ -127,6 +127,16 @@ export class PostCompose {
     protected readonly backUrl = computed(() =>
         this.id() ? [pageUrl(pageRoutes.blog), this.id()] : [pageUrl(pageRoutes.blog)],
     );
+    protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => {
+        const state = this.state();
+        return [
+            { label: this.i18n.translate('page.blog'), link: pageUrl(pageRoutes.blog) },
+            ...(state.status === 'ready' && state.post
+                ? [{ label: state.post.title, link: this.backUrl() }]
+                : []),
+            { label: this.i18n.translate(this.id() ? 'page.postEdit' : 'page.postNew') },
+        ];
+    });
     private readonly dirty = computed(
         () => JSON.stringify(this.value()) !== JSON.stringify(this.baseline()),
     );

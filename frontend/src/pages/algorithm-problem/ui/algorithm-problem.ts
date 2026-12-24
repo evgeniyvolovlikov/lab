@@ -8,8 +8,8 @@ import {
     signal,
 } from '@angular/core';
 import { takeUntilDestroyed, toObservable, toSignal } from '@angular/core/rxjs-interop';
-import { FormField, form, maxLength, required } from '@angular/forms/signals';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { FormField, form, maxLength, required, validate } from '@angular/forms/signals';
+import { ActivatedRoute, Router } from '@angular/router';
 
 import { type Observable, catchError, forkJoin, map, of, startWith, switchMap } from 'rxjs';
 
@@ -24,6 +24,7 @@ import {
     difficulties,
     isProblemWrite,
     isSolutionWrite,
+    isSourceUrl,
     materialStatuses,
     problemStatuses,
 } from '@entities/algorithm-catalog';
@@ -31,7 +32,16 @@ import {
 import { ApiError } from '@shared/api';
 import { pageRoutes, pageUrl } from '@shared/config';
 import { LanguageService, type TranslationKey } from '@shared/lib';
-import { Badge, Button, MarkdownEditor, MarkdownViewer, Select } from '@shared/ui';
+import {
+    Badge,
+    type BreadcrumbItem,
+    Breadcrumbs,
+    Button,
+    FieldFeedback,
+    MarkdownEditor,
+    MarkdownViewer,
+    Select,
+} from '@shared/ui';
 
 interface Ready {
     readonly kind: 'ready';
@@ -66,7 +76,16 @@ function blankSolution(problemId: string): SolutionWrite {
 }
 @Component({
     selector: 'app-algorithm-problem',
-    imports: [Badge, Button, FormField, MarkdownEditor, MarkdownViewer, RouterLink, Select],
+    imports: [
+        FieldFeedback,
+        Breadcrumbs,
+        Badge,
+        Button,
+        FormField,
+        MarkdownEditor,
+        MarkdownViewer,
+        Select,
+    ],
     templateUrl: './algorithm-problem.html',
     styleUrl: './algorithm-problem.scss',
     host: { '(window:beforeunload)': 'beforeUnload($event)' },
@@ -140,8 +159,13 @@ export class AlgorithmProblem {
     protected readonly editing = linkedSignal(() => !this.id());
     protected readonly fields = form(this.value, (p) => {
         required(p.title);
+        validate(p.title, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
         maxLength(p.title, 160);
         required(p.description);
+        required(p.difficulty);
+        required(p.status);
+        validate(p.description, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
+        validate(p.sourceUrl, ({ value }) => (isSourceUrl(value()) ? null : { kind: 'url' }));
         maxLength(p.description, 100_000);
         maxLength(p.sourceUrl, 2048);
     });
@@ -151,8 +175,14 @@ export class AlgorithmProblem {
     private readonly solutionBaseline = signal<SolutionWrite>(blankSolution(''));
     protected readonly solutionFields = form(this.solutionValue, (p) => {
         required(p.title);
+        validate(p.title, ({ value }) => (value().trim() ? null : { kind: 'blank' }));
         maxLength(p.title, 160);
         maxLength(p.explanation, 100_000);
+        required(p.status);
+        required(p.code, { when: ({ valueOf }) => valueOf(p.status) === 'published' });
+        validate(p.code, ({ value, valueOf }) =>
+            valueOf(p.status) !== 'published' || value().trim() ? null : { kind: 'blank' },
+        );
         maxLength(p.code, 100_000);
         maxLength(p.notes, 100_000);
         maxLength(p.timeComplexity, 120);
@@ -187,8 +217,36 @@ export class AlgorithmProblem {
             label: this.i18n.translate(`blog.status.${value}`),
         })),
     );
+    protected readonly submitted = signal(false);
+    protected readonly solutionSubmitted = signal(false);
     protected readonly pending = signal(false);
     protected readonly error = signal<TranslationKey | null>(null);
+    protected readonly breadcrumbs = computed<readonly BreadcrumbItem[]>(() => {
+        const state = this.state();
+        const root = pageUrl(pageRoutes.algorithms);
+        const items: BreadcrumbItem[] = [
+            { label: this.i18n.translate('page.algorithms'), link: root },
+        ];
+        if (state.kind === 'ready') {
+            const selected = this.route.snapshot.queryParamMap.get('category');
+            const categories = state.catalog.categories.filter((item) =>
+                state.topic.categoryIds.includes(item.id),
+            );
+            const category = categories.find((item) => item.id === selected) ?? categories[0];
+            if (category)
+                items.push({ label: category.name, link: [root, 'categories', category.id] });
+            items.push({ label: state.topic.title, link: this.topicUrl() });
+        }
+        items.push({
+            label:
+                state.kind === 'ready' && state.detail
+                    ? state.detail.problem.title
+                    : this.i18n.translate(
+                          this.id() ? 'algorithms.problem.notFound' : 'algorithms.problem.new',
+                      ),
+        });
+        return items;
+    });
     private readonly dirty = computed(
         () =>
             (this.editing() && JSON.stringify(this.value()) !== JSON.stringify(this.initial())) ||
@@ -209,6 +267,7 @@ export class AlgorithmProblem {
         this.refresh.update((n) => n + 1);
     }
     protected begin(): void {
+        this.submitted.set(false);
         this.value.set(this.initial());
         this.editing.set(true);
         this.error.set(null);
@@ -231,6 +290,7 @@ export class AlgorithmProblem {
     protected save(event: Event): void {
         event.preventDefault();
         if (this.pending()) return;
+        this.submitted.set(true);
         const v = this.value();
         const categoryIds = [
             ...new Set(
@@ -284,6 +344,7 @@ export class AlgorithmProblem {
                   status: solution.status,
               }
             : blankSolution(id);
+        this.solutionSubmitted.set(false);
         this.solutionId.set(solution?.id ?? null);
         this.solutionValue.set(value);
         this.solutionBaseline.set(value);
@@ -299,6 +360,7 @@ export class AlgorithmProblem {
         event.preventDefault();
         const id = this.id();
         if (!id || this.pending()) return;
+        this.solutionSubmitted.set(true);
         const value = this.solutionValue();
         if (this.solutionFields().invalid() || !isSolutionWrite(value)) {
             this.error.set('algorithms.solution.invalid');
