@@ -17,6 +17,9 @@
         (click)="closeMobileSidebar()"
     ></button>
 }
-<main [attr.inert]="mobile() && sidebarExpanded() ? '' : null">
+<main
+    #content
+    [attr.inert]="mobile() && sidebarExpanded() ? '' : null"
+>
     <router-outlet />
 </main>
