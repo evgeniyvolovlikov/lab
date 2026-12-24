@@ -1,0 +1,183 @@
+<app-breadcrumbs [items]="breadcrumbs()" />
+@if (mock) {
+    <p class="demo">{{ i18n.translate("jobs.demo") }}</p>
+}
+@if (failed()) {
+    <p role="alert">{{ i18n.translate("jobs.saveError") }}</p>
+}
+@let result = state();
+@switch (result.kind) {
+    @case ("loading") {
+        <p role="status">{{ i18n.translate("blog.loading") }}</p>
+    }
+    @case ("error") {
+        <p role="alert">{{ i18n.translate("jobs.loadError") }}</p>
+        <div>
+            <button
+                app-button
+                type="button"
+                (click)="reload()"
+            >
+                {{ i18n.translate("blog.retry") }}
+            </button>
+        </div>
+    }
+    @case ("not-found") {
+        <h1>{{ i18n.translate("jobs.notFound") }}</h1>
+    }
+    @case ("ready") {
+        @let job = result.data.vacancy;
+        <div class="heading">
+            <h1>{{ job.title }}</h1>
+            <app-badge>{{ i18n.translate(`jobs.source.${job.source}`) }}</app-badge>
+        </div>
+        <p>{{ job.company }} · {{ job.location }}</p>
+        <strong class="salary">{{ salary() }}</strong>
+        <div class="actions">
+            <app-badge>{{ i18n.translate(`jobs.level.${job.level}`) }}</app-badge>
+            <app-badge>{{ i18n.translate(`jobs.mode.${job.mode}`) }}</app-badge>
+            @if (job.archived) {
+                <app-badge variant="filled">{{ i18n.translate("jobs.view.archive") }}</app-badge>
+            }
+            <time [attr.datetime]="job.publishedAt">{{ job.publishedAt | date: "yyyy-MM-dd" : "UTC" }}</time>
+        </div>
+        <div class="actions">
+            <button
+                app-button
+                type="button"
+                [disabled]="pending()"
+                [attr.aria-pressed]="job.favorite"
+                (click)="track({ favorite: !job.favorite })"
+            >
+                {{ i18n.translate(job.favorite ? "jobs.unfavorite" : "jobs.favorite") }}
+            </button>
+            <button
+                app-button
+                type="button"
+                [disabled]="pending()"
+                (click)="track({ archived: !job.archived })"
+            >
+                {{ i18n.translate(job.archived ? "jobs.restore" : "jobs.archive") }}
+            </button>
+            @if (sourceUrl(); as url) {
+                <a
+                    [href]="url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >{{ i18n.translate(mock ? "jobs.demoSource" : "jobs.openSource") }}</a
+                >
+            }
+        </div>
+        <section>
+            <h2>{{ i18n.translate("jobs.description") }}</h2>
+            <p class="description">{{ job.description }}</p>
+            <h2>{{ i18n.translate("jobs.skills") }}</h2>
+            <div class="actions">
+                @for (skill of job.skills; track skill) {
+                    <app-badge>{{ skill }}</app-badge>
+                }
+            </div>
+        </section>
+        <section class="application">
+            <h2>{{ i18n.translate("jobs.application") }}</h2>
+            @if (job.application; as application) {
+                <div class="actions">
+                    <app-badge variant="filled">{{ i18n.translate(`jobs.status.${application.status}`) }}</app-badge>
+                    <time [attr.datetime]="application.appliedAt">{{
+                        application.appliedAt | date: "yyyy-MM-dd" : "UTC"
+                    }}</time>
+                    <span>{{
+                        i18n.translate(application.method === "manual" ? "jobs.manual" : "jobs.apiApplication")
+                    }}</span>
+                </div>
+                <app-select
+                    inputId="application-status"
+                    [label]="i18n.translate('jobs.trackingStatus')"
+                    [options]="statuses()"
+                    [value]="application.status"
+                    [disabled]="pending()"
+                    (valueChange)="changeApplication($event)"
+                />
+                @if (application.coverLetter) {
+                    <h3>{{ i18n.translate("jobs.coverLetter") }}</h3>
+                    <p class="description">{{ application.coverLetter }}</p>
+                }
+            } @else if (job.archived) {
+                <p>{{ i18n.translate("jobs.archivedNotice") }}</p>
+            } @else if (job.applyMode === "external") {
+                <p>{{ i18n.translate("jobs.externalNotice") }}</p>
+                <div>
+                    <button
+                        app-button
+                        type="button"
+                        [disabled]="pending()"
+                        (click)="markExternal()"
+                    >
+                        {{ i18n.translate("jobs.markApplied") }}
+                    </button>
+                </div>
+            } @else if (applying()) {
+                <form
+                    novalidate
+                    (submit)="submit($event)"
+                >
+                    <fieldset [disabled]="pending()">
+                        <p>{{ i18n.translate("validation.legend") }}</p>
+                        <app-field-feedback
+                            [field]="fields.resumeId"
+                            inputId="job-resume"
+                            [submitted]="submitted()"
+                        >
+                            <app-select
+                                inputId="job-resume"
+                                describedBy="job-resume-error"
+                                [label]="i18n.translate('jobs.resume')"
+                                [options]="resumes()"
+                                [formField]="fields.resumeId"
+                            />
+                        </app-field-feedback>
+                        <app-field-feedback
+                            [field]="fields.coverLetter"
+                            inputId="job-letter"
+                            [submitted]="submitted()"
+                        >
+                            <app-textarea
+                                inputId="job-letter"
+                                describedBy="job-letter-error"
+                                [label]="i18n.translate('jobs.coverLetter')"
+                                [formField]="fields.coverLetter"
+                                [rows]="6"
+                            />
+                        </app-field-feedback>
+                        <div class="actions">
+                            <button
+                                app-button
+                                type="button"
+                                (click)="cancel()"
+                            >
+                                {{ i18n.translate("blog.editor.cancel") }}
+                            </button>
+                            <button
+                                app-button
+                                type="submit"
+                            >
+                                {{ i18n.translate(mock ? "jobs.sendMock" : "jobs.send") }}
+                            </button>
+                        </div>
+                    </fieldset>
+                </form>
+            } @else {
+                <div>
+                    <button
+                        app-button
+                        type="button"
+                        [disabled]="pending()"
+                        (click)="begin()"
+                    >
+                        {{ i18n.translate("jobs.apply") }}
+                    </button>
+                </div>
+            }
+        </section>
+    }
+}
