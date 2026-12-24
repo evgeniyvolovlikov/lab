@@ -25,6 +25,11 @@
     align-items: center;
     gap: var(--space-2);
 
+    button {
+        flex-shrink: 0;
+        white-space: nowrap;
+    }
+
     @media (width < 360px) {
         flex-wrap: wrap;
     }
@@ -50,7 +55,7 @@ input {
     button {
         flex-shrink: 0;
         max-inline-size: 100%;
-        overflow-wrap: anywhere;
+        white-space: nowrap;
     }
 }
 
