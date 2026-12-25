@@ -1,0 +1,77 @@
+[project]
+name = "lab-backend"
+version = "0.1.0"
+description = "LAB Backend API"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+    "fastapi[standard]",
+    "pydantic",
+    "pydantic-settings>=2.16.4",
+]
+
+[dependency-groups]
+dev = [
+    "httpx",
+    "mypy",
+    "pytest",
+    "ruff",
+]
+
+# Ruff — Linter
+
+[tool.ruff]
+target-version = "py313"
+line-length = 100
+indent-width = 4
+
+[tool.ruff.lint]
+select = [
+    "E4",
+    "E7",
+    "E9",
+    "F",
+    "I",
+    "UP",
+    "B",
+]
+
+[tool.ruff.lint.isort]
+known-first-party = ["app"]
+
+# Ruff — Formatter
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"
+docstring-code-format = true
+
+# Mypy — Type Checking
+
+[tool.mypy]
+python_version = "3.13"
+files = ["app", "tests"]
+strict = true
+warn_unused_configs = true
+explicit_package_bases = true
+pretty = true
+show_error_codes = true
+
+# Pytest — Testing
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+addopts = [
+    "-ra",
+    "--strict-config",
+    "--strict-markers",
+    "--import-mode=importlib",
+]
+markers = [
+    "unit: Unit tests",
+    "integration: Integration tests",
+]
