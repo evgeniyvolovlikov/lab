@@ -133,7 +133,10 @@
                         >
                             {{ i18n.translate("blog.results") }}: {{ state.data.total }}
                         </p>
-                        <app-post-list [posts]="state.data.items" />
+                        <app-post-list
+                            [posts]="state.data.items"
+                            (pinChanged)="pinChanged()"
+                        />
                         @if (state.data.total > state.data.pageSize) {
                             <app-pagination
                                 [page]="state.data.page"

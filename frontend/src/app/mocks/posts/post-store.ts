@@ -48,7 +48,9 @@ export class MockPostStore {
     ) {
         const snapshot = 'materials' in initial ? initial : undefined;
         const materials = snapshot ? snapshot.materials : (initial as readonly PostDetail[]);
-        this.materials = new Map(materials.map((post) => [post.id, post]));
+        this.materials = new Map(
+            materials.map((post) => [post.id, { ...post, pinnedAt: post.pinnedAt ?? null }]),
+        );
         this.classifications = {
             categories: sort(
                 snapshot
@@ -181,6 +183,17 @@ export class MockPostStore {
         return next;
     }
 
+    setPinned(id: string, pinned: boolean): PostDetail | undefined {
+        const previous = this.detail(id);
+        if (!previous) return undefined;
+        const next: PostDetail = {
+            ...previous,
+            pinnedAt: pinned ? (previous.pinnedAt ?? new Date().toISOString()) : null,
+        };
+        this.materials.set(id, next);
+        return next;
+    }
+
     delete(id: string): boolean {
         return this.materials.delete(id);
     }
@@ -197,6 +210,7 @@ export class MockPostStore {
             tags: post.tags,
             status: post.status,
             updatedAt: post.updatedAt,
+            pinnedAt: post.pinnedAt ?? null,
         }));
     }
 
@@ -215,12 +229,10 @@ export class MockPostStore {
         const previous = id ? this.detail(id) : undefined;
         if (id && !previous) return undefined;
         if ((value.status === 'archived') !== (previous?.status === 'archived')) return undefined;
-        const result = this.toDetail(
-            value,
-            categories as PostCategory[],
-            type,
-            id ?? crypto.randomUUID(),
-        );
+        const result = {
+            ...this.toDetail(value, categories as PostCategory[], type, id ?? crypto.randomUUID()),
+            pinnedAt: previous?.pinnedAt ?? null,
+        };
         this.materials.set(result.id, result);
         return result;
     }

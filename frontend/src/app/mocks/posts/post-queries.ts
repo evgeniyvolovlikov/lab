@@ -42,6 +42,8 @@ export function queryPosts(posts: readonly PostSummary[], query: PostQuery): Pos
     );
 
     matches.sort((a, b) => {
+        const byPin = Number(Boolean(b.pinnedAt)) - Number(Boolean(a.pinnedAt));
+        if (byPin) return byPin;
         const byDate = b.updatedAt.localeCompare(a.updatedAt);
         const result =
             query.sort === 'title'

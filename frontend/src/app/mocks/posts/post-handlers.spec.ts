@@ -57,6 +57,25 @@ describe('Mock post HTTP handlers', () => {
         expect((await fetch(item)).status).toBe(404);
     });
 
+    it('pins and unpins via HTTP, validates the payload and retains pin on edit', async () => {
+        const item = base + '/2';
+        expect((await write(item + '/pin', 'PATCH', { pinned: 'true' })).status).toBe(422);
+        expect((await write(base + '/missing/pin', 'PATCH', { pinned: true })).status).toBe(404);
+        const response = await write(item + '/pin', 'PATCH', { pinned: true });
+        expect(response.status).toBe(200);
+        const { pinnedAt } = await response.json();
+        expect(pinnedAt).toBeTruthy();
+        const updated = await write(item, 'PATCH', payload);
+        expect((await updated.json()).pinnedAt).toBe(pinnedAt);
+        const page = await (await fetch(base)).json();
+        expect(page.items[0].id).toBe('2');
+        expect(page.items[0].pinnedAt).toBe(pinnedAt);
+        const unpinned = await write(item + '/pin', 'PATCH', { pinned: false });
+        expect((await unpinned.json()).pinnedAt).toBeNull();
+        storage.mockRejectedValue(new Error('Quota denied'));
+        expect((await write(item + '/pin', 'PATCH', { pinned: true })).status).toBe(503);
+    });
+
     it('reports the storage error instead of returning a fake success', async () => {
         storage.mockRejectedValue(new Error('Quota denied'));
         expect((await fetch(base)).status).toBe(503);

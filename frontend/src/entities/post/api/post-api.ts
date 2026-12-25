@@ -55,6 +55,13 @@ export class PostApi {
         );
     }
 
+    setPinned(id: string, pinned: boolean): Observable<PostDetail> {
+        if (!isPostId(id)) return throwError(() => new Error('Invalid material identifier'));
+        return this.api.request<PostDetail>('PATCH', '/posts/' + encodeURIComponent(id) + '/pin', {
+            body: { pinned },
+        });
+    }
+
     delete(id: string): Observable<void> {
         if (!isPostId(id)) return throwError(() => new Error('Invalid material identifier'));
         return this.api.request<void>('DELETE', '/posts/' + encodeURIComponent(id));

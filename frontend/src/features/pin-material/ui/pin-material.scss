@@ -1,0 +1,25 @@
+@use 'mixins/icon-control' as control;
+
+:host {
+    display: block;
+    min-inline-size: 0;
+}
+
+button {
+    @include control.icon-control;
+
+    border-radius: var(--radius-sm);
+
+    &[aria-pressed='true'] {
+        background: var(--color-surface-inverse);
+        color: var(--color-text-inverse);
+    }
+
+    &:disabled {
+        opacity: 0.5;
+    }
+}
+
+p {
+    font-size: var(--font-size-sm);
+}

@@ -11,6 +11,7 @@ export type IconName =
     | 'panel-left-close'
     | 'panel-left-open'
     | 'pencil'
+    | 'pin'
     | 'settings'
     | 'sun'
     | 'trend-up'

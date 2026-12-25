@@ -53,6 +53,28 @@ describe('mock post queries', () => {
         ).toEqual(['a', 'b']);
     });
 
+    it('prioritizes all matching pins before pagination while preserving the selected sort', () => {
+        const withPins = posts.map((post) => ({
+            ...post,
+            pinnedAt: ['7', '11'].includes(post.id) ? '2026-12-25T10:00:00Z' : null,
+        }));
+        const list = (params: string): ReturnType<typeof queryPosts> =>
+            queryPosts(withPins, parsePostQuery(new URLSearchParams(params)));
+        expect(
+            list('')
+                .items.slice(0, 2)
+                .map(({ id }) => id),
+        ).toEqual(['7', '11']);
+        expect(
+            list('sort=oldest')
+                .items.slice(0, 2)
+                .map(({ id }) => id),
+        ).toEqual(['11', '7']);
+        expect(list('category=finance').items.every(({ pinnedAt }) => !pinnedAt)).toBe(true);
+        expect(list('page=2').items.every(({ pinnedAt }) => !pinnedAt)).toBe(true);
+        expect(list('').total).toBe(10);
+    });
+
     it('returns unique categories and tags', () => {
         const filters = getPostFilters(posts);
         expect(filters.categories.map((category) => category.id)).toEqual([

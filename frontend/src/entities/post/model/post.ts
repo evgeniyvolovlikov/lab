@@ -46,6 +46,7 @@ export interface PostSummary {
     readonly tags: readonly string[];
     readonly status: PostStatus;
     readonly updatedAt: string;
+    readonly pinnedAt?: string | null;
 }
 
 export interface PostDetail extends PostSummary {

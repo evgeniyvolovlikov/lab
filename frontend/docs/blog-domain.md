@@ -37,3 +37,13 @@ Existing material endpoints are unchanged. The additional classification endpoin
 
 Creation returns 201, rename 200, deletion 204. Invalid names return 422, duplicate names or in-use
 deletions 409, unknown IDs 404.
+
+## Pinned materials
+
+List and detail responses include optional `pinnedAt` (UTC timestamp or null). Old snapshots without
+this field are treated as unpinned without changing the IndexedDB schema or clearing any stored
+records. `PATCH /api/posts/:id/pin` accepts `{ "pinned": true }` or `{ "pinned": false }` and
+returns the material (200), 404 for an unknown ID or 422 for a non-boolean value. Pinning is
+idempotent and does not change `updatedAt`. Editing or archiving a material retains its pin. Filters
+are applied before pin priority, then the requested sort is applied within each group before
+pagination. Archived pins are only visible in the archive.
