@@ -63,3 +63,23 @@ blob-report/
 playwright/.auth/
 
 tests/e2e/.auth/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Python development tools
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Python build artifacts
+*.egg-info/
+build/
+dist/
+
+# Python coverage
+.coverage
+.coverage.*
+htmlcov/
