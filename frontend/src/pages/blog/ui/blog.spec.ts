@@ -143,6 +143,45 @@ describe('Blog page', () => {
         expect(field('blog-type').value).toBe('all');
     });
 
+    it('pins and unpins through the API and reloads the list only after success', async () => {
+        http.expectOne('/api/posts/filters').flush(filters);
+        expectList().flush(page);
+        await render();
+        const pinButton = (): HTMLButtonElement =>
+            harness.routeNativeElement!.querySelector<HTMLButtonElement>(
+                'app-pin-material button',
+            )!;
+        expect(pinButton().getAttribute('aria-pressed')).toBe('false');
+        pinButton().click();
+        await render();
+        const request = http.expectOne('/api/posts/1/pin');
+        expect(request.request.method).toBe('PATCH');
+        expect(request.request.body).toEqual({ pinned: true });
+        expect(pinButton().disabled).toBe(true);
+        request.flush({}, { status: 503, statusText: 'Unavailable' });
+        await render();
+        expect(harness.routeNativeElement?.textContent).toContain('Could not change the pin');
+        expect(pinButton().getAttribute('aria-pressed')).toBe('false');
+        pinButton().click();
+        await render();
+        const pinned = { ...post, pinnedAt: '2026-12-25T10:00:00Z' };
+        http.expectOne('/api/posts/1/pin').flush(pinned);
+        await render();
+        expectList().flush({ ...page, items: [pinned] });
+        await render();
+        expect(pinButton().getAttribute('aria-pressed')).toBe('true');
+        expect(harness.routeNativeElement?.textContent).toContain('Pinned materials');
+        pinButton().click();
+        await render();
+        const unpin = http.expectOne('/api/posts/1/pin');
+        expect(unpin.request.body).toEqual({ pinned: false });
+        unpin.flush({ ...post, pinnedAt: null });
+        await render();
+        expectList().flush(page);
+        await render();
+        expect(pinButton().getAttribute('aria-pressed')).toBe('false');
+    });
+
     it('recovers from independent list and metadata failures', async () => {
         http.expectOne('/api/posts/filters').flush({}, { status: 503, statusText: 'Unavailable' });
         expectList().flush({}, { status: 503, statusText: 'Unavailable' });

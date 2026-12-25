@@ -161,6 +161,11 @@ export class Blog {
         this.navigate({ ...this.query(), page });
     }
 
+    protected pinChanged(): void {
+        if (this.query().page === 1) this.retry();
+        else this.changePage(1);
+    }
+
     protected retry(): void {
         this.refresh.update((value) => value + 1);
     }

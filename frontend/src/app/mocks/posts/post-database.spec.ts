@@ -68,6 +68,15 @@ describe('Mock IndexedDB adapter', () => {
         expect(await withMockPosts('readonly', (store) => store.list().length)).toBe(11);
     });
 
+    it('persists pin and unpin across separate snapshot transactions', async () => {
+        simulate();
+        const pinned = await withMockPosts('readwrite', (store) => store.setPinned('2', true));
+        expect(pinned?.pinnedAt).toBeTruthy();
+        expect(await withMockPosts('readonly', (store) => store.detail('2'))).toEqual(pinned);
+        await withMockPosts('readwrite', (store) => store.setPinned('2', false));
+        expect(await withMockPosts('readonly', (store) => store.detail('2')?.pinnedAt)).toBeNull();
+    });
+
     it('rejects blocked open, open failures, and aborted transactions', async () => {
         simulate({ openError: true });
         await expect(withMockPosts('readonly', (store) => store.list())).rejects.toThrow(

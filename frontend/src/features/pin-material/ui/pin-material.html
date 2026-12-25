@@ -1,0 +1,16 @@
+<button
+    type="button"
+    [attr.aria-label]="label() + ': ' + post().title"
+    [attr.title]="label()"
+    [attr.aria-pressed]="pinned()"
+    [disabled]="disabled() || pending()"
+    (click)="toggle()"
+>
+    <app-icon
+        name="pin"
+        [size]="18"
+    />
+</button>
+@if (failed()) {
+    <p role="alert">{{ i18n.translate("blog.pin.error") }}</p>
+}

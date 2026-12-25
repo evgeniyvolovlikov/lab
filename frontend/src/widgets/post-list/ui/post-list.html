@@ -1,6 +1,11 @@
 <ul>
-    @for (post of posts(); track post.id) {
+    @for (post of posts(); track post.id; let first = $first, index = $index) {
         <li>
+            @if (first && post.pinnedAt) {
+                <p class="group-label">{{ i18n.translate("blog.pinned") }}</p>
+            } @else if (index > 0 && !post.pinnedAt && posts()[index - 1]?.pinnedAt) {
+                <p class="group-label">{{ i18n.translate("blog.unpinned") }}</p>
+            }
             <article>
                 <div class="post-heading">
                     <h2>
@@ -10,9 +15,17 @@
                             >{{ post.title }}</a
                         >
                     </h2>
-                    <app-badge [variant]="post.status === 'published' ? 'filled' : 'outline'">
-                        {{ statusLabel(post.status) }}
-                    </app-badge>
+                    <div class="post-actions">
+                        <app-badge [variant]="post.status === 'published' ? 'filled' : 'outline'">
+                            {{ statusLabel(post.status) }}
+                        </app-badge>
+                        <app-pin-material
+                            [post]="post"
+                            [disabled]="pinBusy()"
+                            (busy)="pinBusy.set($event)"
+                            (changed)="pinChanged.emit()"
+                        />
+                    </div>
                 </div>
                 <p class="metadata">
                     {{ typeLabel(post) }}

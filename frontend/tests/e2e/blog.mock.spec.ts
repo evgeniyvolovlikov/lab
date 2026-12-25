@@ -175,3 +175,32 @@ test('Russian reset button stays on one line and filters fit the viewport', asyn
     expect(Math.abs(geometry.height - geometry.selectHeight)).toBeLessThanOrEqual(1);
     expect(geometry.fits).toBe(true);
 });
+
+test('pins multiple materials across pages, persists through reload and respects filters', async ({
+    page,
+}) => {
+    await page.goto('/blog?page=2');
+    const material = page
+        .getByRole('article')
+        .filter({ has: page.getByRole('heading', { name: 'Pandas time series basics' }) });
+    await material.getByRole('button', { name: 'Pin material: Pandas time series basics' }).click();
+    await expect(page).toHaveURL(/\/blog$/);
+    await expect(page.getByRole('article').first()).toContainText('Pandas time series basics');
+    await page.getByRole('button', { name: 'Pin material: How the stock exchange works' }).click();
+    await expect(
+        page.getByRole('button', { name: 'Unpin material: How the stock exchange works' }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole('button', { name: /^Unpin material:/ })).toHaveCount(2);
+    await expect(page.getByRole('article').first()).toContainText('How the stock exchange works');
+    await page.getByLabel('Category', { exact: true }).selectOption('python');
+    await expect(page.getByRole('button', { name: /^Unpin material:/ })).toHaveCount(1);
+    await page.getByRole('button', { name: 'Unpin material: Pandas time series basics' }).click();
+    await expect(
+        page.getByRole('button', { name: 'Pin material: Pandas time series basics' }),
+    ).toBeVisible();
+    await page.reload();
+    await expect(
+        page.getByRole('button', { name: 'Pin material: Pandas time series basics' }),
+    ).toBeVisible();
+});

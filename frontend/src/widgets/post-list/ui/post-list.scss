@@ -53,3 +53,17 @@ h2 a {
     flex-wrap: wrap;
     gap: var(--space-2);
 }
+
+.post-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+    max-inline-size: 100%;
+}
+
+.group-label {
+    padding-block-start: var(--space-3);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-semibold);
+}

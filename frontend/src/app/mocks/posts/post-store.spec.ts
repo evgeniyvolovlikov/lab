@@ -31,6 +31,31 @@ describe('Mock post store', () => {
         expect(store.detail(draft.id)?.status).toBe('published');
     });
 
+    it('migrates legacy materials and preserves pins, content and classifications across writes', () => {
+        const original = new MockPostStore().storedSnapshot();
+        const legacy = {
+            ...original,
+            materials: original.materials.map((post) => ({ ...post, pinnedAt: undefined })),
+        };
+        let store = new MockPostStore(legacy);
+        const before = store.detail('1')!;
+        expect(before.pinnedAt).toBeNull();
+        const pinned = store.setPinned('1', true)!;
+        expect(pinned.pinnedAt).toBeTruthy();
+        expect(pinned.updatedAt).toBe(before.updatedAt);
+        expect(pinned.content).toBe(before.content);
+        expect(store.setPinned('1', true)?.pinnedAt).toBe(pinned.pinnedAt);
+        expect(store.setPinned('missing', true)).toBeUndefined();
+        store = new MockPostStore(store.storedSnapshot());
+        expect(store.filters()).toEqual(new MockPostStore(legacy).filters());
+        expect(store.list().find(({ id }) => id === '1')?.pinnedAt).toBe(pinned.pinnedAt);
+        expect(store.write(payload, '1')?.pinnedAt).toBe(pinned.pinnedAt);
+        expect(store.changeStatus('1', 'archived')?.pinnedAt).toBe(pinned.pinnedAt);
+        expect(store.changeStatus('1', 'draft')?.pinnedAt).toBe(pinned.pinnedAt);
+        expect(store.setPinned('1', false)?.pinnedAt).toBeNull();
+        expect(new MockPostStore(store.storedSnapshot()).detail('1')?.pinnedAt).toBeNull();
+    });
+
     it('rejects invalid writes, missing materials, and unauthorized archive transitions', () => {
         const store = new MockPostStore();
         expect(store.write(null)).toBeUndefined();

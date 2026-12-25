@@ -113,6 +113,22 @@ export function createPostHandlers(
                 return post ? HttpResponse.json(post) : invalid();
             });
         }),
+        http.patch('/api/posts/:id/pin', async ({ request, params }) => {
+            const id = String(params['id']);
+            const body = await request.json().catch(() => undefined);
+            return respond('readwrite', (store) => {
+                if (!store.detail(id)) return notFound();
+                if (
+                    !body ||
+                    typeof body !== 'object' ||
+                    !('pinned' in body) ||
+                    typeof body['pinned'] !== 'boolean'
+                )
+                    return invalid();
+                const post = store.setPinned(id, body['pinned']);
+                return post ? HttpResponse.json(post) : notFound();
+            });
+        }),
         http.delete('/api/posts/:id', ({ params }) =>
             respond('readwrite', (store) =>
                 store.delete(String(params['id']))
