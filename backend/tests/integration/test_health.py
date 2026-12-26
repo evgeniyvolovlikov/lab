@@ -3,13 +3,17 @@ from collections.abc import Iterator
 import pytest
 from fastapi.testclient import TestClient
 
+from app.core.config import Settings
+from app.main import create_app
+
 pytestmark = pytest.mark.integration
 
 
 @pytest.fixture
 def client(isolated_settings: None) -> Iterator[TestClient]:
-    # Import after environment isolation; the application factory comes in the next step.
-    from app.main import app
+    settings = Settings(environment="test")
+
+    app = create_app(settings)
 
     with TestClient(app) as test_client:
         yield test_client
@@ -22,7 +26,10 @@ def test_health_status_code(client: TestClient) -> None:
 
 def test_health_response(client: TestClient) -> None:
     response = client.get("/api/health")
-    assert response.json() == {"status": "ok", "source": "backend"}
+    assert response.json() == {
+        "status": "ok",
+        "source": "backend",
+    }
 
 
 def test_health_content_type(client: TestClient) -> None:
