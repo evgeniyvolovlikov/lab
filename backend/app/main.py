@@ -14,6 +14,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         debug=settings.debug,
     )
 
+    app.state.settings = settings
+
     app.include_router(health_router, prefix="/api")
 
     return app
