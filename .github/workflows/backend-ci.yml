@@ -1,0 +1,70 @@
+name: Backend CI
+
+on:
+    push:
+        branches:
+            - master
+            - feat/backend-foundation
+
+    pull_request:
+        branches:
+            - master
+            - feat/backend-foundation
+
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    quality:
+        name: Backend / Quality and tests
+
+        runs-on: ubuntu-latest
+
+        timeout-minutes: 10
+
+        defaults:
+            run:
+                working-directory: backend
+
+        env:
+            LAB_ENVIRONMENT: test
+            LAB_DEBUG: 'false'
+
+        steps:
+            - name: Checkout repository
+              uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  persist-credentials: false
+
+            - name: Install uv
+              uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+              with:
+                  version: latest-known
+                  require-checksums: true
+                  working-directory: backend
+                  enable-cache: true
+                  cache-dependency-glob: uv.lock
+
+            - name: Install Python
+              run: uv python install
+
+            - name: Install dependencies
+              run: uv sync --locked --dev
+
+            - name: Ruff linter
+              run: uv run --locked ruff check .
+
+            - name: Ruff formatter
+              run: uv run --locked ruff format --check .
+
+            - name: Mypy type checking
+              run: uv run --locked mypy
+
+            - name: Run tests
+              run: uv run --locked pytest -q
