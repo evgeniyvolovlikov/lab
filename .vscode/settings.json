@@ -1,3 +1,10 @@
 {
+    "eslint.workingDirectories": ["./frontend"],
+    "eslint.options": {
+        "overrideConfigFile": "config/eslint.config.ts"
+    },
+    "prettier.configPath": "frontend/config/prettier.json",
+    "prettier.ignorePath": "frontend/config/prettier.ignore",
+    "stylelint.configFile": "frontend/config/stylelint.json",
     "python.terminal.useEnvFile": true
 }
