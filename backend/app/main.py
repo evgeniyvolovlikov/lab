@@ -19,6 +19,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.state.settings = settings
     app.state.started = False
+    app.state.db_engine = None
 
     register_exception_handlers(app)
 
